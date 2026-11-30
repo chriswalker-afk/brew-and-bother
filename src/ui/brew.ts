@@ -7,10 +7,10 @@ import {
 } from "../app/brew-session.ts";
 import type { BrewSession } from "../app/brew-session.ts";
 import type { Result } from "../domain/exact.ts";
-import { getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
+import { ACADEMY_C, academyRankOf, getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
 import { cancelPipSolution, confirmPipSolution, nextPipHint, pipHint,
   requestPipSolution, visibleSolution, nextAcademyEncounter } from "../app/academy.ts";
-import { lessonHref } from "../app/preview.ts";
+import { academyRankHref, lessonHref } from "../app/preview.ts";
 
 const BASE = import.meta.env.BASE_URL;
 type Update = (value: BrewSession) => void;
@@ -75,6 +75,7 @@ function glass(amount: number): SVGSVGElement {
 const INGREDIENTS = [
   { id: "elephant-breath", title: "Elephant's Breath", symbol: "☁", className: "violet" },
   { id: "echo-jelly", title: "Echo Jelly", symbol: "◈", className: "mint" },
+  { id: ACADEMY_C, title: "Starfall Syrup", symbol: "✧", className: "starfall" },
 ] as const;
 
 function outcomeText(session: BrewSession): string {
@@ -112,11 +113,16 @@ function outcomeText(session: BrewSession): string {
 
 export function buildBrewScene(getSession: () => BrewSession, update: Update): HTMLElement {
   const scene = node("section", "scene brew-scene");
+  if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
   // Recreating an img on each click can briefly blank the cauldron.
   const cauldronArt = image("cauldron", "kettle-art");
+  // Preserve the original bottle SVG across all ingredient selection,
+  // measuring and serving redraws (no brief blank during new image decode).
+  const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
+    item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -133,7 +139,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     node("h2", "", "The peculiar recipe book"),
     node("h3", "", current.config.title),
     paragraph("Ingredients", labelOrder),
-    paragraph("Ratio", ratioOrder.replace(" : ", " parts : ") + " parts"),
+    paragraph("Ratio", ratioOrder.split(" : ").join(" parts : ") + " parts"),
     paragraph("Order", current.config.order.requestedTotalTicks + " mL total · one complete bottle"),
     note(academySpec ? academySpec.prompt :
       "The parts are shown, not the amounts. You decide what goes in the cauldron."),
@@ -151,6 +157,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   scene.append(stage, feedback, dialog, pipDialog);
 
   function run(action: Action, confirmation: string, focusId: string): void {
+    const wasResolved = getSession().phase === "resolved";
     const result = action(getSession());
     if (!result.ok) {
       feedback.textContent = result.error.message;
@@ -159,6 +166,16 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       feedback.textContent = confirmation;
     }
     repaint(focusId);
+    // On a tall, scrollable portrait workbench, serving happens down at
+    // the cauldron while its reaction lives above the ingredient shelf.
+    // Bring only a *new* Academy result into sight and announce it, without
+    // moving the user on reset cancellation, measurement or animation skip.
+    if (!wasResolved && result.ok && result.value.phase === "resolved" &&
+        result.value.config.mode === "academy" && window.innerWidth < 600) {
+      const outcome = stage.querySelector<HTMLElement>('[data-testid="outcome"]');
+      outcome?.focus({ preventScroll: true });
+      outcome?.scrollIntoView({ block: "center", behavior: "auto" });
+    }
   }
   function attach(element: HTMLButtonElement, action: Action, text: string, id: string): HTMLButtonElement {
     element.addEventListener("click", () => run(action, text, id));
@@ -247,17 +264,23 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   function repaint(focusId?: string): void {
     const session = getSession();
     const board = node("div", "brew-board");
+    const ingredients = INGREDIENTS.filter((ingredient) =>
+      session.config.catalogue.ingredients.some((record) => record.id === ingredient.id));
     const left = node("div", "brew-zone brew-jars");
     left.append(node("h2", "zone-heading", "The ingredient shelf"));
     const jars = node("div", "jar-row");
-    for (const ingredient of INGREDIENTS) {
+    for (const ingredient of ingredients) {
       const stock = session.workbench.stock.find((item) => item.ingredientId === ingredient.id)?.availableTicks ?? 0;
       const jar = button("", "ingredient-jar " + ingredient.className, "jar-" + ingredient.id);
       jar.setAttribute("aria-pressed", String(session.selectedIngredientId === ingredient.id));
       jar.disabled = session.phase !== "measuring" || session.resetPending;
+      const jarBody = node("span", "jar-body", ingredient.symbol);
+      if (ingredient.id === ACADEMY_C && starfallArt) {
+        jarBody.replaceChildren(starfallArt);
+      }
       jar.append(
         node("span", "jar-neck"),
-        node("span", "jar-body", ingredient.symbol),
+        jarBody,
         node("span", "jar-name", ingredient.title),
         node("span", "jar-amount", stock + " mL left"),
       );
@@ -321,7 +344,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     kettleDrawing.append(total);
     kettle.append(kettleDrawing);
     const actual = node("div", "actual-amounts");
-    for (const ingredient of INGREDIENTS) {
+    for (const ingredient of ingredients) {
       const ticks = session.workbench.mixture.components.find(
         (item) => item.ingredientId === ingredient.id)?.ticks ?? 0;
       const line = note(ingredient.title + ": " + ticks + " mL", "actual-line");
@@ -400,6 +423,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     } else if (session.phase === "resolved") {
       const reaction = node("div", "brew-reaction");
       reaction.dataset.testid = "outcome";
+      reaction.tabIndex = -1;
+      reaction.setAttribute("role", "status");
+      reaction.setAttribute("aria-live", "polite");
       reaction.dataset.reason = session.verdict?.reason ?? "unknown-effect";
       reaction.classList.toggle("reaction-still", session.reactionSkipped);
       reaction.append(node("p", "reaction-heading", session.verdict?.orderAccepted ? "A splendid result!" : "A curious consequence!"));
@@ -428,7 +454,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       const next = nextAcademyEncounter(academySpec.id);
       const link = node("a", "academy-return", next ?
         "Next scroll · " + next.index : "Back to Academy");
-      link.href = next ? lessonHref(next.id) : "#academy";
+      link.href = next ? lessonHref(next.id) : academyRankHref(academyRankOf(academySpec));
       foot.append(link);
     }
     foot.append(node("p", "phase-caption",

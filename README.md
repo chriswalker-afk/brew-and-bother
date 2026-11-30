@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 introduces the physical practice bench; **PR04 opens the first Junior Crafter Academy rank** with a tutorial and six authored ratio encounters, progressive Pip help and ephemeral mastery. Ranks 2–9, the full campaign, and release catalogue remain future stages. See [development status](DEVELOPMENT_STATUS.md), [PR04](docs/PR04.md) and [acceptance standards](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 introduced physical practice, PR04 opened **Junior Crafter** (two-part ratios), and PR05 adds **Crafter** (three-part ratios), an original Starfall Syrup jar, separate rank mastery and fading Pip guidance. Ranks 3–9, full campaign and release catalogue remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR05](docs/PR05.md), [PR06 plan](docs/PR06.md) and [acceptance standards](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 
@@ -148,8 +148,8 @@ PR labels below are logical development stages; GitHub numbers may differ. Each 
 | PR02 | Pure exact ratio/mixture/equipment engine, content schema, canonical recipe matching and reference fixtures; conservation and reachability tests. |
 | PR03 | Physical ingredient selection and measuring, click/tap/keyboard alternatives, pour and reset, cauldron/bottle; verify quantities and responsive scene. |
 | PR04 | Customer dialogue, order slip, serving state machine, Pip, successful/alternate/green outcomes and bespoke first transformations; end-to-end vertical slice with at least three recipes. |
-| PR05 | Academy tutorial and Junior Crafter: six authored two-part challenges, faded support, retry/mastery/replay, no answer leakage. |
-| PR06 | Crafter: six three-part challenges, readable three-vessel/ratio rendering and all prior journeys. |
+| PR05 | **Crafter:** seven authored three-part encounters, original third jar and separate mastery, preserving all earlier ranks. |
+| PR06 | **Apprentice planned:** restricted increments, pair-only tools and exact physical reachability. |
 | PR07 | Apprentice / Senior Apprentice: 12 restricted-tool challenges, reachability proofs, pair/scoop/press animation and exact totals. |
 | PR08 | Potion Worker / Senior Potion Worker: 12 adjustment challenges, existing mixture inspection, add-only operations, no rounding. |
 | PR09 | Potionologist / Senior Potionologist: 12 premix combination challenges, atomic bottle transfers, homogeneous mixture math and multiple valid paths. |

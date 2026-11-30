@@ -6,7 +6,7 @@ import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catal
 import { exactShare, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
 import type { BrewConfig, BrewSession } from "./brew-session.ts";
-import { ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
+import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
 import type { AcademyEncounter } from "../data/academy.ts";
 
 function required<T>(result: Result<T>): T {
@@ -17,10 +17,9 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   const target = "recipe-" + spec.id;
   const catalogue = required(validateCatalogue({
     dimensions: [{ id: "ml", label: "Liquid essence", baseUnit: "mL" }],
-    ingredients: [
-      { id: ACADEMY_A, label: "Elephant's Breath", dimensionId: "ml" },
-      { id: ACADEMY_B, label: "Echo Jelly", dimensionId: "ml" },
-    ],
+    ingredients: [ACADEMY_A, ACADEMY_B, ACADEMY_C].filter((id) =>
+      spec.parts.some((p) => p.ingredientId === id)).map((id) =>
+      ({ id, label: INGREDIENT_NAMES[id as keyof typeof INGREDIENT_NAMES], dimensionId: "ml" })),
     effects: [
       { id: "spell-" + spec.id, label: spec.title },
       { id: "twisty-ears", label: "Twisty Ears" },
@@ -29,7 +28,9 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
       { id: target, effectId: "spell-" + spec.id, dimensionId: "ml", parts: spec.parts },
       {
         id: "alternative", effectId: "twisty-ears", dimensionId: "ml",
-        parts: [{ ingredientId: ACADEMY_A, parts: 1 }, { ingredientId: ACADEMY_B, parts: 1 }],
+        parts: [ACADEMY_A, ACADEMY_B, ACADEMY_C]
+          .filter((id) => spec.parts.some((part) => part.ingredientId === id))
+          .map((ingredientId) => ({ ingredientId, parts: 1 })),
       },
     ],
   }));
@@ -45,10 +46,10 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
       Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: Object.freeze([]) }),
       Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: Object.freeze([]) }),
     ]),
-    stock: Object.freeze([
-      Object.freeze({ ingredientId: ACADEMY_A, dimensionId: "ml", availableTicks: 20 }),
-      Object.freeze({ ingredientId: ACADEMY_B, dimensionId: "ml", availableTicks: 20 }),
-    ]),
+    stock: Object.freeze([ACADEMY_A, ACADEMY_B, ACADEMY_C]
+      .filter((id) => spec.parts.some((part) => part.ingredientId === id))
+      .map((ingredientId) =>
+        Object.freeze({ ingredientId, dimensionId: "ml", availableTicks: 20 }))),
     bottles: Object.freeze([]),
   });
 }
@@ -100,9 +101,14 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
       " at " + ratioNumbers(spec) + ". The order matters.";
     case 3: return "Add the ratio parts, divide the required total by that sum, " +
       "then scale each part before choosing the measuring tools.";
-    case 4: return "Different example: for 18 mL at 1:5, there are 6 parts. " +
-      "Each part is 3 mL, so the different ingredients need 3 mL and 15 mL. " +
-      "Now return to this customer's numbers.";
+    case 4:
+      return academyRankOf(spec) === "crafter" ?
+        "Different three-part example: 20 mL at 1:1:3 has 5 parts, " +
+        "each worth 4 mL. Those different ingredients need 4, 4 and 12 mL. " +
+        "Now solve this customer's different recipe." :
+        "Different example: for 18 mL at 1:5, there are 6 parts. " +
+        "Each part is 3 mL, so the different ingredients need 3 mL and 15 mL. " +
+        "Now return to this customer's numbers.";
     default: return "Ask Pip to reveal the solution only if you choose the assisted route.";
   }
 }
@@ -120,7 +126,7 @@ export interface AcademyProgress {
 }
 export function newAcademyProgress(): AcademyProgress {
   return Object.freeze({
-    records: Object.freeze(ACADEMY_ENCOUNTERS.map((spec) => Object.freeze({
+    records: Object.freeze(ALL_ACADEMY_ENCOUNTERS.map((spec) => Object.freeze({
       id: spec.id, attempts: 0, successfulServes: 0,
       assistedCompletions: 0, independentlyMastered: false,
     }))),
@@ -160,8 +166,11 @@ export function academyRecord(progress: AcademyProgress, id: string): AcademyRec
   return progress.records.find((record) => record.id === id);
 }
 export function nextAcademyEncounter(id: string): AcademyEncounter | null {
-  const current = ACADEMY_ENCOUNTERS.findIndex((spec) => spec.id === id);
-  return ACADEMY_ENCOUNTERS[current + 1] ?? null;
+  const spec = getAcademyEncounter(id);
+  if (!spec) return null;
+  const rank = academyRankEncounters(academyRankOf(spec));
+  const current = rank.findIndex((item) => item.id === id);
+  return rank[current + 1] ?? null;
 }
 /** Independent scoring uses the validated order verdict, not the first tool path. */
 export function recheckAcademyOutcome(session: BrewSession): Result<boolean> {

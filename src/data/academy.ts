@@ -8,12 +8,16 @@ import type { RatioPart, Result } from "../domain/exact.ts";
 
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
+export const ACADEMY_C = "starfall-syrup";
+export type AcademyRank = "junior" | "crafter";
 export const INGREDIENT_NAMES = Object.freeze({
   [ACADEMY_A]: "Elephant's Breath",
   [ACADEMY_B]: "Echo Jelly",
+  [ACADEMY_C]: "Starfall Syrup",
 });
 export type AcademyKind = "tutorial" | "challenge";
 export interface AcademyEncounter {
+  readonly rank?: AcademyRank; // Omitted on accepted PR04 Junior records.
   readonly id: string;
   readonly index: number;
   readonly kind: AcademyKind;
@@ -163,8 +167,171 @@ function authoredData(): readonly AcademyEncounter[] {
   return valid.value;
 }
 export const ACADEMY_ENCOUNTERS = authoredData();
+/**
+ * PR05 authoring for the second rank. No student answer amounts or witness
+ * action sequences are authored in this runtime module.
+ */
+const CRAFTER_INPUT: readonly unknown[] = [
+  {
+    rank: "crafter", id: "crafter-tutorial", index: 0, kind: "tutorial",
+    title: "The Threefold Spark", customer: "A tiny dragon preparing its first birthday lanterns",
+    prompt: "Three ingredients, three part counts. Work out each share before measuring.",
+    parts: [
+      { ingredientId: ACADEMY_A, parts: 1 }, { ingredientId: ACADEMY_B, parts: 2 },
+      { ingredientId: ACADEMY_C, parts: 3 },
+    ], targetTicks: 12, starterLevel: 4,
+    starterLine: "Pip: For a DIFFERENT 1:1:2 potion with 16 mL total, four parts mean 4, 4 and 8 mL. Your threefold order is different.",
+  },
+  {
+    rank: "crafter", id: "crafter-1", index: 1, kind: "challenge",
+    title: "Clockwork Kettle", customer: "A clockmaker whose teapot rings every thirteen minutes",
+    prompt: "Share three exact liquid portions into the requested ratio.",
+    parts: [
+      { ingredientId: ACADEMY_A, parts: 2 }, { ingredientId: ACADEMY_B, parts: 1 },
+      { ingredientId: ACADEMY_C, parts: 3 },
+    ], targetTicks: 12, starterLevel: 3,
+    starterLine: "Pip: Three ingredients means adding all three part counts first.",
+  },
+  {
+    rank: "crafter", id: "crafter-2", index: 2, kind: "challenge",
+    title: "Moonlit Library", customer: "An owl librarian who has misplaced the letter Q",
+    prompt: "Keep the ingredient order shown in the recipe book.",
+    parts: [
+      { ingredientId: ACADEMY_A, parts: 3 }, { ingredientId: ACADEMY_B, parts: 2 },
+      { ingredientId: ACADEMY_C, parts: 1 },
+    ], targetTicks: 12, starterLevel: 2,
+    starterLine: "Pip: Read the named parts carefully; the jar positions are not the ratio.",
+  },
+  {
+    rank: "crafter", id: "crafter-3", index: 3, kind: "challenge",
+    title: "Raven's Reversal", customer: "A raven who reads spellbooks from the back cover",
+    prompt: "The names have changed order! Keep their matching parts together.",
+    parts: [
+      { ingredientId: ACADEMY_C, parts: 2 }, { ingredientId: ACADEMY_A, parts: 3 },
+      { ingredientId: ACADEMY_B, parts: 1 },
+    ], targetTicks: 18, starterLevel: 1,
+    starterLine: "Pip: Keep the same order as the labels on this scroll.",
+  },
+  {
+    rank: "crafter", id: "crafter-4", index: 4, kind: "challenge",
+    title: "Equivalent Eclipse", customer: "A shy astronomer who collects bottled eclipses",
+    prompt: "This ratio has a common factor. Equivalent parts still count.",
+    parts: [
+      { ingredientId: ACADEMY_A, parts: 4 }, { ingredientId: ACADEMY_B, parts: 6 },
+      { ingredientId: ACADEMY_C, parts: 2 },
+    ], targetTicks: 24, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+  {
+    rank: "crafter", id: "crafter-5", index: 5, kind: "challenge",
+    title: "The Singing Sphinx", customer: "A sphinx whose riddles always rhyme",
+    prompt: "Independent three-part sharing; no fixed order of pours.",
+    parts: [
+      { ingredientId: ACADEMY_A, parts: 1 }, { ingredientId: ACADEMY_C, parts: 4 },
+      { ingredientId: ACADEMY_B, parts: 2 },
+    ], targetTicks: 21, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+  {
+    rank: "crafter", id: "crafter-6", index: 6, kind: "challenge",
+    title: "The Triple Triumph", customer: "A goblin examiner with three silver spoons",
+    prompt: "A full Crafter assessment: share, measure and serve unaided.",
+    parts: [
+      { ingredientId: ACADEMY_B, parts: 5 }, { ingredientId: ACADEMY_C, parts: 2 },
+      { ingredientId: ACADEMY_A, parts: 3 },
+    ], targetTicks: 20, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+];
+
+export interface CrafterEncounter extends AcademyEncounter {
+  readonly rank: "crafter";
+}
+/** Strict schema prevents accidental witness fields reaching the browser. */
+export function validateCrafterEncounter(raw: unknown): Result<CrafterEncounter> {
+  if (!isRecord(raw) || !hasFields(raw, [
+    "rank", "id", "index", "kind", "title", "customer", "prompt", "parts",
+    "targetTicks", "starterLevel", "starterLine",
+  ]) || raw.rank !== "crafter" || !isId(raw.id) ||
+    !raw.id.startsWith("crafter-") || !Number.isSafeInteger(raw.index) ||
+    (raw.kind !== "tutorial" && raw.kind !== "challenge") ||
+    !shortLabel(raw.title) || !shortLabel(raw.customer) || !shortLabel(raw.prompt) ||
+    !shortLabel(raw.starterLine) || !Number.isSafeInteger(raw.starterLevel) ||
+    (raw.starterLevel as number) < 0 || (raw.starterLevel as number) > 4 ||
+    !isTicks(raw.targetTicks, false)) {
+    return failure("MALFORMED", "Crafter authoring fields, units or labels are invalid.");
+  }
+  if (!Array.isArray(raw.parts) || raw.parts.length !== 3 ||
+    raw.parts.some((part: unknown) => !isRecord(part) ||
+      !hasFields(part, ["ingredientId", "parts"]) ||
+      ![ACADEMY_A, ACADEMY_B, ACADEMY_C].includes(String(part.ingredientId)) ||
+      !isTicks(part.parts, false) || part.parts > 20)) {
+    return failure("MALFORMED", "Crafter orders need three positive named ingredient parts.");
+  }
+  const ids = new Set(raw.parts.map((p: RatioPart) => p.ingredientId));
+  if (ids.size !== 3 || ![ACADEMY_A, ACADEMY_B, ACADEMY_C].every((id) => ids.has(id))) {
+    return failure("DUPLICATE_ID", "Each of the three ingredients must occur exactly once.");
+  }
+  const ratio = canonicalRatio("ml", raw.parts);
+  if (!ratio.ok) return ratio;
+  const shared = exactShare(ratio.value, raw.targetTicks);
+  if (!shared.ok) return shared;
+  if (shared.value.totalTicks > 30 ||
+    shared.value.components.length !== 3 ||
+    shared.value.components.some((component) => component.ticks > 20)) {
+    return failure("UNATTAINABLE", "Crafter order exceeds the legal physical jar stock or volume.");
+  }
+  return success(Object.freeze({
+    rank: "crafter", id: raw.id, index: raw.index as number,
+    kind: raw.kind, title: raw.title, customer: raw.customer,
+    prompt: raw.prompt, targetTicks: raw.targetTicks,
+    starterLevel: raw.starterLevel as number, starterLine: raw.starterLine,
+    parts: Object.freeze(raw.parts.map((p: RatioPart) =>
+      Object.freeze({ ingredientId: p.ingredientId, parts: p.parts }))),
+  }));
+}
+export function validateCrafterCollection(raw: unknown): Result<readonly CrafterEncounter[]> {
+  if (!Array.isArray(raw) || raw.length !== 7) {
+    return failure("MALFORMED", "Crafter requires one tutorial and six independent challenges.");
+  }
+  const list: CrafterEncounter[] = [];
+  const ids = new Set<string>();
+  const ratioKeys = new Set<string>();
+  for (let index = 0; index < raw.length; index++) {
+    const valid = validateCrafterEncounter(raw[index]);
+    if (!valid.ok) return valid;
+    const item = valid.value;
+    if (item.index !== index || item.kind !== (index === 0 ? "tutorial" : "challenge")) {
+      return failure("MALFORMED", "Crafter encounter indices and types must be ordered.");
+    }
+    if (ids.has(item.id)) return failure("DUPLICATE_ID", "Crafter encounter IDs must be unique.");
+    ids.add(item.id);
+    const canon = canonicalRatio("ml", item.parts);
+    if (!canon.ok) return canon;
+    if (ratioKeys.has(canon.value.key)) return failure("AMBIGUOUS_RECIPE", "Two Crafter recipes are canonically identical.");
+    ratioKeys.add(canon.value.key);
+    list.push(item);
+  }
+  if (list[0]?.starterLevel !== 4 ||
+    list.slice(1).some((item, i) => item.starterLevel > (list[i]?.starterLevel ?? -1))) {
+    return failure("MALFORMED", "Crafter starter support must gradually fade.");
+  }
+  return success(Object.freeze(list));
+}
+const validatedCrafter = validateCrafterCollection(CRAFTER_INPUT);
+if (!validatedCrafter.ok) throw new Error("Invalid PR05 Crafter encounters: " + validatedCrafter.error.message);
+export const CRAFTER_ENCOUNTERS = validatedCrafter.value;
+export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS]);
+export function academyRankOf(spec: AcademyEncounter): AcademyRank {
+  return spec.rank === "crafter" ? "crafter" : "junior";
+}
+export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
+  return rank === "crafter" ? CRAFTER_ENCOUNTERS : ACADEMY_ENCOUNTERS;
+}
+
 export function getAcademyEncounter(id: string): AcademyEncounter | undefined {
-  return ACADEMY_ENCOUNTERS.find((item) => item.id === id);
+  return ALL_ACADEMY_ENCOUNTERS.find((item) => item.id === id);
 }
 export function ratioLabel(spec: AcademyEncounter): string {
   return spec.parts.map((part) => INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES]).join(" : ");
