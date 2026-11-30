@@ -87,7 +87,8 @@ test("real entrance, empty glass, focus, book, measurements, bottling and correc
   expect(svg.viewBox).toBe("0 0 125 182");
   expect(svg.aria).toContain("Prepared: 0 mL");
   await capture(page, info.project.name, "empty");
-  await control(page, "jar-elephant-breath").focus();
+  await page.keyboard.press("Tab");
+  await expect(control(page, "jar-elephant-breath")).toBeFocused();
   await expect(control(page, "jar-elephant-breath")).toHaveCSS("outline-style", "solid");
   await capture(page, info.project.name, "focus");
 
@@ -182,6 +183,11 @@ test("keyboard, safe reset, in-memory back navigation and direct reload", async 
   await expect(control(page, "keep")).toBeFocused();
   await capture(page, info.project.name, "reset-confirm");
   await expect(page.getByTestId("cauldron-total")).toHaveText("2 mL");
+  await page.keyboard.press("Escape");
+  await expect(reset).not.toBeVisible();
+  await expect(control(page, "reset")).toBeFocused();
+  await expect(page.getByTestId("cauldron-total")).toHaveText("2 mL");
+  await activate(control(page, "reset"), Boolean(info.project.use.hasTouch));
   await activate(control(page, "keep"), Boolean(info.project.use.hasTouch));
   await expect(reset).not.toBeVisible();
   await expect(page.getByTestId("cauldron-total")).toHaveText("2 mL");

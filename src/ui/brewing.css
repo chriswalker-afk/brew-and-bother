@@ -1,6 +1,6 @@
 /* PR03 — handcrafted physical practice workbench; all usable controls have explicit focus. */
 .preview-brew { width: min(100%, 1280px); }
-.preview-brew .scene { height: clamp(400px, calc(100svh - 74px), 690px); }
+.preview-brew .scene { height: clamp(400px, calc(100svh - 88px), 690px); }
 .brew-scene {
   color: #36271f;
   background:
@@ -265,4 +265,27 @@
 @media (max-width: 599px) {
   .brew-right-resolved { display: flex; }
   .brew-right-resolved .brew-reaction { min-height: 160px; }
+}
+
+/* On roomy screens, jars are physical focal points, not mostly empty cards. */
+.brew-pip-art { display: none; }
+@media (min-width: 1100px) and (min-height: 700px) {
+  .ingredient-jar {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 13px; align-items: center; padding: 20px 7px;
+  }
+  .ingredient-jar .jar-body {
+    width: 78px; min-height: 90px; font-size: 2.25rem;
+    border-radius: 20px 20px 15px 15px;
+  }
+  .ingredient-jar .jar-body::before {
+    width: 56px; height: 12px; top: -13px; left: 8px;
+  }
+  .ingredient-jar .jar-name { font-size: 1.02rem; }
+  .ingredient-jar .jar-amount { font-size: .91rem; }
+  .brew-pip-art {
+    display: block; width: 82%; max-height: 235px;
+    min-height: 0; margin: auto auto 0; object-fit: contain;
+    pointer-events: none; filter: drop-shadow(0 5px 3px #38251e6b);
+  }
 }

@@ -256,7 +256,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     attach(sampleButton, (current) => pourWholePremix(current, PRACTICE_BOTTLE_ID),
       "All four millilitres transferred from the premixed sample.", "premix");
     extras.append(sampleButton);
-    if (session.phase === "measuring") right.append(extras);
+    if (session.phase === "measuring") {
+      right.append(extras);
+      right.append(image("pip-lectern", "brew-pip-art"));
+    }
 
     if (session.phase === "bottled") {
       const wrap = node("div", "brew-serving");
