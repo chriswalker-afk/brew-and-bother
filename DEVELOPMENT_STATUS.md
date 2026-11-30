@@ -1,30 +1,29 @@
 # Development status — Brew & Bother
 
-## Current work: PR02 — Mathematical engine
+## PR03 physical brewing — acceptance pending
+Date: 2026-11-30.
+Accepted and verified starting main: c21121ab88e681bc2055ca511829254308de82b5,
+accepted PR02 tree e5ed5714849aa4ba97a28312626a388ee9469a2c.
+[PR02 final handover](https://github.com/chriswalker-afk/brew-and-bother/pull/3#issuecomment-7269267511).
+Branch: pr03-physical-brewing. Record GitHub PR, exact-head CI,
+per-viewport screenshot manifests and final decision in the PR conversation.
 
-Date: 2026-11-30. Source of truth: README.md sections 4–5,
-docs/PR02.md, docs/ACCEPTANCE.md and PR01 final handover
-[7268533176](https://github.com/chriswalker-afk/brew-and-bother/pull/2#issuecomment-7268533176).
+Scope: a single replayable, in-memory 10mL 2:3 physical practice encounter,
+using the PR02 engine for all arithmetic; interactive ingredient jars,
+explicitly graduated tools, exact measurement preview and commit, cauldron,
+whole premix bottle, bottle seal and exactly-once serve, correct-effect
+wrong-volume and alternate-effect consequences, explicit practice reset,
+keyboard/touch and reduced-motion parity, recipe-book modal and no early
+correctness hints. Preserve the original storefront/shop and navigation.
+No Academy scoring, generated customer/campaign, 54 encounters, 24-effect
+catalogue or save-state system.
 
-- Exact accepted/verified starting main SHA:
-  85895e461fb2154d483f681e37f964d7f804d13e
-  (tree 06808d7cace74b8da3bf57d36be823017c1ca04c).
-- Work branch: pr02-exact-mathematical-engine. PR02's head, GitHub PR number,
-  CI IDs and final acceptance are recorded in its PR conversation.
-- Scope: exact dimension-bound integer quantities, BigInt cross-products,
-  gcd-canonical ratios, immutable validated mixtures, catalogue and order
-  outcomes, tools/stock/whole-bottle transfer, additive reachability, nine
-  small Academy mathematical fixtures with executable constructive witnesses.
-  No gameplay, physical brewing, campaign, saves, RNG or student data.
-- PR01 graphical inheritance: original storefront/interior CSS, SVGs, shell,
-  preview, HTML, dependencies, build pipeline and Playwright graphical
-  inputs are **unchanged** in PR02. Reuse the PR01 accepted 20 actual PNGs,
-  viewports and reviews at [checkpoint 7268529066](https://github.com/chriswalker-afk/brew-and-bother/pull/2#issuecomment-7268529066)
-  *only if* the PR02 final diff confirms those rendering inputs remain
-  unchanged. Run inherited 10 browser journeys again on the exact PR02 head.
-- Acceptance: merge only after exact-head CI and newly introduced mathematical
-  tests pass, all inherited browser gates pass, and graphical evidence reuse
-  has been explicitly cross-checked. No production hosting/HTTPS configured,
-  so deployment verification is deferred rather than claimed.
-- Next: docs/PR03.md (plan only) — physical brewing with diegetic, accessible
-  measuring/cauldron controls. **Not implemented in PR02.**
+Source: docs/PR03.md, README.md, docs/ACCEPTANCE.md and PR02 checkpoint.
+PR01 original rendering is affected; inspect fresh actual screenshots
+across five viewports, including the 844x390 workbench. Retain PR01
+full-resolution storefront/shop/focus evidence only as *comparison*, not
+as acceptance evidence for changed PR03 visuals. New CI must pass exact-head
+clean build, unit tests, browser journeys and screenshot manifest.
+
+Production Pages/HTTPS not configured at PR02 handover; do not claim deployment.
+Next: docs/PR04.md, plan-only Academy starter encounters and fading support.

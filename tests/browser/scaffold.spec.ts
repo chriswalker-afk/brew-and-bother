@@ -6,11 +6,12 @@ type Scene = "storefront" | "shop";
 async function inspect(page: Page, scene: Scene): Promise<void> {
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Brew & Bother", exact: true })).toBeVisible();
-  await expect(page.getByText("Development preview · PR01", { exact: true })).toBeVisible();
-  await expect(page.getByText(/game modes are not available yet/)).toBeVisible();
+  await expect(page.getByText("Development preview · PR03", { exact: true })).toBeVisible();
+  await expect(page.getByText(/One practice brew is ready/)).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("link")).toHaveCount(1);
-  await expect(page.getByRole("link")).toHaveText(scene === "shop" ? "← Back outside" : "Peek inside the shop");
+  await expect(page.getByRole("link")).toHaveCount(scene === "shop" ? 2 : 1);
+  await expect(page.getByRole("link", { name: scene === "shop" ? "← Back outside" : "Peek inside the shop" })).toBeVisible();
+  if (scene === "shop") await expect(page.getByRole("link", { name: /Cauldron.*practice brew/ })).toBeVisible();
   await expect(page.getByRole("region", { name: scene === "shop" ? "Illustrated shop interior" : "Illustrated storefront" })).toBeVisible();
   if (scene === "shop") {
     for (const label of ["Ingredient shelves", "Customer window", "Pip & recipe book", "Measuring station", "Cauldron", "Bottles & bell"]) {

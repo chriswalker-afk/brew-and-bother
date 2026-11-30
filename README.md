@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1 — proposed for review, 30 November 2026. This is a planning baseline, not implemented gameplay. See [development status](DEVELOPMENT_STATUS.md) and [acceptance standards](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 introduces **one** playable, non-persistent physical brewing practice preview; the nine-rank Academy, full campaign, and release catalogue are still future stages. See [development status](DEVELOPMENT_STATUS.md), [PR03](docs/PR03.md) and [acceptance standards](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 

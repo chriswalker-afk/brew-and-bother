@@ -7,7 +7,12 @@ const supported = ["1440x900", "1280x720", "1024x768", "844x390", "390x844"];
 const selected = process.env.VIEWPORT;
 if (selected) assert.ok(supported.includes(selected), "Unsupported viewport");
 const sizes = selected ? [selected] : supported;
-const states = ["storefront", "shop", "storefront-focus", "shop-focus"];
+const states = [
+  "storefront", "shop", "storefront-focus", "shop-focus",
+  "brew-empty", "brew-focus", "brew-book", "brew-measured",
+  "brew-bottled", "brew-success", "brew-wrong-volume",
+  "brew-alternate", "brew-reset-confirm",
+];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();
 const version = browser.version();
@@ -23,8 +28,9 @@ const screenshots = sizes.flatMap(size => states.map(state => {
 }));
 writeFileSync("artifacts/manifest.json", JSON.stringify({ revision: build.revision, browser: "Chromium " + version, deviceScaleFactor: 1, screenshots }, null, 2) + "\n");
 console.log(readFileSync("artifacts/manifest.json", "utf8"));
-// Preserve full PNGs in artifacts; read-only evidence transport for exact visual review.
-for (const shot of screenshots) {
+// Full-resolution PNGs, SHA-256s and manifests are preserved in Actions artifact ZIPs.
+// Legacy base64 log transport is optional and not required for visual inspection.
+if (process.env.EVIDENCE_LOG_PNG64 === "1") for (const shot of screenshots) {
   const data = readFileSync("artifacts/" + shot.path).toString("base64");
   const name = shot.path.split("/").at(-1);
   for (let start = 0, part = 0; start < data.length; start += 1600, part++) {
