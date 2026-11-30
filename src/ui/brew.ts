@@ -1,12 +1,16 @@
 /** Accessible physical controls for the PR03 one-order practice bench. */
 import {
-  PRACTICE_BOTTLE_ID, PRACTICE_MAX_USES, PRACTICE_ORDER,
+  PRACTICE_BOTTLE_ID, PRACTICE_MAX_USES,
   bottleBrew, cancelReset, confirmReset, pourMeasure, pourWholePremix,
   preparedTicks, requestReset, selectIngredient, selectTool, selectUses,
   serveBrew, skipReaction,
 } from "../app/brew-session.ts";
 import type { BrewSession } from "../app/brew-session.ts";
 import type { Result } from "../domain/exact.ts";
+import { getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
+import { cancelPipSolution, confirmPipSolution, nextPipHint, pipHint,
+  requestPipSolution, visibleSolution, nextAcademyEncounter } from "../app/academy.ts";
+import { lessonHref } from "../app/preview.ts";
 
 const BASE = import.meta.env.BASE_URL;
 type Update = (value: BrewSession) => void;
@@ -76,6 +80,19 @@ const INGREDIENTS = [
 function outcomeText(session: BrewSession): string {
   const verdict = session.verdict;
   if (!verdict) return "";
+  if (session.config.mode === "academy") {
+    switch (verdict.reason) {
+      case "success": return session.config.title + " brewed correctly, at exactly " +
+        verdict.expectedTotalTicks + " mL. The customer cheers!";
+      case "wrong-volume": return "The " + session.config.title +
+        " effect worked, but the order requested " + verdict.expectedTotalTicks +
+        " mL. You bottled " + verdict.actualTotalTicks + " mL.";
+      case "alternate-effect": return "The customer's ears are doing cartwheels! This is another known potion.";
+      case "unknown-effect": return "An entirely new shower of harmless star-shaped freckles! This is not a known recipe.";
+      case "wrong-recipe": return "A familiar effect, but this is not the requested recipe.";
+      case "wrong-dimension": return "These units do not match the order.";
+    }
+  }
   switch (verdict.reason) {
     case "success":
       return "The customer can hear the biscuits crumbling! Perfect potion and exact 10 mL order.";
@@ -97,20 +114,29 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const scene = node("section", "scene brew-scene");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
+  // Retain the same decoded SVG image through all measure and serve redraws.
+  // Recreating an img on each click can briefly blank the cauldron.
+  const cauldronArt = image("cauldron", "kettle-art");
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
   feedback.dataset.testid = "brew-feedback";
+  const current = getSession();
+  const academySpec = current.config.mode === "academy" ?
+    getAcademyEncounter(current.config.encounterId) : undefined;
+  const labelOrder = academySpec ? ratioLabel(academySpec) : "Elephant's Breath : Echo Jelly";
+  const ratioOrder = academySpec ? ratioNumbers(academySpec) : "2 : 3";
   const dialog = node("dialog", "recipe-dialog");
   dialog.setAttribute("aria-labelledby", "book-title");
   dialog.append(
     node("p", "book-kicker", "Pip’s handwritten pages"),
     node("h2", "", "The peculiar recipe book"),
-    node("h3", "", "Keen Hearing"),
-    paragraph("Ingredients", "Elephant's Breath : Echo Jelly"),
-    paragraph("Ratio", "2 parts : 3 parts"),
-    paragraph("Order", "10 mL total · one complete bottle"),
-    note("The parts are shown, not the amounts. You decide what goes in the cauldron."),
+    node("h3", "", current.config.title),
+    paragraph("Ingredients", labelOrder),
+    paragraph("Ratio", ratioOrder.replace(" : ", " parts : ") + " parts"),
+    paragraph("Order", current.config.order.requestedTotalTicks + " mL total · one complete bottle"),
+    note(academySpec ? academySpec.prompt :
+      "The parts are shown, not the amounts. You decide what goes in the cauldron."),
   );
   dialog.querySelector("h2")!.id = "book-title";
   const closeBook = button("Close the book", "wood-button book-close", "close-book");
@@ -118,7 +144,11 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   closeBook.addEventListener("click", () => dialog.close());
   let bookTrigger: HTMLButtonElement | null = null;
   dialog.addEventListener("close", () => bookTrigger?.focus({ preventScroll: true }));
-  scene.append(stage, feedback, dialog);
+  const pipDialog = node("dialog", "pip-dialog");
+  pipDialog.setAttribute("aria-labelledby", "pip-title");
+  pipDialog.addEventListener("close", () =>
+    stage.querySelector<HTMLButtonElement>('[data-brew-id="pip"]')?.focus({ preventScroll: true }));
+  scene.append(stage, feedback, dialog, pipDialog);
 
   function run(action: Action, confirmation: string, focusId: string): void {
     const result = action(getSession());
@@ -133,6 +163,85 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   function attach(element: HTMLButtonElement, action: Action, text: string, id: string): HTMLButtonElement {
     element.addEventListener("click", () => run(action, text, id));
     return element;
+  }
+
+  function renderPip(): void {
+    const session = getSession();
+    const spec = getAcademyEncounter(session.config.encounterId);
+    if (!spec || session.config.mode !== "academy") return;
+    const heading = node("h2", "", "Pip's pocket guide");
+    heading.id = "pip-title";
+    const content: Node[] = [
+      node("p", "pip-kicker", spec.kind === "tutorial" ? "The first cauldron lesson" : "An optional helping hand"),
+      heading,
+      node("p", "pip-steps", spec.starterLevel === 0 ?
+        "Independent work · help on request" :
+        "Fading guidance · starting stage " + spec.starterLevel + " of 4"),
+    ];
+    const close = button("Close Pip's guide", "wood-button", "pip-close");
+    close.addEventListener("click", () => pipDialog.close());
+    function applyHelp(action: Action, message: string): void {
+      const result = action(getSession());
+      if (!result.ok) feedback.textContent = result.error.message;
+      else {
+        update(result.value);
+        feedback.textContent = message;
+      }
+      repaint();
+      renderPip();
+      pipDialog.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    }
+    if (session.solutionPending) {
+      content.push(
+        node("p", "pip-lesson", "Reveal this order's exact ingredient amounts? This is an assisted solution and cannot earn independent mastery."),
+      );
+      const buttons = node("div", "pip-buttons");
+      const cancel = button("Keep solving", "wood-button", "pip-cancel");
+      cancel.addEventListener("click", () =>
+        applyHelp(cancelPipSolution, "Solution reveal cancelled; no extra help used."));
+      const confirm = button("Reveal amounts · assisted", "commit-button", "pip-confirm");
+      confirm.addEventListener("click", () =>
+        applyHelp(confirmPipSolution, "Exact solution revealed. This attempt is now assisted."));
+      buttons.append(cancel, confirm);
+      content.push(buttons);
+    } else if (session.solutionRevealed) {
+      const answer = visibleSolution(session);
+      const note = node("div", "pip-answer");
+      note.dataset.testid = "academy-solution";
+      note.append(node("strong", "", "Assisted solution — revealed by your request"));
+      for (const row of answer?.components ?? []) {
+        const label = INGREDIENT_NAMES[row.ingredientId as keyof typeof INGREDIENT_NAMES] ?? row.ingredientId;
+        note.append(node("p", "", label + ": " + row.ticks + " mL"));
+      }
+      content.push(note, node("p", "pip-assisted", "This attempt can be completed, but independent mastery requires a fresh unaided attempt."));
+    } else {
+      const text = session.hintStep > 0 ?
+        pipHint(spec, session.hintStep) : spec.starterLine;
+      content.push(node("p", "pip-lesson", text));
+      if (session.hintStep > 0) {
+        content.push(node("p", "pip-assisted", "A hint has been requested: this attempt is assisted."));
+      } else {
+        content.push(node("p", "pip-help-level",
+          "Optional help is progressive. Opening Pip's guide does not mark your attempt assisted."));
+      }
+      const controls = node("div", "pip-buttons");
+      if (session.hintStep < 4) {
+        const next = button("Ask for hint " + (session.hintStep + 1) + " of 4",
+          "wood-button", "pip-next");
+        next.addEventListener("click", () =>
+          applyHelp(nextPipHint, "Pip's next hint shown. This attempt is assisted."));
+        controls.append(next);
+      } else {
+        const request = button("Request exact solution · assisted",
+          "commit-button", "pip-request");
+        request.addEventListener("click", () =>
+          applyHelp(requestPipSolution, "Confirm whether to reveal the exact solution."));
+        controls.append(request);
+      }
+      content.push(controls);
+    }
+    content.push(close);
+    pipDialog.replaceChildren(...content);
   }
 
   function repaint(focusId?: string): void {
@@ -206,7 +315,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const kettle = node("div", "kettle-bench");
     kettle.append(node("h2", "zone-heading", "The cauldron"));
     const kettleDrawing = node("div", "kettle-drawing");
-    kettleDrawing.append(image("cauldron", "kettle-art"));
+    kettleDrawing.append(cauldronArt);
     const total = node("div", "kettle-total", session.workbench.mixture.totalTicks + " mL");
     total.dataset.testid = "cauldron-total";
     kettleDrawing.append(total);
@@ -231,11 +340,13 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const right = node("aside", "brew-zone brew-right");
     const orderSlip = node("div", "order-slip");
     orderSlip.append(
-      node("p", "order-kicker", "ORDER No. 001 · PRACTICE"),
-      node("h2", "order-title", "Keen Hearing"),
-      note("Elephant's Breath : Echo Jelly", "order-ingredients"),
-      note("2 : 3", "order-ratio"),
-      note(PRACTICE_ORDER.requestedTotalTicks + " mL total", "order-volume"),
+      node("p", "order-kicker", academySpec ?
+        "ALCHEMY ACADEMY · " + (academySpec.kind === "tutorial" ? "TUTORIAL" : "SCROLL " + academySpec.index) :
+        "ORDER No. 001 · PRACTICE"),
+      node("h2", "order-title", session.config.title),
+      note(labelOrder, "order-ingredients"),
+      note(ratioOrder, "order-ratio"),
+      note(session.config.order.requestedTotalTicks + " mL total", "order-volume"),
     );
     if (session.phase !== "resolved") right.append(orderSlip);
     if (session.phase === "resolved") right.classList.add("brew-right-resolved");
@@ -246,19 +357,36 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       dialog.showModal();
     });
     extras.append(book);
-    const sample = session.workbench.bottles.find((item) => item.id === PRACTICE_BOTTLE_ID);
-    const sampleButton = button(
-      sample?.available ? "Pour whole sample · 4 mL" : "Sample bottle empty",
-      "wood-button sample-button", "premix",
-    );
-    sampleButton.disabled = !sample?.available || session.phase !== "measuring" || session.resetPending;
-    sampleButton.setAttribute("aria-label", "Pour entire 4 millilitre premixed sample, 1 to 1 ratio");
-    attach(sampleButton, (current) => pourWholePremix(current, PRACTICE_BOTTLE_ID),
-      "All four millilitres transferred from the premixed sample.", "premix");
-    extras.append(sampleButton);
+    if (academySpec) {
+      const ask = button("Ask Pip · " + (session.assisted ? "assisted" : "optional"),
+        "wood-button pip-button", "pip");
+      ask.addEventListener("click", () => {
+        renderPip();
+        pipDialog.showModal();
+        pipDialog.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      });
+      extras.append(ask);
+    } else {
+      const sample = session.workbench.bottles.find((item) => item.id === PRACTICE_BOTTLE_ID);
+      const sampleButton = button(
+        sample?.available ? "Pour whole sample · 4 mL" : "Sample bottle empty",
+        "wood-button sample-button", "premix",
+      );
+      sampleButton.disabled = !sample?.available || session.phase !== "measuring" || session.resetPending;
+      sampleButton.setAttribute("aria-label", "Pour entire 4 millilitre premixed sample, 1 to 1 ratio");
+      attach(sampleButton, (current) => pourWholePremix(current, PRACTICE_BOTTLE_ID),
+        "All four millilitres transferred from the premixed sample.", "premix");
+      extras.append(sampleButton);
+    }
     if (session.phase === "measuring") {
       right.append(extras);
-      right.append(image("pip-lectern", "brew-pip-art"));
+      if (academySpec) {
+        right.append(note(academySpec.starterLevel > 0 ?
+          "Pip guide: stage " + academySpec.starterLevel + " of 4 · fades across lessons" :
+          "Independent lesson · Pip available on request", "academy-pip-preview"));
+      } else {
+        right.append(image("pip-lectern", "brew-pip-art"));
+      }
     }
 
     if (session.phase === "bottled") {
@@ -275,7 +403,13 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       reaction.dataset.reason = session.verdict?.reason ?? "unknown-effect";
       reaction.classList.toggle("reaction-still", session.reactionSkipped);
       reaction.append(node("p", "reaction-heading", session.verdict?.orderAccepted ? "A splendid result!" : "A curious consequence!"));
-      reaction.append(node("p", "reaction-order", "Practice order · Keen Hearing · 10 mL"));
+      reaction.append(node("p", "reaction-order", (academySpec ?
+        "Academy scroll · " : "Practice order · ") + session.config.title +
+        " · " + session.config.order.requestedTotalTicks + " mL"));
+      if (academySpec && session.verdict?.orderAccepted) {
+        reaction.append(node("p", "reaction-heading", academySpec.kind === "tutorial" ?
+          "Tutorial complete" : session.assisted ? "Assisted completion" : "Independent mastery!"));
+      }
       reaction.append(node("p", "reaction-description", outcomeText(session)));
       const skip = button(session.reactionSkipped ? "Reaction settled" : "Skip reaction",
         "wood-button skip-button", "skip");
@@ -286,20 +420,34 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     }
 
     const foot = node("div", "brew-actions");
-    const reset = button(session.phase === "resolved" ? "Brew again" : "Empty / start again",
-      "wood-button reset-button", "reset");
+    const reset = button(session.phase === "resolved" ? (academySpec ? "Retry this scroll" : "Brew again") :
+      "Empty / start again", "wood-button reset-button", "reset");
     attach(reset, requestReset, "Reset requested. Choose Confirm or Keep brewing.", "reset");
-    foot.append(reset, node("p", "phase-caption", session.phase === "measuring" ?
-      "Measuring · nothing has been served" : session.phase === "bottled" ?
-      "Bottle sealed · waiting to be served" : "Resolved · served once"));
+    foot.append(reset);
+    if (academySpec && session.phase === "resolved") {
+      const next = nextAcademyEncounter(academySpec.id);
+      const link = node("a", "academy-return", next ?
+        "Next scroll · " + next.index : "Back to Academy");
+      link.href = next ? lessonHref(next.id) : "#academy";
+      foot.append(link);
+    }
+    foot.append(node("p", "phase-caption",
+      (academySpec && session.assisted ? "Assisted attempt · " : "") +
+      (session.phase === "measuring" ?
+        "Measuring · nothing has been served" : session.phase === "bottled" ?
+        "Bottle sealed · waiting to be served" : "Resolved · served once")));
     if (session.resetPending) {
       const shade = node("div", "reset-cover");
       shade.setAttribute("role", "alertdialog");
-      shade.setAttribute("aria-label", "Confirm starting a fresh practice brew");
+      shade.setAttribute("aria-label", academySpec ?
+        "Confirm restarting Academy scroll" : "Confirm starting a fresh practice brew");
       shade.setAttribute("aria-modal", "true");
-      shade.append(node("p", "reset-question", "Discard this practice brew and refill the jars?"));
+      shade.append(node("p", "reset-question", academySpec ?
+        "Discard this Academy attempt and refill the jars? A fresh attempt begins." :
+        "Discard this practice brew and refill the jars?"));
       const keep = button("Keep brewing", "wood-button", "keep");
-      const clear = button("Confirm fresh brew", "commit-button", "confirm");
+      const clear = button(academySpec ? "Restart this scroll" : "Confirm fresh brew",
+        "commit-button", "confirm");
       attach(keep, cancelReset, "Your current brew is unchanged.", "reset");
       attach(clear, confirmReset, "Fresh practice brew; the jars have been refilled.", "jar-elephant-breath");
       shade.append(keep, clear);

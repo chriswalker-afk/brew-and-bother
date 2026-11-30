@@ -6,10 +6,10 @@ type Scene = "storefront" | "shop";
 async function inspect(page: Page, scene: Scene): Promise<void> {
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Brew & Bother", exact: true })).toBeVisible();
-  await expect(page.getByText("Development preview · PR03", { exact: true })).toBeVisible();
+  await expect(page.getByText("Development preview · PR04", { exact: true })).toBeVisible();
   await expect(page.getByText(/One practice brew is ready/)).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("link")).toHaveCount(scene === "shop" ? 2 : 1);
+  await expect(page.getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("link", { name: scene === "shop" ? "← Back outside" : "Peek inside the shop" })).toBeVisible();
   if (scene === "shop") await expect(page.getByRole("link", { name: /Cauldron.*practice brew/ })).toBeVisible();
   await expect(page.getByRole("region", { name: scene === "shop" ? "Illustrated shop interior" : "Illustrated storefront" })).toBeVisible();
@@ -18,7 +18,8 @@ async function inspect(page: Page, scene: Scene): Promise<void> {
       await expect(page.getByText(label, { exact: true })).toBeVisible();
     }
   } else {
-    await expect(page.getByText("Coming later", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("Coming later", { exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /Alchemy Academy.*Junior Crafter/ })).toBeVisible();
   }
   await page.waitForFunction(() => Array.from(document.images).every(img => img.complete && img.naturalWidth > 0));
   const geometry = await page.evaluate(() => {

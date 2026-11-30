@@ -1,0 +1,197 @@
+/* PR04: school of curious alchemists — paper and carved wood, never a toolbar. */
+.preview-academy { width: min(100%, 1280px); }
+.preview-academy .scene { height: clamp(405px, calc(100svh - 88px), 690px); }
+.academy-scene {
+  display: grid; padding: 13px; overflow: hidden; color: #3d2c22;
+  background: radial-gradient(ellipse at 30% 0, #f6c99570, transparent 60%),
+    repeating-linear-gradient(90deg, #40322518 0 3px, transparent 3px 90px),
+    linear-gradient(160deg, #98724c, #513b2c);
+}
+.academy-board {
+  display: grid; grid-template-columns: minmax(190px, .82fr) minmax(0, 2.3fr);
+  min-height: 0; gap: 12px;
+}
+.academy-intro {
+  border-radius: 12px; border: 3px solid #e0b77b;
+  color: #fae6c0; background: linear-gradient(150deg, #6b4739, #3c302e);
+  padding: 14px; min-height: 0; display: flex; flex-direction: column;
+  box-shadow: inset 0 0 0 2px #30211c, 0 6px 10px #201b15a0;
+}
+.academy-stamp { margin: 0; font-size: .69rem; font-weight: 850; letter-spacing: .13em; color: #efc58e; }
+.academy-heading { font-family: Georgia,serif; color: #ffe2aa; font-size: clamp(1.4rem, 2.9vw, 2.35rem); margin: 4px 0 7px; }
+.academy-copy { margin: 0; font-size: .91rem; line-height: 1.32; }
+.academy-pip { width: 100%; object-fit: contain; flex: 1; min-height: 30px; max-height: 310px; pointer-events: none; filter: drop-shadow(0 5px 3px #231a18b3); }
+.academy-count {
+  margin: auto 0 0; background: #f3dcb2; border: 2px solid #ab7c4a;
+  padding: 7px 9px; border-radius: 8px; color: #3b2a21; text-align: center;
+  font-size: .87rem; font-weight: 900;
+}
+.academy-entries {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  gap: 9px; border: 4px solid #8c5a38; border-radius: 14px;
+  background: linear-gradient(170deg, #f2e0b8, #d6b484);
+  padding: 13px; box-shadow: inset 0 0 0 3px #fff3d6, 0 5px 9px #201b1566;
+}
+.academy-list-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.academy-list-title h3 { margin: 0; font: 700 clamp(1rem, 1.6vw, 1.4rem) Georgia,serif; color: #4c3123; }
+.academy-list-title p { font-size: .8rem; margin: 0; color: #674631; }
+.academy-grid { display: grid; flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: repeat(2, minmax(0,1fr)); gap: 9px; }
+.academy-card {
+  min-width: 0; min-height: 64px; padding: 7px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  text-decoration: none; text-align: center; touch-action: manipulation;
+  background: linear-gradient(#fff1cc,#e2c598); color: #402c21;
+  border: 2px solid #9e6c47; border-radius: 9px; box-shadow: 0 3px 0 #9c764a66;
+}
+.academy-card:hover { background: #fff6dc; border-color: #673a29; }
+.academy-card:focus-visible { outline: 3px solid #fff4aa; outline-offset: 2px; box-shadow: 0 0 0 6px #583e2e; }
+.academy-seal { flex: none; width: 33px; height: 33px; display: grid; place-items: center; border-radius: 100%; border: 2px solid #89583c; background: linear-gradient(#b77c51,#784a39); color: #ffefd5; font: 700 1rem Georgia,serif; }
+.academy-card-copy { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.academy-card-title { font: bold .91rem/1.15 Georgia,serif; text-wrap: balance; }
+.academy-card-subtitle { font-size: .74rem; line-height: 1.15; }
+.academy-card-status { margin-top: auto; font-weight: 800; font-size: .72rem; line-height: 1.13; background: #dfd0b0; border-radius: 4px; padding: 3px 6px; }
+.academy-mastered .academy-seal { background: linear-gradient(#317c66,#244e48); }
+.academy-mastered .academy-card-status { background: #c5e9d6; }
+.academy-disclaimer { margin: 0; text-align: center; font-size: .78rem; color: #63462f; }
+.preview-lesson { width: min(100%,1280px); }
+.preview-lesson .scene { height: clamp(400px,calc(100svh - 88px),690px); }
+
+/* Lesson slips and Pip are presented in the existing hand-built counter. */
+.academy-order-prompt {
+  font-size: .77rem; line-height: 1.15; color: #503624;
+  border-top: 1px dashed #a9855d; margin-top: 5px !important; padding-top: 4px;
+}
+.academy-pip-preview {
+  font-size: .8rem; line-height: 1.18; background: #f5deb0; color: #563823;
+  border: 1px solid #b78e5b; border-radius: 6px; padding: 4px 5px;
+}
+.academy-return { display: inline-flex; min-height: 44px; align-items: center; justify-content: center;
+  padding: 6px 11px; text-align: center; border: 2px solid #efb969; border-radius: 8px;
+  color: #fff1d7; background: #593c30; font-weight: 800; font-size: .84rem; text-decoration: none;
+}
+.academy-return:focus-visible { outline: 3px solid #fff4aa; outline-offset: 2px; }
+.pip-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100svh - 24px);
+  overflow-y: auto; margin: auto; padding: 18px; border: 5px solid #b28a58;
+  border-radius: 14px; background: repeating-linear-gradient(0deg, #f6e9c9 0 28px, #e6d7b8 29px 30px);
+  color: #372b21; box-shadow: inset 0 0 0 2px #fff9e5,0 15px 28px #1d160fbd;
+}
+.pip-dialog::backdrop { background: #22170fd9; }
+.pip-dialog h2 { margin: 0 0 8px; font: 700 1.5rem Georgia,serif; }
+.pip-dialog p { margin: 0 0 9px; line-height: 1.33; font-size: .93rem; }
+.pip-dialog .pip-kicker { font-size: .74rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #755436; }
+.pip-dialog .pip-steps { font-size: .86rem; font-weight: 800; color: #5b4533; }
+.pip-dialog .pip-lesson { background: #fffae7; border: 2px dashed #bb9768; padding: 9px;
+  border-radius: 8px; line-height: 1.33; margin-bottom: 10px;
+}
+.pip-dialog .pip-assisted { padding: 6px; border: 2px solid #855f46; background: #efdbb5;
+  font-weight: 800; border-radius: 6px; }
+.pip-dialog .pip-buttons { display: grid; gap: 7px; grid-template-columns: 1fr; }
+.pip-dialog button { min-height: 44px; width: 100%; }
+.pip-dialog button:focus-visible { outline: 3px solid #ffe29d; outline-offset: 2px; box-shadow: 0 0 0 5px #3a2b26; }
+.pip-answer { background: #fdf3d1; padding: 10px; border: 2px solid #9f784c; border-radius: 8px; }
+.pip-answer strong { display: block; }
+.pip-dialog .pip-help-level { color: #553e31; font-size: .81rem; }
+
+/* Compact landscape: readable scrolls, no hidden actions or accidental scroll. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .preview-academy .scene, .preview-lesson .scene { height: calc(100svh - 64px); }
+  .academy-scene { padding: 6px; }
+  .academy-board { grid-template-columns: minmax(165px,.73fr) minmax(0,2.8fr); gap: 6px; }
+  .academy-intro { padding: 6px; border-width: 2px; gap: 4px; }
+  .academy-stamp { font-size: .6rem; }
+  .academy-heading { font-size: 1.28rem; margin: 0; }
+  .academy-copy { font-size: .72rem; line-height: 1.18; }
+  .academy-pip { min-height: 15px; max-height: 66px; }
+  .academy-count { padding: 3px; font-size: .71rem; }
+  .academy-entries { padding: 6px; gap: 4px; border-width: 3px; }
+  .academy-list-title h3 { font-size: 1rem; }
+  .academy-list-title p { font-size: .67rem; }
+  .academy-grid { gap: 5px; }
+  .academy-card { gap: 3px; padding: 3px 4px; }
+  .academy-seal { width: 24px; height: 24px; font-size: .77rem; }
+  .academy-card-title { font-size: .78rem; }
+  .academy-card-subtitle, .academy-card-status { font-size: .66rem; }
+  .academy-card-status { padding: 2px 4px; }
+  .academy-disclaimer { font-size: .64rem; }
+  .academy-order-prompt { font-size: .69rem; margin-top: 2px !important; padding-top: 2px; }
+  .academy-pip-preview { font-size: .68rem; padding: 2px; line-height: 1.14; }
+}
+@media (max-width: 599px) {
+  .preview-academy .scene, .preview-lesson .scene { height: auto; min-height: 0; overflow: visible; }
+  .academy-scene { display: block; padding: 8px; overflow: visible; }
+  .academy-board { display: flex; flex-direction: column; gap: 9px; }
+  .academy-intro { padding: 10px; }
+  .academy-heading { font-size: 1.7rem; }
+  .academy-copy { font-size: .83rem; }
+  .academy-pip { display: none; }
+  .academy-count { margin-top: 7px; font-size: .81rem; }
+  .academy-entries { padding: 8px; }
+  .academy-list-title { display: block; }
+  .academy-list-title h3 { font-size: 1.12rem; }
+  .academy-list-title p { font-size: .73rem; }
+  .academy-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto; gap: 7px; }
+  .academy-card { min-height: 108px; }
+  .academy-card-title { font-size: .87rem; }
+  .academy-card-subtitle { font-size: .71rem; }
+  .academy-card-status { font-size: .71rem; }
+  .academy-disclaimer { line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .academy-scene *, .pip-dialog * { animation: none !important; transition: none !important; }
+}
+
+/* Compact Pip parchment: the final Close control must remain wholly visible. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .pip-dialog { padding: 9px 14px; border-width: 4px; max-height: calc(100svh - 18px); }
+  .pip-dialog h2 { font-size: 1.32rem; margin: 0 0 4px; }
+  .pip-dialog p { font-size: .84rem; line-height: 1.19; margin: 0 0 5px; }
+  .pip-dialog .pip-kicker { font-size: .68rem; }
+  .pip-dialog .pip-steps { font-size: .78rem; }
+  .pip-dialog .pip-lesson { padding: 6px; margin-bottom: 5px; line-height: 1.22; }
+  .pip-dialog .pip-assisted { padding: 5px; font-size: .8rem; line-height: 1.15; }
+  .pip-dialog .pip-buttons { gap: 4px; }
+  .pip-dialog button { min-height: 44px; }
+}
+
+/* Mid-size desktop: use the full illustrated jar panel without reducing type.
+   Scoped to Academy lessons; the PR03 standalone practice remains unchanged. */
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 600px) {
+  .preview-lesson .ingredient-jar {
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; gap: 12px; padding: 10px 6px;
+  }
+  .preview-lesson .ingredient-jar .jar-body {
+    width: 75px; min-height: 82px; font-size: 2.15rem;
+    border-radius: 18px 18px 14px 14px;
+  }
+  .preview-lesson .ingredient-jar .jar-body::before {
+    width: 52px; height: 11px; top: -12px; left: 8px;
+  }
+  .preview-lesson .ingredient-jar .jar-name { font-size: 1rem; }
+  .preview-lesson .ingredient-jar .jar-amount { font-size: .88rem; }
+}
+
+/* Compact Academy: the serving outcome takes precedence over duplicate
+   order metadata; the 44px Next Scroll action now sits in the shared footer. */
+.brew-actions .academy-return { width: auto; min-width: 170px; flex: none; }
+@media (max-height: 480px) and (min-width: 600px) {
+  .preview-lesson .academy-pip-preview { display: none; }
+  .preview-lesson .brew-right-resolved .reaction-order { display: none; }
+  .preview-lesson .brew-right-resolved .brew-reaction {
+    padding: 4px 6px; gap: 3px;
+    justify-content: space-between;
+  }
+  .preview-lesson .brew-right-resolved .reaction-heading {
+    font-size: .82rem; line-height: 1.13;
+  }
+  .preview-lesson .brew-right-resolved .reaction-description {
+    font-size: .73rem; line-height: 1.17;
+  }
+  .preview-lesson .brew-actions .academy-return {
+    min-width: 146px; font-size: .78rem; padding: 2px 7px;
+  }
+}
+@media (max-width: 599px) {
+  .preview-lesson .brew-actions .academy-return { min-width: 146px; }
+}
+

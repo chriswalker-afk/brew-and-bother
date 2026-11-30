@@ -202,3 +202,20 @@ body { margin: 0; min-inline-size: 0; }
   .prop-entry::after { bottom: 26px; font-size: .74rem; padding: 2px 6px; }
 }
 @media (max-width: 599px) { .prop-entry::after { bottom: 25px; font-size: .75rem; } }
+
+/* PR04 Academy sign is a real wooden, 44px+ entry; keep the original facade. */
+.academy-sign-link {
+  text-decoration: none; cursor: pointer; min-height: 49px;
+  justify-content: center; align-content: center; touch-action: manipulation;
+}
+.academy-sign-link:hover { background: #ffecbf; border-color: #50311f; }
+.academy-sign-link:focus-visible {
+  outline: 3px solid #fff2a2; outline-offset: 3px;
+  box-shadow: 0 0 0 5px #3a2923, 0 3px 0 #46362b6b;
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-sign-link { min-height: 44px; }
+}
+@media (max-width: 599px) {
+  .academy-sign-link { min-height: 54px; }
+}

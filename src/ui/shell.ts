@@ -1,5 +1,11 @@
 import "./brewing.css";
-import { preview, sceneFromHash, sceneHref } from "../app/preview.ts";
+import "./academy.css";
+import { preview, sceneFromHash, sceneHref, academyEncounterFromHash } from "../app/preview.ts";
+import { getAcademyEncounter } from "../data/academy.ts";
+import { academyBrewConfig, newAcademyProgress, recordAcademyResult } from "../app/academy.ts";
+import type { AcademyProgress } from "../app/academy.ts";
+import { startConfiguredBrew } from "../app/brew-session.ts";
+import { buildAcademyScene } from "./academy.ts";
 import type { Scene } from "../app/preview.ts";
 import { startPractice } from "../app/brew-session.ts";
 import type { BrewSession } from "../app/brew-session.ts";
@@ -46,7 +52,9 @@ function storefront(): HTMLElement {
   plaque.className = "shop-sign";
   plaque.append(title(), text("p", "subtitle", preview.subtitle));
   facade.append(plaque, link("shop", "Peek inside the shop", "scene-link door-link"));
-  scene.append(facade, futureSign("Alchemy Academy", "academy-sign"), futureSign("Recipe book", "recipe-sign"));
+  const academySign = link("academy", "", "future-sign academy-sign academy-sign-link");
+  academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "Junior Crafter · 7 scrolls"));
+  scene.append(facade, academySign, futureSign("Recipe book", "recipe-sign"));
   return scene;
 }
 function prop(asset: string, label: string, className: string): HTMLElement {
@@ -75,6 +83,27 @@ function shop(): HTMLElement {
 /** Navigation remembers an unfinished in-memory practice brew (no save system). */
 export function renderShell(root: HTMLElement): void {
   let session: BrewSession = startPractice();
+  let academyProgress: AcademyProgress = newAcademyProgress();
+  const academySessions = new Map<string, BrewSession>();
+  let lastAcademyId: string | null = null;
+  function currentAcademySession(id: string): BrewSession {
+    const existing = academySessions.get(id);
+    if (existing) return existing;
+    const spec = getAcademyEncounter(id);
+    if (!spec) throw new Error("Unrecognised Academy scroll.");
+    const created = startConfiguredBrew(academyBrewConfig(spec));
+    academySessions.set(id, created);
+    return created;
+  }
+  function updateAcademySession(id: string, next: BrewSession): void {
+    const previous = currentAcademySession(id);
+    if (previous.phase !== "resolved" && next.phase === "resolved") {
+      const scored = recordAcademyResult(academyProgress, next);
+      if (!scored.ok) throw new Error(scored.error.message);
+      academyProgress = scored.value;
+    }
+    academySessions.set(id, next);
+  }
   function render(restoreFocus: boolean): void {
     const scene = sceneFromHash(window.location.hash);
     const panel = document.createElement("article");
@@ -87,18 +116,38 @@ export function renderShell(root: HTMLElement): void {
       header.append(title(), link("storefront", "← Back outside", "scene-link exit-link"));
     } else if (scene === "brew") {
       header.append(title(), link("shop", "← Shop interior", "scene-link exit-link"));
+    } else if (scene === "academy") {
+      header.append(title(), link("storefront", "← Outside the Academy", "scene-link exit-link"));
+    } else if (scene === "lesson") {
+      header.append(title(), link("academy", "← Academy scrolls", "scene-link exit-link"));
     } else {
       header.append(text("p", "tagline", preview.tagline));
     }
     if (scene === "brew") {
       const bench = buildBrewScene(() => session, (next) => { session = next; });
       panel.append(header, bench);
+    } else if (scene === "academy") {
+      panel.append(header, buildAcademyScene(academyProgress));
+    } else if (scene === "lesson") {
+      const id = academyEncounterFromHash(window.location.hash);
+      if (!id) throw new Error("Invalid Academy lesson route.");
+      lastAcademyId = id;
+      const bench = buildBrewScene(() => currentAcademySession(id),
+        (next) => updateAcademySession(id, next));
+      panel.append(header, bench);
     } else {
       panel.append(header, scene === "shop" ? shop() : storefront(),
         text("p", "message", preview.message));
     }
     root.replaceChildren(panel);
-    if (restoreFocus) root.querySelector<HTMLAnchorElement>(".scene-link")?.focus({ preventScroll: true });
+    if (restoreFocus) {
+      const target = scene === "academy" ?
+        (lastAcademyId ? root.querySelector<HTMLAnchorElement>(
+          '.academy-card[data-academy-id="' + lastAcademyId + '"]') : null) ??
+          root.querySelector<HTMLAnchorElement>(".academy-card") :
+        root.querySelector<HTMLAnchorElement>(".scene-link");
+      target?.focus({ preventScroll: true });
+    }
   }
   render(false);
   window.addEventListener("hashchange", () => render(true));

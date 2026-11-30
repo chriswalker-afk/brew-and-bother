@@ -1,5 +1,5 @@
 /**
- * PR03: one deliberately small, replayable practice brew. No persistence,
+ * PR03/PR04: exact replayable practice and authored Academy brews. No persistence,
  * scoring, campaign state, animations or hidden witness-answer data.
  * All ingredient arithmetic delegates to the PR02 domain.
  */
@@ -8,7 +8,7 @@ import type { Catalogue, Order, OrderVerdict } from "../domain/catalogue.ts";
 import { failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
 import { addWithTool, newWorkbench, transferWholeBottle } from "../domain/equipment.ts";
-import type { Workbench } from "../domain/equipment.ts";
+import type { Bottle, StockEntry, ToolSpec, Workbench } from "../domain/equipment.ts";
 
 function required<T>(result: Result<T>): T {
   if (!result.ok) throw new Error("Invalid PR03 authored practice data: " + result.error.message);
@@ -47,8 +47,25 @@ export const PRACTICE_ORDER: Order = required(validateOrder(PRACTICE_CATALOGUE, 
 export const PRACTICE_BOTTLE_ID = "moonlit-sample";
 export const PRACTICE_MAX_USES = 5;
 
+export interface BrewConfig {
+  readonly mode: "practice" | "academy";
+  readonly encounterId: string;
+  readonly title: string;
+  readonly catalogue: Catalogue;
+  readonly order: Order;
+  readonly tools: readonly ToolSpec[];
+  readonly stock: readonly StockEntry[];
+  readonly bottles: readonly Bottle[];
+}
 export type BrewPhase = "measuring" | "bottled" | "resolved";
 export interface BrewSession {
+  readonly config: BrewConfig;
+  readonly attemptNumber: number;
+  /** Opt-in Pip help only: automatic initial guidance does not count as a request. */
+  readonly hintStep: number;
+  readonly assisted: boolean;
+  readonly solutionPending: boolean;
+  readonly solutionRevealed: boolean;
   readonly phase: BrewPhase;
   readonly workbench: Workbench;
   readonly selectedIngredientId: string | null;
@@ -62,26 +79,39 @@ export interface BrewSession {
   readonly reactionSkipped: boolean;
 }
 
-export function startPractice(): BrewSession {
-  const premix = required(newWorkbench("ml", [
+const PRACTICE_CONFIG: BrewConfig = Object.freeze({
+  mode: "practice", encounterId: "practice", title: "Keen Hearing",
+  catalogue: PRACTICE_CATALOGUE, order: PRACTICE_ORDER,
+  tools: Object.freeze([
     { id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: [] },
     { id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: [] },
-  ], [
+  ]),
+  stock: Object.freeze([
     { ingredientId: "elephant-breath", dimensionId: "ml", availableTicks: 20 },
     { ingredientId: "echo-jelly", dimensionId: "ml", availableTicks: 20 },
-  ], [
-    {
-      id: PRACTICE_BOTTLE_ID,
-      mixture: requiredMix(),
-      available: true,
-    },
-  ]));
+  ]),
+  bottles: Object.freeze([
+    { id: PRACTICE_BOTTLE_ID, mixture: requiredMix(), available: true },
+  ]),
+});
+/** All session creation uses the same validated PR02 equipment engine. */
+export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): BrewSession {
+  if (!Number.isSafeInteger(attemptNumber) || attemptNumber < 1) {
+    throw new Error("Invalid attempt number.");
+  }
+  required(validateOrder(config.catalogue, config.order));
+  const workbench = required(newWorkbench("ml", config.tools, config.stock, config.bottles));
   return Object.freeze({
-    phase: "measuring", workbench: premix,
-    selectedIngredientId: null, selectedToolId: null,
-    toolUses: 1, bottled: null, verdict: null,
-    servedCount: 0, resetPending: false, reactionSkipped: false,
+    config, attemptNumber, phase: "measuring", workbench,
+    selectedIngredientId: null, selectedToolId: null, toolUses: 1,
+    bottled: null, verdict: null, servedCount: 0,
+    resetPending: false, reactionSkipped: false,
+    hintStep: 0, assisted: false, solutionPending: false,
+    solutionRevealed: false,
   });
+}
+export function startPractice(): BrewSession {
+  return startConfiguredBrew(PRACTICE_CONFIG);
 }
 function requiredMix(): Mixture {
   const ratio = PRACTICE_CATALOGUE.recipes.find((item) => item.id === "twisty");
@@ -104,7 +134,7 @@ function allowed(session: BrewSession, phase: BrewPhase = "measuring"): Result<t
 export function selectIngredient(state: BrewSession, ingredientId: string): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
-  if (!PRACTICE_CATALOGUE.ingredients.some((item) => item.id === ingredientId)) {
+  if (!state.config.catalogue.ingredients.some((item) => item.id === ingredientId)) {
     return failure("UNKNOWN_REFERENCE", "Choose a labelled jar.");
   }
   return success(Object.freeze({
@@ -173,7 +203,7 @@ export function serveBrew(state: BrewSession): Result<BrewSession> {
   if (!state.bottled || state.servedCount !== 0) {
     return failure("INVALID_PHASE", "This brew has already been served.");
   }
-  const outcome = evaluateOrder(PRACTICE_CATALOGUE, PRACTICE_ORDER, state.bottled);
+  const outcome = evaluateOrder(state.config.catalogue, state.config.order, state.bottled);
   if (!outcome.ok) return outcome;
   return success(Object.freeze({
     ...state, phase: "resolved", verdict: outcome.value, servedCount: 1,
@@ -195,5 +225,5 @@ export function cancelReset(state: BrewSession): Result<BrewSession> {
 export function confirmReset(state: BrewSession): Result<BrewSession> {
   if (!state.resetPending) return failure("INVALID_PHASE", "Confirm the reset first.");
   // Practice stock is local to this attempt, never a campaign resource.
-  return success(startPractice());
+  return success(startConfiguredBrew(state.config, state.attemptNumber + 1));
 }

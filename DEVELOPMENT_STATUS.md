@@ -1,29 +1,31 @@
 # Development status — Brew & Bother
 
-## PR03 physical brewing — acceptance pending
-Date: 2026-11-30.
-Accepted and verified starting main: c21121ab88e681bc2055ca511829254308de82b5,
-accepted PR02 tree e5ed5714849aa4ba97a28312626a388ee9469a2c.
-[PR02 final handover](https://github.com/chriswalker-afk/brew-and-bother/pull/3#issuecomment-7269267511).
-Branch: pr03-physical-brewing. Record GitHub PR, exact-head CI,
-per-viewport screenshot manifests and final decision in the PR conversation.
+## PR04 — Junior Crafter Academy (acceptance pending)
 
-Scope: a single replayable, in-memory 10mL 2:3 physical practice encounter,
-using the PR02 engine for all arithmetic; interactive ingredient jars,
-explicitly graduated tools, exact measurement preview and commit, cauldron,
-whole premix bottle, bottle seal and exactly-once serve, correct-effect
-wrong-volume and alternate-effect consequences, explicit practice reset,
-keyboard/touch and reduced-motion parity, recipe-book modal and no early
-correctness hints. Preserve the original storefront/shop and navigation.
-No Academy scoring, generated customer/campaign, 54 encounters, 24-effect
-catalogue or save-state system.
+Date: 2026-11-30. Base main:
+98ef7eac2a3453eebf02ce5157c8a9da9e3b3b79
+(PR03 accepted merge; tree 4c663345cd9e30c2064c21a3e86129ca02d057ed).
+PR03 final handover:
+https://github.com/chriswalker-afk/brew-and-bother/pull/4#issuecomment-7269516875
 
-Source: docs/PR03.md, README.md, docs/ACCEPTANCE.md and PR02 checkpoint.
-PR01 original rendering is affected; inspect fresh actual screenshots
-across five viewports, including the 844x390 workbench. Retain PR01
-full-resolution storefront/shop/focus evidence only as *comparison*, not
-as acceptance evidence for changed PR03 visuals. New CI must pass exact-head
-clean build, unit tests, browser journeys and screenshot manifest.
+Branch: pr04-academy-junior-crafter. PR/checkpoint should record exact
+head/run IDs, test counts, full PNG artifact links, per-viewport graphics
+and exact expected-SHA merge decision.
 
-Production Pages/HTTPS not configured at PR02 handover; do not claim deployment.
-Next: docs/PR04.md, plan-only Academy starter encounters and fading support.
+Scope: tutorial plus six authored two-part orders with constructive
+test-only witnesses, illustration-integrated Academy selector, separate
+ephemeral progress, instruction that fades across levels, four optional
+help tiers, explicitly confirmed exact answer with assisted designation,
+independent mastery and genuine mathematical/order verification.
+Preserve standalone PR03 practice and original storefront/shop entry.
+
+PR04 adds new UI states; collect fresh actual screenshots at all five
+viewports including compact 844x390, 390x844. Earlier PR03 evidence only
+applicable if the rendering inputs are truly unchanged. Inherit 53
+unit tests, 30 browser journeys, nine PR02 mathematical fixtures,
+atomic domain operations and full accessibility checks.
+No campaign, nine-rank release, student accounts, persistent progress,
+generation, economy or release effect catalogue in this PR.
+Hosting remained unconfigured at PR03 final checkpoint; don't assert
+production deployment without independent verification.
+Next planned: docs/PR05.md, Crafter three-part sharing; not implemented.

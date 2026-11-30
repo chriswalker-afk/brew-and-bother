@@ -1,0 +1,174 @@
+/**
+ * PR04 Academy state and optional Pip help. Uses PR02 exact units/order rules.
+ * Ephemeral and isolated from practice/campaign; no browser storage or secrets.
+ */
+import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
+import { exactShare, failure, success } from "../domain/exact.ts";
+import type { Mixture, Result } from "../domain/exact.ts";
+import type { BrewConfig, BrewSession } from "./brew-session.ts";
+import { ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
+import type { AcademyEncounter } from "../data/academy.ts";
+
+function required<T>(result: Result<T>): T {
+  if (!result.ok) throw new Error("Authored Academy configuration failed: " + result.error.message);
+  return result.value;
+}
+export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
+  const target = "recipe-" + spec.id;
+  const catalogue = required(validateCatalogue({
+    dimensions: [{ id: "ml", label: "Liquid essence", baseUnit: "mL" }],
+    ingredients: [
+      { id: ACADEMY_A, label: "Elephant's Breath", dimensionId: "ml" },
+      { id: ACADEMY_B, label: "Echo Jelly", dimensionId: "ml" },
+    ],
+    effects: [
+      { id: "spell-" + spec.id, label: spec.title },
+      { id: "twisty-ears", label: "Twisty Ears" },
+    ],
+    recipes: [
+      { id: target, effectId: "spell-" + spec.id, dimensionId: "ml", parts: spec.parts },
+      {
+        id: "alternative", effectId: "twisty-ears", dimensionId: "ml",
+        parts: [{ ingredientId: ACADEMY_A, parts: 1 }, { ingredientId: ACADEMY_B, parts: 1 }],
+      },
+    ],
+  }));
+  const order = required(validateOrder(catalogue, {
+    id: "academy-" + spec.id,
+    recipeId: target,
+    requestedTotalTicks: spec.targetTicks,
+  }));
+  return Object.freeze({
+    mode: "academy", encounterId: spec.id, title: spec.title,
+    catalogue, order,
+    tools: Object.freeze([
+      Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: Object.freeze([]) }),
+      Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: Object.freeze([]) }),
+    ]),
+    stock: Object.freeze([
+      Object.freeze({ ingredientId: ACADEMY_A, dimensionId: "ml", availableTicks: 20 }),
+      Object.freeze({ ingredientId: ACADEMY_B, dimensionId: "ml", availableTicks: 20 }),
+    ]),
+    bottles: Object.freeze([]),
+  });
+}
+function validHelp(state: BrewSession): Result<true> {
+  if (state.config.mode !== "academy" || state.resetPending ||
+      state.phase === "resolved") return failure("INVALID_PHASE", "Pip help is for an active Academy brew.");
+  return success(true);
+}
+/** First four tiers reveal no target component amounts and mark the attempt assisted. */
+export function nextPipHint(state: BrewSession): Result<BrewSession> {
+  const valid = validHelp(state);
+  if (!valid.ok) return valid;
+  if (state.solutionPending || state.solutionRevealed || state.hintStep >= 4) {
+    return failure("INVALID_PHASE", "The next step requires a separate solution confirmation.");
+  }
+  return success(Object.freeze({ ...state, assisted: true, hintStep: state.hintStep + 1 }));
+}
+export function requestPipSolution(state: BrewSession): Result<BrewSession> {
+  const valid = validHelp(state);
+  if (!valid.ok) return valid;
+  if (state.solutionPending || state.solutionRevealed || state.hintStep < 4) {
+    return failure("INVALID_PHASE", "Complete the four hint steps before requesting an exact solution.");
+  }
+  return success(Object.freeze({ ...state, solutionPending: true }));
+}
+export function cancelPipSolution(state: BrewSession): Result<BrewSession> {
+  if (!state.solutionPending) return failure("INVALID_PHASE", "There is no solution confirmation.");
+  return success(Object.freeze({ ...state, solutionPending: false }));
+}
+export function confirmPipSolution(state: BrewSession): Result<BrewSession> {
+  if (!state.solutionPending) return failure("INVALID_PHASE", "Confirm the solution reveal first.");
+  return success(Object.freeze({
+    ...state, solutionPending: false, solutionRevealed: true,
+    assisted: true, hintStep: 5,
+  }));
+}
+/** Never calculate the target component amounts for a visible hint unless revealed. */
+export function visibleSolution(state: BrewSession): Mixture | null {
+  if (state.config.mode !== "academy" || !state.solutionRevealed) return null;
+  const recipe = state.config.catalogue.recipes.find((r) => r.id === state.config.order.recipeId);
+  if (!recipe) return null;
+  return required(exactShare(recipe.ratio, state.config.order.requestedTotalTicks));
+}
+export function pipHint(spec: AcademyEncounter, step: number): string {
+  switch (step) {
+    case 1: return "Remember the order: brew " + spec.title + " at exactly " +
+      spec.targetTicks + " mL. No guesswork from the colour of the cauldron.";
+    case 2: return "Read the names from left to right: " + ratioLabel(spec) +
+      " at " + ratioNumbers(spec) + ". The order matters.";
+    case 3: return "Add the ratio parts, divide the required total by that sum, " +
+      "then scale each part before choosing the measuring tools.";
+    case 4: return "Different example: for 18 mL at 1:5, there are 6 parts. " +
+      "Each part is 3 mL, so the different ingredients need 3 mL and 15 mL. " +
+      "Now return to this customer's numbers.";
+    default: return "Ask Pip to reveal the solution only if you choose the assisted route.";
+  }
+}
+export interface AcademyRecord {
+  readonly id: string;
+  readonly attempts: number;
+  readonly successfulServes: number;
+  readonly assistedCompletions: number;
+  readonly independentlyMastered: boolean;
+}
+export interface AcademyProgress {
+  readonly records: readonly AcademyRecord[];
+  /** Stable per-tab attempt keys, never student identifiers. */
+  readonly recorded: readonly string[];
+}
+export function newAcademyProgress(): AcademyProgress {
+  return Object.freeze({
+    records: Object.freeze(ACADEMY_ENCOUNTERS.map((spec) => Object.freeze({
+      id: spec.id, attempts: 0, successfulServes: 0,
+      assistedCompletions: 0, independentlyMastered: false,
+    }))),
+    recorded: Object.freeze([]),
+  });
+}
+export function recordAcademyResult(progress: AcademyProgress, session: BrewSession): Result<AcademyProgress> {
+  if (session.config.mode !== "academy" || session.phase !== "resolved" ||
+      session.servedCount !== 1 || !session.verdict || session.resetPending ||
+      !Number.isSafeInteger(session.attemptNumber) || session.attemptNumber < 1 ||
+      !getAcademyEncounter(session.config.encounterId)) {
+    return failure("INVALID_PHASE", "Only a served, resolved Academy encounter can be recorded.");
+  }
+  const key = session.config.encounterId + ":" + session.attemptNumber;
+  if (progress.recorded.includes(key)) return success(progress);
+  const check = recheckAcademyOutcome(session);
+  if (!check.ok) return check;
+  if (check.value !== session.verdict.orderAccepted) {
+    return failure("MALFORMED", "The reported verdict does not match the actual brewed mixture.");
+  }
+  const accepted = check.value;
+  const spec = getAcademyEncounter(session.config.encounterId)!;
+  return success(Object.freeze({
+    records: Object.freeze(progress.records.map((record) => record.id === spec.id ?
+      Object.freeze({
+        ...record,
+        attempts: record.attempts + 1,
+        successfulServes: record.successfulServes + (accepted ? 1 : 0),
+        assistedCompletions: record.assistedCompletions + (accepted && session.assisted ? 1 : 0),
+        independentlyMastered: record.independentlyMastered ||
+          (accepted && !session.assisted && spec.kind === "challenge"),
+      }) : record)),
+    recorded: Object.freeze([...progress.recorded, key]),
+  }));
+}
+export function academyRecord(progress: AcademyProgress, id: string): AcademyRecord | undefined {
+  return progress.records.find((record) => record.id === id);
+}
+export function nextAcademyEncounter(id: string): AcademyEncounter | null {
+  const current = ACADEMY_ENCOUNTERS.findIndex((spec) => spec.id === id);
+  return ACADEMY_ENCOUNTERS[current + 1] ?? null;
+}
+/** Independent scoring uses the validated order verdict, not the first tool path. */
+export function recheckAcademyOutcome(session: BrewSession): Result<boolean> {
+  if (session.config.mode !== "academy" || session.phase !== "resolved" || !session.bottled) {
+    return failure("INVALID_PHASE", "No Academy bottle has been served.");
+  }
+  const verdict = evaluateOrder(session.config.catalogue, session.config.order, session.bottled);
+  if (!verdict.ok) return verdict;
+  return success(verdict.value.orderAccepted);
+}
