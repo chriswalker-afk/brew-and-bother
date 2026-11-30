@@ -176,24 +176,25 @@ export function executeFixtureWitness(fixture: CurriculumFixture,
     if (!contents.ok) return contents;
     bottles.push({ id: item.id, mixture: contents.value, available: true });
   }
-  let bench = createWorkbench({
+  const startingBench = createWorkbench({
     dimensionId: fixture.dimensionId, mixture: initial.value,
     stock: fixture.stock, tools: fixture.tools, bottles,
   });
-  if (!bench.ok) return bench;
+  if (!startingBench.ok) return startingBench;
+  let bench: Workbench = startingBench.value;
   for (const action of actions) {
-    const result = action.type === "raw" ?
-      addWithTool(bench.value, action.ingredientId, action.ticks, action.toolId) :
-      transferWholeBottle(bench.value, action.bottleId);
+    const result: Result<Workbench> = action.type === "raw" ?
+      addWithTool(bench, action.ingredientId, action.ticks, action.toolId) :
+      transferWholeBottle(bench, action.bottleId);
     if (!result.ok) return result;
-    bench = result;
+    bench = result.value;
   }
-  const verdict = evaluateOrder(catalogue.value, order.value, bench.value.mixture);
+  const verdict = evaluateOrder(catalogue.value, order.value, bench.mixture);
   if (!verdict.ok) return verdict;
-  if (!verdict.value.orderAccepted || !sameMixture(bench.value.mixture, expected.value)) {
+  if (!verdict.value.orderAccepted || !sameMixture(bench.mixture, expected.value)) {
     return failure("UNATTAINABLE", "Provided witness fails the requested order.");
   }
   return success(Object.freeze({
-    expected: expected.value, finished: bench.value, verdict: verdict.value,
+    expected: expected.value, finished: bench, verdict: verdict.value,
   }));
 }
