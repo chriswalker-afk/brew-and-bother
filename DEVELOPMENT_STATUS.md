@@ -1,35 +1,39 @@
 # Brew & Bother — persistent development status
 
-## PR06 — Apprentice paired ampoules and restricted scoops (acceptance pending)
+## PR07 — Senior Apprentice three-part restricted measurement (acceptance pending)
 
-Verified PR05 merged starting \`main\`:
-af781f06d6a1fcde64b842d34d89c07e6e6467df
-(accepted PR05 tree 67032b4db2bd39a6245376a26e295be833dc7474).
-PR05 final checkpoint:
-https://github.com/chriswalker-afk/brew-and-bother/pull/6#issuecomment-7270334642
-Full PR05 pre-merge acceptance:
-https://github.com/chriswalker-afk/brew-and-bother/pull/6#issuecomment-7270329075
+Verified starting PR06 merged main:
+\`12bb170b1e4c6c370b5b384ba64d3d4024beb4fb\`,
+accepted PR06 tree \`d8364234c5de6e96caa11efa7be44118bb998da7\`.
+PR06 final handover:
+https://github.com/chriswalker-afk/brew-and-bother/pull/7#issuecomment-7271487603
+Full PR06 graphical/CI acceptance:
+https://github.com/chriswalker-afk/brew-and-bother/pull/7#issuecomment-7271478570
 
-Branch: pr06-apprentice-paired-tools. A PR comment must record exact
-tested head, six job outcomes, full-size PNG/manifest links,
-per-viewport manually reviewed graphical acceptance, defects,
-merge result and final handover. This status is NOT proof of CI.
+Branch: \`pr07-senior-apprentice-three-part-tools\`.
+Exact source SHA/CI workflow and job results, per-viewport original
+PNG SHA256 manifests, inspected screenshots, and accepted merge
+tree must be recorded in a final persistent PR comment.
+This file alone does **not** claim a CI pass or a merge.
 
-Scope: one tutorial and six authored Apprentice restricted-tool
-two-part ratios; explicit 2 x 1 mL pair rack and 3 mL deep scoop,
-selected Echo Jelly 2 mL scoop, exact physical PR02 planToolUses
-constructibility, separate rank progress, fading optional Pip hints,
-test-only witnesses/alternative actions, two original SVG assets,
-real 0–15 mL one-millilitre graduated glass and accessible responsive
-shelves/physical controls. Preserve the PR02 nine curriculum
-fixtures, the PR03 standalone practice, all seven PR04 Junior
-and seven PR05 Crafter lessons and every inherited gate. Re-run
-83 inherited units and 70 inherited five-viewport browser journeys.
-Use fresh screenshot evidence at five resolutions, prioritising
-844x390 and 390x844; 19 new states are expected. No personal
-data/accounts, browser saves, generator, campaign, economy or
-full release effects.
+Scope: one tutorial plus six independently solvable Senior Apprentice
+three-part restricted tool orders. Elephant's Breath sealed 2mL
+pairs; Echo Jelly mandatory 3mL scoop and selected 2mL alternative;
+Starfall Syrup original 4mL brass precision press and optional
+2mL spoon. Reuse PR02 exact canonical ratio/share, per-ingredient
+discrete \`planToolUses\` constructive proof, exact order validation,
+immutable atomic workbench operations and stock/overflow guards.
+Test-only witnesses include at least two genuinely alternative
+valid paths. Fourth Academy rank with isolated ephemeral mastery,
+fading optional Pip hints and confirmed assisted answer. Diegetic
+original equipment artwork, no detached generic controls; Senior
+glass 0–20mL full 1mL graduations, earlier glass unchanged.
+Preserve all **99 inherited unit tests, 90 browser journeys**,
+all PR00–PR06 graphics/conditions and nine PR02 maths fixtures.
+New screenshot states: 20/viewport; target **420 PNGs total**,
+priority 844x390 and 390x844. No accounts, persistence, campaign,
+economy, Rank 5+ additive actions or full release catalogue.
+No confirmed production Pages/HTTPS in the accepted PR06 handover.
 
-Next planned: docs/PR07.md, Senior Apprentice three-part restricted
-equipment (plan only). No verified Pages/HTTPS deployment in PR05
-handover; do not claim deployed gameplay without proof.
+Next stage is **planning only** at docs/PR08.md — Potion Worker
+additive mixture adjustments, not implemented in PR07.

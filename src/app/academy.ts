@@ -6,8 +6,8 @@ import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catal
 import { exactShare, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
 import type { BrewConfig, BrewSession } from "./brew-session.ts";
-import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
-import type { AcademyEncounter } from "../data/academy.ts";
+import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
+import type { AcademyEncounter, ApprenticeEquipment, SeniorEquipment } from "../data/academy.ts";
 
 function required<T>(result: Result<T>): T {
   if (!result.ok) throw new Error("Authored Academy configuration failed: " + result.error.message);
@@ -42,8 +42,10 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   return Object.freeze({
     mode: "academy", encounterId: spec.id, title: spec.title,
     catalogue, order,
-    tools: academyRankOf(spec) === "apprentice" ?
-      apprenticeEquipment(spec.equipment!) : Object.freeze([
+    tools: academyRankOf(spec) === "senior-apprentice" ?
+      seniorEquipment(spec.equipment as SeniorEquipment) :
+      academyRankOf(spec) === "apprentice" ?
+      apprenticeEquipment(spec.equipment as ApprenticeEquipment) : Object.freeze([
         Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: Object.freeze([]) }),
         Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: Object.freeze([]) }),
       ]),
@@ -101,7 +103,13 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
     case 2: return "Read the names from left to right: " + ratioLabel(spec) +
       " at " + ratioNumbers(spec) + ". The order matters.";
     case 3:
-      return academyRankOf(spec) === "apprentice" ?
+      return academyRankOf(spec) === "senior-apprentice" ?
+        "Share the full order among THREE named ratio parts, then check every " +
+        "whole measure: Elephant's Breath has sealed 2 mL pairs; Echo Jelly uses 3 mL scoops" +
+        (spec.equipment === "triple-press" ? "; " : " or 2 mL scoops; ") +
+        "Starfall Syrup needs a 4 mL press" +
+        (spec.equipment === "triple-mixed" ? " or a 2 mL spoon.": ".") :
+        academyRankOf(spec) === "apprentice" ?
         "First share the total into ratio parts. Then check which positive whole " +
         "tool increments can make each amount: Elephant's Breath comes only " +
         "as an indivisible pair of two 1 mL ampoules, while Echo Jelly has " +
@@ -110,7 +118,11 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
         "Add the ratio parts, divide the required total by that sum, " +
         "then scale each part before choosing the measuring tools.";
     case 4:
-      return academyRankOf(spec) === "apprentice" ?
+      return academyRankOf(spec) === "senior-apprentice" ?
+        "Different three-tool example: 21 mL at 4:9:8 means 21 parts, " +
+        "so 4, 9 and 8 mL can be built with 2 whole pairs, 3 deep scoops " +
+        "and 2 Starfall presses. That is NOT this customer's potion." :
+        academyRankOf(spec) === "apprentice" ?
         "Different restricted example: 26 mL at 4:9 has 13 parts. " +
         "Each part is 2 mL, giving 8 mL of the paired ingredient " +
         "and 18 mL from three-millilitre scoops. That is NOT this customer's order." :

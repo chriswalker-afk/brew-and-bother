@@ -364,3 +364,60 @@
   .academy-count { margin-top: auto; line-height: 1.12; padding: 3px 4px; }
 }
 
+/* PR07: four Academy rank placards use a balanced carved 2x2 grid.
+   PR06's third full-width tab is removed only when the fourth exists. */
+.academy-rank-switch .academy-rank-link:last-child { grid-column: auto; }
+.academy-rank-senior-apprentice .academy-heading { color: #f7d5e9; }
+.academy-rank-senior-apprentice .academy-seal {
+  border-color: #785c63;
+  background: linear-gradient(155deg,#926c94,#564461);
+}
+.academy-rank-senior-apprentice .academy-card-status { background: #e6d7ec; }
+.academy-rank-senior-apprentice .academy-mastered .academy-seal {
+  background: linear-gradient(145deg,#8b6093,#416d60);
+}
+.academy-rank-senior-apprentice .academy-card:hover { border-color: #765273; }
+
+/* Diegetic Starfall precision press is a real measuring control.
+   Its graduations are labelled and physical output is exactly 4 mL.
+   The rank uses all three existing jars and the PR06 ingredient-gated
+   pair and deep scoop artwork; only the selected jar's legal tools show. */
+.brew-senior .tool-button {
+  background: linear-gradient(120deg,#866d69,#4e404e);
+  border-color: #ae8c77;
+}
+.brew-senior .tool-button[aria-pressed="true"] {
+  background: linear-gradient(#76576e,#483849);
+  border-color: #f7dba0;
+}
+.brew-senior .tool-illustration { object-fit: contain; }
+.brew-senior .order-slip { border-color: #b39abc; }
+.brew-senior .prepared-amount { background: #ecdfef; }
+.brew-senior .ingredient-jar.starfall { border-color: #c49bc8; }
+.brew-senior .ingredient-jar.starfall[aria-pressed="true"] {
+  border-color: #ffe0b0;
+  box-shadow: 0 0 0 3px #b17f9c;
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-rank-switch { gap: 3px; }
+  .brew-senior .brew-extras { gap: 2px; }
+  .brew-senior .tool-button { min-height: 44px; padding: 2px 3px; }
+  .brew-senior .tool-label { font-size: .71rem; line-height: 1.08; }
+  .brew-senior .order-title { font-size: .88rem; line-height: 1.08; }
+  .brew-senior .order-ingredients { font-size: .65rem; line-height: 1.06; }
+  .brew-senior .order-ratio { font-size: 1rem; line-height: 1.05; }
+  .brew-senior .actual-line { font-size: .66rem; line-height: 1.08; }
+}
+@media (max-width: 599px) {
+  .brew-senior .tool-button { min-height: 50px; }
+  .brew-senior .tool-illustration { width: 48px; height: 37px; }
+  .academy-rank-senior-apprentice .academy-copy { line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-senior .tool-button,
+  .academy-rank-senior-apprentice .academy-rank-link {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
