@@ -54,7 +54,7 @@ export function buildAcademyScene(progress: AcademyProgress, rank: AcademyRank =
         "Three real ingredients, seven new scrolls and a third mysterious jar. Choose your next three-part challenge." :
       rank === "apprentice" ?
         "Sealed pairs and exact 3 mL scoops. Seven open scrolls where equipment limits which amounts you can make." :
-        "All three jars have different measures: sealed pairs, deep scoops, a four-millilitre Starfall press. Find reachable shares."),
+        "Three tools: 2 mL paired ampoules, 3 mL scoops and 4 mL Starfall presses. Find exact shares."),
     image("pip-lectern", "academy-pip"),
   );
   const rankIds = new Set(encounters.map((spec) => spec.id));

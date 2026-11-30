@@ -3,14 +3,14 @@
 ## PR07 — Senior Apprentice three-part restricted measurement (acceptance pending)
 
 Verified starting PR06 merged main:
-\`12bb170b1e4c6c370b5b384ba64d3d4024beb4fb\`,
-accepted PR06 tree \`d8364234c5de6e96caa11efa7be44118bb998da7\`.
+`12bb170b1e4c6c370b5b384ba64d3d4024beb4fb`,
+accepted PR06 tree `d8364234c5de6e96caa11efa7be44118bb998da7`.
 PR06 final handover:
 https://github.com/chriswalker-afk/brew-and-bother/pull/7#issuecomment-7271487603
 Full PR06 graphical/CI acceptance:
 https://github.com/chriswalker-afk/brew-and-bother/pull/7#issuecomment-7271478570
 
-Branch: \`pr07-senior-apprentice-three-part-tools\`.
+Branch: `pr07-senior-apprentice-three-part-tools`.
 Exact source SHA/CI workflow and job results, per-viewport original
 PNG SHA256 manifests, inspected screenshots, and accepted merge
 tree must be recorded in a final persistent PR comment.
@@ -21,7 +21,7 @@ three-part restricted tool orders. Elephant's Breath sealed 2mL
 pairs; Echo Jelly mandatory 3mL scoop and selected 2mL alternative;
 Starfall Syrup original 4mL brass precision press and optional
 2mL spoon. Reuse PR02 exact canonical ratio/share, per-ingredient
-discrete \`planToolUses\` constructive proof, exact order validation,
+discrete `planToolUses` constructive proof, exact order validation,
 immutable atomic workbench operations and stock/overflow guards.
 Test-only witnesses include at least two genuinely alternative
 valid paths. Fourth Academy rank with isolated ephemeral mastery,

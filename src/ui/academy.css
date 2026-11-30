@@ -421,3 +421,14 @@
   }
 }
 
+/* Final PR07 844x390 graphical gate: preserve the whole mastery counter
+   beneath four touch-sized rank placards without hiding that counter. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-rank-senior-apprentice .academy-copy {
+    font-size: .71rem; line-height: 1.12;
+  }
+  .academy-rank-senior-apprentice .academy-count {
+    padding: 2px 3px; line-height: 1.09;
+  }
+}
+
