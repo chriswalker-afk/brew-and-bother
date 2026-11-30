@@ -19,7 +19,7 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
     dimensions: [{ id: "ml", label: "Liquid essence", baseUnit: "mL" }],
     ingredients: [ACADEMY_A, ACADEMY_B, ACADEMY_C].filter((id) =>
       spec.parts.some((p) => p.ingredientId === id)).map((id) =>
-      ({ id, label: INGREDIENT_NAMES[id], dimensionId: "ml" })),
+      ({ id, label: INGREDIENT_NAMES[id as keyof typeof INGREDIENT_NAMES], dimensionId: "ml" })),
     effects: [
       { id: "spell-" + spec.id, label: spec.title },
       { id: "twisty-ears", label: "Twisty Ears" },

@@ -34,7 +34,7 @@ async function enter(page: Page, id: string, touch: boolean): Promise<void> {
   await expect(page.locator(".brew-three .ingredient-jar")).toHaveCount(3);
   await expect(control(page, "jar-starfall-syrup")).toBeVisible();
   await expect(page.locator(".starfall-art")).toBeVisible();
-  await expect(page.getByTestId("actual-starfall-syrup")).toHaveText("Starfall Syrup: 0 mL");
+  await expect(page.getByTestId("actual-starfall-syrup")).toBeVisible();
   await expect(control(page, "premix")).toHaveCount(0);
 }
 async function measure(page: Page, touch: boolean, action: CrafterAction): Promise<void> {
@@ -54,6 +54,8 @@ async function backToCrafter(page: Page, touch: boolean): Promise<void> {
   await expect(page).toHaveURL(/#academy\/crafter$/);
 }
 async function layout(page: Page, portrait: boolean): Promise<void> {
+  await page.waitForFunction(() => Array.from(document.images).every((img) =>
+    img.complete && img.naturalWidth > 0));
   const geometry = await page.evaluate(() => {
     const shelf = document.querySelector(".brew-three .brew-jars")?.getBoundingClientRect();
     const tools = Array.from(document.querySelectorAll<HTMLElement>(

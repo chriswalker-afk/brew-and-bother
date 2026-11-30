@@ -119,6 +119,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   // Retain the same decoded SVG image through all measure and serve redraws.
   // Recreating an img on each click can briefly blank the cauldron.
   const cauldronArt = image("cauldron", "kettle-art");
+  // Preserve the original bottle SVG across all ingredient selection,
+  // measuring and serving redraws (no brief blank during new image decode).
+  const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
+    item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -260,8 +264,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       jar.setAttribute("aria-pressed", String(session.selectedIngredientId === ingredient.id));
       jar.disabled = session.phase !== "measuring" || session.resetPending;
       const jarBody = node("span", "jar-body", ingredient.symbol);
-      if (ingredient.id === ACADEMY_C) {
-        jarBody.replaceChildren(image("starfall-jar", "starfall-art"));
+      if (ingredient.id === ACADEMY_C && starfallArt) {
+        jarBody.replaceChildren(starfallArt);
       }
       jar.append(
         node("span", "jar-neck"),
