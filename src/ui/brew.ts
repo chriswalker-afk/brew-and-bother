@@ -44,16 +44,21 @@ function note(message: string, className = ""): HTMLElement {
   return node("p", className, message);
 }
 
-function glass(amount: number): SVGSVGElement {
+function glass(amount: number, maxTicks = 10): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "brewing-glass");
   svg.setAttribute("viewBox", "0 0 125 182");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Measuring glass with marks every 1 mL from 0 to 10 mL. Prepared: " + amount + " mL.");
-  const fill = amount * 13;
-  const marks = Array.from({ length: 11 }, (_, n) => {
-    const y = 158 - n * 13;
-    const prominent = n % 2 === 0;
+  svg.setAttribute("aria-label", "Measuring glass with marks every 1 mL from 0 to " + maxTicks +
+    " mL. Prepared: " + amount + " mL.");
+  // PR03's 10 mL glass geometry remains unchanged for original practice.
+  // PR06's 3 mL scoop can prepare 15 mL, so rescale real 1 mL marks
+  // rather than allowing the coloured fill to overshoot a 10 mL glass.
+  const step = 130 / maxTicks;
+  const fill = amount * step;
+  const marks = Array.from({ length: maxTicks + 1 }, (_, n) => {
+    const y = 158 - n * step;
+    const prominent = n % (maxTicks === 15 ? 3 : 2) === 0;
     const line = '<line x1="43" y1="' + y + '" x2="' + (prominent ? 66 : 58) +
       '" y2="' + y + '" stroke="#382d27" stroke-width="' + (prominent ? 2 : 1.1) + '"/>';
     return line + (prominent ?
@@ -114,6 +119,8 @@ function outcomeText(session: BrewSession): string {
 export function buildBrewScene(getSession: () => BrewSession, update: Update): HTMLElement {
   const scene = node("section", "scene brew-scene");
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
+  const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
+  if (isApprentice) scene.classList.add("brew-apprentice");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
@@ -123,6 +130,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   // measuring and serving redraws (no brief blank during new image decode).
   const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
     item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
+  const pairArt = isApprentice ? image("pair-dispenser", "tool-illustration") : null;
+  const threeScoopArt = isApprentice ? image("three-ml-scoop", "tool-illustration") : null;
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -288,14 +297,16 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         ingredient.title + " selected. Choose a measuring tool.", "jar-" + ingredient.id);
       jars.append(jar);
     }
-    left.append(jars, note("Choose a jar · all ingredients are measured in mL.", "zone-help"));
+    left.append(jars, note(isApprentice ?
+      "Sealed Elephant pairs = 2 × 1 mL. Echo scoops = 3 mL; some scrolls allow 2 mL too." :
+      "Choose a jar · all ingredients are measured in mL.", "zone-help"));
 
     const middle = node("div", "brew-zone brew-middle");
     const prep = node("div", "prep-bench");
     prep.append(node("h2", "zone-heading", "Measuring glass"));
     const measuring = node("div", "glass-and-tools");
     const graduated = node("div", "graduated");
-    graduated.append(glass(preparedTicks(session)));
+    graduated.append(glass(preparedTicks(session), isApprentice ? 15 : 10));
     const amount = node("p", "prepared-amount", preparedTicks(session) + " mL ready");
     amount.dataset.testid = "prepared-amount";
     graduated.append(amount);
@@ -303,10 +314,25 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const jarName = INGREDIENTS.find((item) => item.id === session.selectedIngredientId)?.title ?? "Select a jar";
     tools.append(node("p", "current-jar", jarName));
     const choices = node("div", "tool-choices");
-    for (const spec of session.workbench.tools) {
+    // Show only the physically legal tools for the selected ingredient.
+    // Before a jar is selected, preview the two primary equipment objects;
+    // mixed two/three-mL Echo choices appear upon selecting Echo Jelly.
+    const visibleTools = session.selectedIngredientId ?
+      session.workbench.tools.filter((tool) =>
+        tool.allowedIngredientIds.length === 0 ||
+        tool.allowedIngredientIds.includes(session.selectedIngredientId!)) :
+      session.workbench.tools.slice(0, 2);
+    for (const spec of visibleTools) {
       const selected = session.selectedToolId === spec.id;
-      const buttonText = spec.id === "dropper" ? "Dropper · 1 mL" : "Scoop · 2 mL";
+      const buttonText = spec.id === "pair" ? "Paired ampoules · 2 × 1 mL" :
+        spec.id === "dropper" ? "Dropper · " + spec.incrementTicks + " mL" :
+        "Scoop · " + spec.incrementTicks + " mL";
       const select = button(buttonText, "wood-button tool-button", "tool-" + spec.id);
+      if (spec.id === "pair" && pairArt) {
+        select.replaceChildren(pairArt, node("span", "tool-label", buttonText));
+      } else if (spec.id === "scoop3" && threeScoopArt) {
+        select.replaceChildren(threeScoopArt, node("span", "tool-label", buttonText));
+      }
       select.setAttribute("aria-pressed", String(selected));
       select.disabled = !session.selectedIngredientId || session.phase !== "measuring" || session.resetPending;
       attach(select, (current) => selectTool(current, spec.id),

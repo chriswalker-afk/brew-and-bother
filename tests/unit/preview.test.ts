@@ -9,10 +9,10 @@ test("preview preserves the proposed title and tagline", () => {
 });
 
 test("preview identifies the open Academy and deferred campaign", () => {
-  assert.match(preview.status, /Development preview.*PR05/);
-  assert.match(preview.message, /Practice brewing and two Academy ranks are open/);
+  assert.match(preview.status, /Development preview.*PR06/);
+  assert.match(preview.message, /Practice brewing and three Academy ranks are open/);
   assert.match(preview.message, /campaign coming later/);
-  assert.match(preview.next, /equipment and brewing challenges/);
+  assert.match(preview.next, /three-ingredient restricted equipment in Senior Apprentice/);
   assert.ok(Object.isFrozen(preview));
 });
 
@@ -24,6 +24,8 @@ test("only the explicit shop route shows the interior", () => {
   assert.equal(sceneFromHash("#brew"), "brew");
   assert.equal(sceneFromHash("#academy"), "academy");
   assert.equal(sceneFromHash("#academy/crafter"), "academy");
+  assert.equal(sceneFromHash("#academy/apprentice"), "academy");
+  assert.equal(sceneFromHash("#lesson/apprentice-6"), "lesson");
   assert.equal(sceneFromHash("#lesson/crafter-tutorial"), "lesson");
   assert.equal(sceneFromHash("#lesson/crafter-6"), "lesson");
   assert.equal(sceneFromHash("#lesson/tutorial"), "lesson");

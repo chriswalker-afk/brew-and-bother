@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 94" role="img" aria-label="Brass measuring scoop with three one millilitre graduations">
+<defs>
+ <linearGradient id="handle" x2="1" y2=".5"><stop stop-color="#51372b"/><stop offset=".4" stop-color="#e6b86d"/><stop offset="1" stop-color="#68422d"/></linearGradient>
+ <linearGradient id="cup" x2=".85" y2="1"><stop stop-color="#fff0ba"/><stop offset=".45" stop-color="#c39156"/><stop offset="1" stop-color="#76462d"/></linearGradient>
+</defs>
+<ellipse cx="65" cy="83" rx="55" ry="6" fill="#392820" opacity=".32"/>
+<path d="M72 44Q95 34 113 20q6-4 9 3l-2 8Q100 50 75 57Z" fill="url(#handle)" stroke="#5d3b29" stroke-width="3"/>
+<path d="M13 37Q39 24 76 35v20Q65 74 43 73 20 73 13 57Z" fill="url(#cup)" stroke="#5e3d2a" stroke-width="3"/>
+<ellipse cx="45" cy="37" rx="32" ry="12" fill="#e6c594" stroke="#65462e" stroke-width="2.5"/>
+<ellipse cx="45" cy="38" rx="26" ry="8" fill="#7cabc2" stroke="#a0dce2" stroke-width="1.5"/>
+<path d="M18 44q18 5 50 0" fill="none" stroke="#f5ddb3" stroke-width="3" opacity=".7"/>
+<g stroke="#fff2cc" stroke-width="2.4" stroke-linecap="round">
+ <path d="M27 52h14"/><path d="M27 58h14"/><path d="M27 64h14"/>
+</g>
+<g fill="#f8e8ba" font-family="Georgia,serif" font-size="9" font-weight="bold">
+ <text x="45" y="51">1</text><text x="45" y="59">2</text><text x="45" y="67">3</text>
+</g>
+<path d="M107 28l9-3" stroke="#f3d79b" stroke-width="3" stroke-linecap="round"/>
+</svg>

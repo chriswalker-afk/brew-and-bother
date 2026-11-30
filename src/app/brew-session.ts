@@ -145,8 +145,10 @@ export function selectTool(state: BrewSession, toolId: string): Result<BrewSessi
   const gate = allowed(state);
   if (!gate.ok) return gate;
   if (!state.selectedIngredientId) return failure("INVALID_TOOL", "Choose a jar before measuring.");
-  if (!state.workbench.tools.some((item) => item.id === toolId)) {
-    return failure("INVALID_TOOL", "Unknown measuring tool.");
+  const tool = state.workbench.tools.find((item) => item.id === toolId);
+  if (!tool || (tool.allowedIngredientIds.length > 0 &&
+    !tool.allowedIngredientIds.includes(state.selectedIngredientId))) {
+    return failure("INVALID_TOOL", "That tool cannot measure the selected ingredient.");
   }
   return success(Object.freeze({ ...state, selectedToolId: toolId, toolUses: 1 }));
 }
