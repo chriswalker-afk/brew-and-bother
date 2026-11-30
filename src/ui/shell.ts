@@ -53,7 +53,7 @@ function storefront(): HTMLElement {
   plaque.append(title(), text("p", "subtitle", preview.subtitle));
   facade.append(plaque, link("shop", "Peek inside the shop", "scene-link door-link"));
   const academySign = link("academy", "", "future-sign academy-sign academy-sign-link");
-  academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "Junior Crafter · Crafter · Apprentice · 21 scrolls"));
+  academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "3 ranks · 21 scrolls"));
   scene.append(facade, academySign, futureSign("Recipe book", "recipe-sign"));
   return scene;
 }

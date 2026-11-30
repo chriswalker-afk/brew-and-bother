@@ -338,3 +338,19 @@
   .academy-rank-apprentice .academy-rank-link { animation: none !important; transition: none !important; }
 }
 
+/* Compact landscape acceptance: the longest Apprentice order title
+   must leave both book and Pip actions fully inside their shelf. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .brew-apprentice .brew-right { gap: 2px; }
+  .brew-apprentice .brew-extras { gap: 2px; }
+  .brew-apprentice .order-slip { padding: 2px 3px; }
+  .brew-apprentice .order-kicker { font-size: .58rem; line-height: 1.05; }
+  .brew-apprentice .order-title {
+    font-size: .91rem; line-height: 1.07;
+    margin: 1px 0 !important;
+  }
+  .brew-apprentice .order-ingredients { font-size: .68rem; line-height: 1.05; }
+  .brew-apprentice .order-ratio { font-size: .99rem; line-height: 1.05; }
+  .brew-apprentice .order-volume { font-size: .75rem; line-height: 1.08; }
+}
+
