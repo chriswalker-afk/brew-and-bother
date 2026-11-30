@@ -80,6 +80,7 @@ test("illustrated Academy entrance, all seven legal customer scrolls and indepen
   await expect(page.getByTestId("academy-progress")).toHaveText("0 of 6 independent badges · 0 of 7 tasks completed");
   await inspect(page, info.project.name !== "390x844");
   await screenshot(page, info.project.name, "selector");
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(page.locator(".academy-card").first()).toBeFocused();
   await expect(page.locator(".academy-card").first()).toHaveCSS("outline-style", "solid");

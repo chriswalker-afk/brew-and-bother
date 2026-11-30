@@ -69,8 +69,8 @@ export function nextPipHint(state: BrewSession): Result<BrewSession> {
 export function requestPipSolution(state: BrewSession): Result<BrewSession> {
   const valid = validHelp(state);
   if (!valid.ok) return valid;
-  if (state.solutionPending || state.solutionRevealed) {
-    return failure("INVALID_PHASE", "The solution is already pending or shown.");
+  if (state.solutionPending || state.solutionRevealed || state.hintStep < 4) {
+    return failure("INVALID_PHASE", "Complete the four hint steps before requesting an exact solution.");
   }
   return success(Object.freeze({ ...state, solutionPending: true }));
 }
@@ -136,7 +136,12 @@ export function recordAcademyResult(progress: AcademyProgress, session: BrewSess
   }
   const key = session.config.encounterId + ":" + session.attemptNumber;
   if (progress.recorded.includes(key)) return success(progress);
-  const accepted = session.verdict.orderAccepted;
+  const check = recheckAcademyOutcome(session);
+  if (!check.ok) return check;
+  if (check.value !== session.verdict.orderAccepted) {
+    return failure("MALFORMED", "The reported verdict does not match the actual brewed mixture.");
+  }
+  const accepted = check.value;
   const spec = getAcademyEncounter(session.config.encounterId)!;
   return success(Object.freeze({
     records: Object.freeze(progress.records.map((record) => record.id === spec.id ?
