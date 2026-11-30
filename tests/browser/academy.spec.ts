@@ -138,6 +138,17 @@ test("fading Pip support, opt-in hint ladder, cancelled answer and explicit assi
     if (step === 4) {
       await expect(pip).toContainText("Different example: for 18 mL at 1:5");
       await screenshot(page, info.project.name, "hint-4");
+      const fitting = await pip.evaluate((dialog) => {
+        const bounds = dialog.getBoundingClientRect();
+        const close = dialog.querySelector('[data-brew-id="pip-close"]')?.getBoundingClientRect();
+        return {
+          closeVisible: Boolean(close && close.top >= bounds.top &&
+            close.bottom <= bounds.bottom - 3 && close.bottom <= innerHeight - 3),
+          dialogVisible: bounds.top >= 0 && bounds.bottom <= innerHeight,
+        };
+      });
+      expect(fitting.closeVisible).toBe(true);
+      expect(fitting.dialogVisible).toBe(true);
     }
   }
   await expect(page.getByTestId("academy-solution")).toHaveCount(0);

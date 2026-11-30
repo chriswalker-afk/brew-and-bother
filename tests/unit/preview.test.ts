@@ -12,7 +12,7 @@ test("preview identifies the open Academy and deferred campaign", () => {
   assert.match(preview.status, /Development preview.*PR04/);
   assert.match(preview.message, /One practice brew is ready/);
   assert.match(preview.message, /Junior Crafter Academy now open/);
-  assert.match(preview.message, /campaign are coming later/);
+  assert.match(preview.message, /campaign coming later/);
   assert.match(preview.next, /authored brewing encounters/);
   assert.ok(Object.isFrozen(preview));
 });
