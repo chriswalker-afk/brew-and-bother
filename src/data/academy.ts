@@ -365,7 +365,7 @@ const APPRENTICE_INPUT: readonly unknown[] = [
     prompt: "The pair rack dispenses two 1 mL ampoules together. Echo Jelly needs whole 3 mL scoops.",
     parts: [{ ingredientId: ACADEMY_A, parts: 1 }, { ingredientId: ACADEMY_B, parts: 3 }],
     targetTicks: 8, starterLevel: 4,
-    starterLine: "Pip: A pair is always 2 mL and the deep scoop is 3 mL. For a DIFFERENT 4:9 order of 26 mL, the tools could supply 8 and 18 mL. Now solve this one.",
+    starterLine: "Pip: A pair gives 2 mL; a deep scoop gives 3 mL. A DIFFERENT 4:9 order of 26 mL could use 8 and 18 mL. Now solve this one.",
   },
   {
     rank: "apprentice", equipment: "paired-three",
