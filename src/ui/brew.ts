@@ -114,6 +114,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const scene = node("section", "scene brew-scene");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
+  // Retain the same decoded SVG image through all measure and serve redraws.
+  // Recreating an img on each click can briefly blank the cauldron.
+  const cauldronArt = image("cauldron", "kettle-art");
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -312,7 +315,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const kettle = node("div", "kettle-bench");
     kettle.append(node("h2", "zone-heading", "The cauldron"));
     const kettleDrawing = node("div", "kettle-drawing");
-    kettleDrawing.append(image("cauldron", "kettle-art"));
+    kettleDrawing.append(cauldronArt);
     const total = node("div", "kettle-total", session.workbench.mixture.totalTicks + " mL");
     total.dataset.testid = "cauldron-total";
     kettleDrawing.append(total);
@@ -414,20 +417,21 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       attach(skip, skipReaction, "Reaction settled; the outcome is unchanged.", "skip");
       reaction.append(skip);
       right.append(reaction);
-      if (academySpec) {
-        const next = nextAcademyEncounter(academySpec.id);
-        const link = node("a", "academy-return", next ?
-          "Next scroll · " + (next.kind === "tutorial" ? "Tutorial" : next.index) : "Back to Academy");
-        link.href = next ? lessonHref(next.id) : "#academy";
-        right.append(link);
-      }
     }
 
     const foot = node("div", "brew-actions");
     const reset = button(session.phase === "resolved" ? (academySpec ? "Retry this scroll" : "Brew again") :
       "Empty / start again", "wood-button reset-button", "reset");
     attach(reset, requestReset, "Reset requested. Choose Confirm or Keep brewing.", "reset");
-    foot.append(reset, node("p", "phase-caption",
+    foot.append(reset);
+    if (academySpec && session.phase === "resolved") {
+      const next = nextAcademyEncounter(academySpec.id);
+      const link = node("a", "academy-return", next ?
+        "Next scroll · " + next.index : "Back to Academy");
+      link.href = next ? lessonHref(next.id) : "#academy";
+      foot.append(link);
+    }
+    foot.append(node("p", "phase-caption",
       (academySpec && session.assisted ? "Assisted attempt · " : "") +
       (session.phase === "measuring" ?
         "Measuring · nothing has been served" : session.phase === "bottled" ?

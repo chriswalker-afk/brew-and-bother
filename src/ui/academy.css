@@ -171,3 +171,27 @@
   .preview-lesson .ingredient-jar .jar-amount { font-size: .88rem; }
 }
 
+/* Compact Academy: the serving outcome takes precedence over duplicate
+   order metadata; the 44px Next Scroll action now sits in the shared footer. */
+.brew-actions .academy-return { width: auto; min-width: 170px; flex: none; }
+@media (max-height: 480px) and (min-width: 600px) {
+  .preview-lesson .academy-pip-preview { display: none; }
+  .preview-lesson .brew-right-resolved .reaction-order { display: none; }
+  .preview-lesson .brew-right-resolved .brew-reaction {
+    padding: 4px 6px; gap: 3px;
+    justify-content: space-between;
+  }
+  .preview-lesson .brew-right-resolved .reaction-heading {
+    font-size: .82rem; line-height: 1.13;
+  }
+  .preview-lesson .brew-right-resolved .reaction-description {
+    font-size: .73rem; line-height: 1.17;
+  }
+  .preview-lesson .brew-actions .academy-return {
+    min-width: 146px; font-size: .78rem; padding: 2px 7px;
+  }
+}
+@media (max-width: 599px) {
+  .preview-lesson .brew-actions .academy-return { min-width: 146px; }
+}
+

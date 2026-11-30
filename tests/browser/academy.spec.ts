@@ -13,6 +13,8 @@ async function activate(control: Locator, page: Page): Promise<void> {
   else await control.click();
 }
 async function screenshot(page: Page, viewport: string, name: string): Promise<void> {
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0));
   await page.screenshot({
     path: "artifacts/screenshots/" + viewport + "-academy-" + name + ".png",
     animations: "disabled", scale: "css",
@@ -51,10 +53,21 @@ async function inspect(page: Page, compact: boolean): Promise<void> {
     }).map((el) => el.textContent);
     const smallest = buttons.reduce((min, el) =>
       Math.min(min, el.getBoundingClientRect().height, el.getBoundingClientRect().width), Infinity);
+    const essential = Array.from(document.querySelectorAll<HTMLElement>(
+      ".preview-lesson .brew-right .reaction-heading, .preview-lesson .brew-right .reaction-description, " +
+      ".preview-lesson .brew-right .skip-button, .preview-lesson .brew-right .order-title, " +
+      ".preview-lesson .brew-right .book-button, .preview-lesson .brew-right .pip-button"))
+      .filter((el) => el.getClientRects().length && getComputedStyle(el).display !== "none");
+    const clippedEssentials = essential.filter((el) => {
+      const zone = el.closest(".brew-zone")?.getBoundingClientRect();
+      if (!zone) return true;
+      const b = el.getBoundingClientRect();
+      return b.top < zone.top - 1 || b.bottom > zone.bottom + 1;
+    }).map((el) => el.className + ": " + el.textContent);
     return {
       width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth,
       scrollHeight: document.documentElement.scrollHeight, stage: stage?.toJSON(),
-      smallest, escapes,
+      smallest, escapes, clippedEssentials,
       missingArt: Array.from(document.images).filter((img) => !img.complete || img.naturalWidth === 0).length,
     };
   });
@@ -65,6 +78,7 @@ async function inspect(page: Page, compact: boolean): Promise<void> {
   expect(geometry.stage?.right).toBeLessThanOrEqual(geometry.width + 1);
   expect(geometry.smallest).toBeGreaterThanOrEqual(44);
   expect(geometry.escapes).toEqual([]);
+  expect(geometry.clippedEssentials).toEqual([]);
   expect(geometry.missingArt).toBe(0);
 }
 
@@ -107,7 +121,10 @@ test("illustrated Academy entrance, all seven legal customer scrolls and indepen
     await expect(page.getByTestId("outcome")).toHaveAttribute("data-reason", "success");
     await expect(page.getByTestId("outcome")).toContainText(
       index === 0 ? "Tutorial complete" : "Independent mastery!");
-    if (index === 6) await screenshot(page, info.project.name, "lesson-independent");
+    if (index === 6) {
+      await inspect(page, info.project.name !== "390x844");
+      await screenshot(page, info.project.name, "lesson-independent");
+    }
     await goToSelector(page);
     const expectedMastery = index === 0 ? 0 : index;
     await expect(page.getByTestId("academy-progress")).toContainText(expectedMastery + " of 6 independent badges");
@@ -168,6 +185,7 @@ test("fading Pip support, opt-in hint ladder, cancelled answer and explicit assi
   await brew(page, witness.actions);
   await expect(page.getByTestId("outcome")).toHaveAttribute("data-reason", "success");
   await expect(page.getByTestId("outcome")).toContainText("Assisted completion");
+  await inspect(page, info.project.name !== "390x844");
   await screenshot(page, info.project.name, "assisted");
   await goToSelector(page);
   await expect(page.locator('[data-academy-id="junior-5"]')).toContainText("Assisted completion");
