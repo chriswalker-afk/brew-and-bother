@@ -1,6 +1,6 @@
 /** Accessible physical controls for the PR03 one-order practice bench. */
 import {
-  PRACTICE_BOTTLE_ID, PRACTICE_CATALOGUE, PRACTICE_MAX_USES, PRACTICE_ORDER,
+  PRACTICE_BOTTLE_ID, PRACTICE_MAX_USES, PRACTICE_ORDER,
   bottleBrew, cancelReset, confirmReset, pourMeasure, pourWholePremix,
   preparedTicks, requestReset, selectIngredient, selectTool, selectUses,
   serveBrew, skipReaction,
@@ -199,7 +199,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const pour = button("Pour " + preparedTicks(session) + " mL", "commit-button pour-button", "pour");
     pour.disabled = preparedTicks(session) === 0 || session.phase !== "measuring" || session.resetPending;
     attach(pour, (current) => pourMeasure(current),
-      "Exact measure poured into the cauldron.", "pour");
+      "Exact measure poured into the cauldron.", "jar-" + session.selectedIngredientId);
     tools.append(count, pour);
     measuring.append(graduated, tools);
     prep.append(measuring);
@@ -224,7 +224,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     seal.disabled = session.phase !== "measuring" || session.resetPending ||
       session.workbench.mixture.totalTicks === 0;
     attach(seal, bottleBrew, "Bottled exactly " + session.workbench.mixture.totalTicks + " mL.",
-      "seal");
+      "serve");
     kettle.append(seal);
     middle.append(prep, kettle);
 
@@ -237,7 +237,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       note("2 : 3", "order-ratio"),
       note(PRACTICE_ORDER.requestedTotalTicks + " mL total", "order-volume"),
     );
-    right.append(orderSlip);
+    if (session.phase !== "resolved") right.append(orderSlip);
+    if (session.phase === "resolved") right.classList.add("brew-right-resolved");
     const extras = node("div", "brew-extras");
     const book = button("Open recipe book", "wood-button book-button", "book");
     book.addEventListener("click", () => {
@@ -255,14 +256,14 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     attach(sampleButton, (current) => pourWholePremix(current, PRACTICE_BOTTLE_ID),
       "All four millilitres transferred from the premixed sample.", "premix");
     extras.append(sampleButton);
-    right.append(extras);
+    if (session.phase === "measuring") right.append(extras);
 
     if (session.phase === "bottled") {
       const wrap = node("div", "brew-serving");
       wrap.append(node("p", "bottle-caption",
         "Bottle sealed · " + (session.bottled?.totalTicks ?? 0) + " mL. Ready for the customer?"));
       const serving = button("Serve this bottle", "commit-button serve-button", "serve");
-      attach(serving, serveBrew, "The sealed bottle was served once.", "serve");
+      attach(serving, serveBrew, "The sealed bottle was served once.", "reset");
       wrap.append(serving);
       right.append(wrap);
     } else if (session.phase === "resolved") {
@@ -271,6 +272,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       reaction.dataset.reason = session.verdict?.reason ?? "unknown-effect";
       reaction.classList.toggle("reaction-still", session.reactionSkipped);
       reaction.append(node("p", "reaction-heading", session.verdict?.orderAccepted ? "A splendid result!" : "A curious consequence!"));
+      reaction.append(node("p", "reaction-order", "Practice order · Keen Hearing · 10 mL"));
       reaction.append(node("p", "reaction-description", outcomeText(session)));
       const skip = button(session.reactionSkipped ? "Reaction settled" : "Skip reaction",
         "wood-button skip-button", "skip");
@@ -300,11 +302,27 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       attach(keep, cancelReset, "Your current brew is unchanged.", "reset");
       attach(clear, confirmReset, "Fresh practice brew; the jars have been refilled.", "jar-elephant-breath");
       shade.append(keep, clear);
+      // Alertdialog-style keyboard trap: Escape cancels, Tab wraps, and focus
+      // returns to the reset control after a cancellation.
+      shade.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          run(cancelReset, "Reset cancelled; the brew is unchanged.", "reset");
+        } else if (event.key === "Tab") {
+          event.preventDefault();
+          const previous = document.activeElement === keep;
+          (event.shiftKey ? (previous ? clear : keep) : (previous ? clear : keep))
+            .focus({ preventScroll: true });
+        }
+      });
       board.append(shade);
     }
     board.append(left, middle, right);
     stage.replaceChildren(board, foot);
-    if (focusId) {
+    if (session.resetPending) {
+      stage.querySelector<HTMLButtonElement>('[data-brew-id="keep"]')
+        ?.focus({ preventScroll: true });
+    } else if (focusId) {
       const target = stage.querySelector<HTMLElement>('[data-brew-id="' + focusId + '"]');
       if (target && !(target instanceof HTMLButtonElement && target.disabled)) {
         target.focus({ preventScroll: true });

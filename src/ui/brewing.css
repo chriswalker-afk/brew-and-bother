@@ -175,7 +175,7 @@
 .recipe-dialog .book-kicker { font-size: .83rem; text-transform: uppercase; font-weight: 900; color: #795435; letter-spacing: .08em; }
 .book-close { margin-top: 12px; }
 @media (max-height: 480px) and (min-width: 600px) {
-  .preview-brew .scene { height: calc(100svh - 58px); }
+  .preview-brew .scene { height: calc(100svh - 64px); }
   .brew-scene { padding: 5px 7px; gap: 3px; }
   .brew-stage { gap: 3px; }
   .brew-board { gap: 6px; grid-template-columns: minmax(168px, .93fr) minmax(390px, 2.08fr) minmax(180px, 1fr); }
@@ -228,7 +228,7 @@
   .brew-zone { padding: 10px; overflow: visible; }
   .brew-jars { order: 1; }
   .brew-middle { order: 2; grid-template-columns: 1fr 1fr; }
-  .brew-right { order: 3; }
+  .brew-right { order: 0; }
   .jar-row { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 8px; }
   .ingredient-jar { grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 5px; min-height: 160px; }
   .jar-body { grid-row: 1; grid-column: 1; width: 56px; height: 58px; }
@@ -248,4 +248,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .brew-scene *, .brew-scene *::before, .brew-scene *::after { animation: none !important; transition: none !important; }
+}
+
+/* The reaction and final serve action cannot sit under the old shelf controls. */
+.brew-right-resolved { justify-content: center; }
+.brew-right-resolved .brew-reaction {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  justify-content: center; gap: 8px;
+}
+.reaction-order { font-size: .78rem; font-weight: 800; }
+.brew-right-resolved .skip-button { margin-top: auto; flex: none; }
+@media (max-height: 480px) and (min-width: 600px) {
+  .brew-right-resolved .brew-reaction { gap: 5px; padding: 8px; }
+  .brew-right-resolved .reaction-description { font-size: .82rem; line-height: 1.2; }
+}
+@media (max-width: 599px) {
+  .brew-right-resolved { display: flex; }
+  .brew-right-resolved .brew-reaction { min-height: 160px; }
 }

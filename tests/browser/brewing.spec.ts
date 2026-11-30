@@ -83,7 +83,7 @@ test("real entrance, empty glass, focus, book, measurements, bottling and correc
     aria: element.getAttribute("aria-label"),
   }));
   expect(svg.lines).toBe(11);
-  expect(svg.labels).toEqual(["mL", "0", "2", "4", "6", "8", "10"]);
+  expect(svg.labels).toEqual(["0", "2", "4", "6", "8", "10", "mL"]);
   expect(svg.viewBox).toBe("0 0 125 182");
   expect(svg.aria).toContain("Prepared: 0 mL");
   await capture(page, info.project.name, "empty");
@@ -111,7 +111,7 @@ test("real entrance, empty glass, focus, book, measurements, bottling and correc
   await expect(page.getByTestId("cauldron-total")).toHaveText("10 mL");
   await expect(page.getByTestId("actual-echo-jelly")).toHaveText("Echo Jelly: 6 mL");
   await activate(control(page, "seal"), Boolean(info.project.use.hasTouch));
-  await expect(page.getByText(/Bottle sealed · 10 mL/)).toBeVisible();
+  await expect(page.getByText("Bottle sealed · 10 mL. Ready for the customer?", { exact: true })).toBeVisible();
   await expect(control(page, "pour")).toBeDisabled();
   await capture(page, info.project.name, "bottled");
   await activate(control(page, "serve"), Boolean(info.project.use.hasTouch));
@@ -175,6 +175,11 @@ test("keyboard, safe reset, in-memory back navigation and direct reload", async 
   await activate(control(page, "reset"), Boolean(info.project.use.hasTouch));
   const reset = page.getByRole("alertdialog", { name: "Confirm starting a fresh practice brew" });
   await expect(reset).toBeVisible();
+  await expect(control(page, "keep")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(control(page, "confirm")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(control(page, "keep")).toBeFocused();
   await capture(page, info.project.name, "reset-confirm");
   await expect(page.getByTestId("cauldron-total")).toHaveText("2 mL");
   await activate(control(page, "keep"), Boolean(info.project.use.hasTouch));
