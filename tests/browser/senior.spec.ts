@@ -71,6 +71,7 @@ async function inspect(page: Page, portrait: boolean): Promise<void> {
     const critical = Array.from(document.querySelectorAll<HTMLElement>(
       ".brew-senior .ingredient-jar, .brew-senior .actual-line," +
       ".brew-senior .seal-button, .brew-senior .tool-button," +
+      ".brew-senior .pour-button, .brew-senior .count-button," +
       ".brew-senior .brew-right .reaction-heading," +
       ".brew-senior .brew-right .reaction-description," +
       ".brew-senior .brew-right .skip-button," +
@@ -326,6 +327,7 @@ test("keyboard and touch: 4 mL press, 20 mL glass, optional spoon, reset, histor
     /marks every 1 mL from 0 to 20 mL.*Prepared: 20 mL/);
   const ticks=await page.locator(".brewing-glass").evaluate(el=>el.querySelectorAll("line").length);
   expect(ticks).toBe(21);
+  await inspect(page,info.project.name==="390x844");
   await capture(page,info.project.name,"glass-20");
   await key(page,"reset");
   await expect(page.getByRole("alertdialog",{name:"Confirm restarting Academy scroll"})).toBeVisible();
@@ -334,6 +336,7 @@ test("keyboard and touch: 4 mL press, 20 mL glass, optional spoon, reset, histor
   await key(page,"jar-starfall-syrup");
   await key(page,"tool-star-spoon");
   await expect(page.getByTestId("prepared-amount")).toHaveText("2 mL ready");
+  await inspect(page,info.project.name==="390x844");
   await capture(page,info.project.name,"star-spoon");
   for(let i=0;i<2;i++) await key(page,"plus");
   await key(page,"pour"); // C=6 mL

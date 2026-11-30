@@ -432,3 +432,16 @@
   }
 }
 
+/* PR07 final original-PNG review: with both legal Starfall tools exposed,
+   five presses must not crowd the physical Pour button. The chosen jar
+   remains clearly highlighted and is read aloud in live feedback.
+   Preserve the redundant current-jar heading for assistive technology
+   while reclaiming its 16px visual row ONLY in compact landscape. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .brew-senior .measuring-tools .current-jar {
+    position: absolute; width: 1px; height: 1px; min-height: 0;
+    overflow: hidden; white-space: nowrap;
+    clip-path: inset(50%); padding: 0; margin: -1px;
+  }
+}
+
