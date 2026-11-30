@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 introduces **one** playable, non-persistent physical brewing practice preview; the nine-rank Academy, full campaign, and release catalogue are still future stages. See [development status](DEVELOPMENT_STATUS.md), [PR03](docs/PR03.md) and [acceptance standards](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 introduces the physical practice bench; **PR04 opens the first Junior Crafter Academy rank** with a tutorial and six authored ratio encounters, progressive Pip help and ephemeral mastery. Ranks 2–9, the full campaign, and release catalogue remain future stages. See [development status](DEVELOPMENT_STATUS.md), [PR04](docs/PR04.md) and [acceptance standards](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 

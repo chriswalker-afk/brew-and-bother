@@ -8,9 +8,10 @@ test("preview preserves the proposed title and tagline", () => {
   assert.equal(preview.tagline, "Measure carefully. Brew boldly. Expect the unexpected.");
 });
 
-test("preview identifies an honest single practice mode and deferred campaign", () => {
-  assert.match(preview.status, /Development preview.*PR03/);
+test("preview identifies the open Academy and deferred campaign", () => {
+  assert.match(preview.status, /Development preview.*PR04/);
   assert.match(preview.message, /One practice brew is ready/);
+  assert.match(preview.message, /Junior Crafter Academy now open/);
   assert.match(preview.message, /campaign are coming later/);
   assert.match(preview.next, /authored brewing encounters/);
   assert.ok(Object.isFrozen(preview));
@@ -22,10 +23,14 @@ test("only the explicit shop route shows the interior", () => {
   }
   assert.equal(sceneFromHash("#shop"), "shop");
   assert.equal(sceneFromHash("#brew"), "brew");
+  assert.equal(sceneFromHash("#academy"), "academy");
+  assert.equal(sceneFromHash("#lesson/tutorial"), "lesson");
+  assert.equal(sceneFromHash("#lesson/junior-6"), "lesson");
+  assert.equal(sceneFromHash("#lesson/unknown"), "academy");
 });
 
 test("both preview routes round trip without server rewrites", () => {
-  for (const scene of ["storefront", "shop", "brew"] as const) {
+  for (const scene of ["storefront", "shop", "brew", "academy", "lesson"] as const) {
     assert.equal(sceneFromHash(sceneHref(scene)), scene);
   }
 });

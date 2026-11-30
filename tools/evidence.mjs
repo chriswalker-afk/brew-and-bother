@@ -12,6 +12,11 @@ const states = [
   "brew-empty", "brew-focus", "brew-book", "brew-prepared-4", "brew-prepared-10", "brew-measured",
   "brew-bottled", "brew-success", "brew-wrong-volume",
   "brew-alternate", "brew-reset-confirm",
+  "academy-selector", "academy-selector-focus", "academy-tutorial", "academy-tutorial-pip",
+  "academy-lesson-independent", "academy-hint-1", "academy-hint-4",
+  "academy-answer-confirm", "academy-revealed", "academy-assisted",
+  "academy-mastered-selector", "academy-unknown", "academy-wrong-volume",
+  "academy-alternate", "academy-retry",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();
