@@ -1,0 +1,63 @@
+name: Scaffold CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scaffold-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: git rev-parse HEAD
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scaffold-dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+  browser:
+    name: Browser QA (${{ matrix.viewport }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ["1440x900", "1280x720", "1024x768", "844x390", "390x844"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build && npm run verify:dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --project=${{ matrix.viewport }}
+      - run: npm run evidence
+        env:
+          VIEWPORT: ${{ matrix.viewport }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.viewport }}
+          path: |
+            artifacts/
+            test-results/
+          if-no-files-found: error
