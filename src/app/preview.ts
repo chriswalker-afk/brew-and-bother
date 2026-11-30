@@ -5,18 +5,20 @@ import type { AcademyRank } from "../data/academy.ts";
 export const preview = Object.freeze({
   title: "Brew & Bother",
   subtitle: "A most peculiar potion shop",
-  status: "Development preview · PR07",
-  message: "Practice brewing and four Academy ranks are open; campaign coming later.",
+  status: "Development preview · PR08",
+  message: "Practice brewing and five Academy ranks are open; campaign coming later.",
   tagline: "Measure carefully. Brew boldly. Expect the unexpected.",
-  next: "Next: add-only adjustment lessons in Potion Worker.",
+  next: "Next: advanced three-part additions in Senior Potion Worker.",
 });
 export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson";
 export function academyRankHref(rank: AcademyRank): string {
-  return rank === "senior-apprentice" ? "#academy/senior-apprentice" :
+  return rank === "potion-worker" ? "#academy/potion-worker" :
+    rank === "senior-apprentice" ? "#academy/senior-apprentice" :
     rank === "apprentice" ? "#academy/apprentice" : rank === "crafter" ? "#academy/crafter" : "#academy";
 }
 export function academyRankFromHash(hash: string): AcademyRank {
-  return hash === "#academy/senior-apprentice" ? "senior-apprentice" :
+  return hash === "#academy/potion-worker" ? "potion-worker" :
+    hash === "#academy/senior-apprentice" ? "senior-apprentice" :
     hash === "#academy/apprentice" ? "apprentice" : hash === "#academy/crafter" ? "crafter" : "junior";
 }
 
@@ -30,7 +32,7 @@ export function sceneFromHash(hash: string): Scene {
   if (hash === "#shop") return "shop";
   if (hash === "#brew") return "brew";
   if (hash === "#academy" || hash === "#academy/crafter" || hash === "#academy/apprentice" ||
-      hash === "#academy/senior-apprentice" ||
+      hash === "#academy/senior-apprentice" || hash === "#academy/potion-worker" ||
       (hash.startsWith("#lesson/") && !academyEncounterFromHash(hash))) {
     return "academy";
   }

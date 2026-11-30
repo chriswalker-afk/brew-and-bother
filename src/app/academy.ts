@@ -3,11 +3,11 @@
  * Ephemeral and isolated from practice/campaign; no browser storage or secrets.
  */
 import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
-import { exactShare, failure, success } from "../domain/exact.ts";
+import { createMixture, exactShare, requiredAdditions, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
 import type { BrewConfig, BrewSession } from "./brew-session.ts";
-import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
-import type { AcademyEncounter, ApprenticeEquipment, SeniorEquipment } from "../data/academy.ts";
+import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, workerEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
+import type { AcademyEncounter, ApprenticeEquipment, SeniorEquipment, WorkerEquipment } from "../data/academy.ts";
 
 function required<T>(result: Result<T>): T {
   if (!result.ok) throw new Error("Authored Academy configuration failed: " + result.error.message);
@@ -42,7 +42,9 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   return Object.freeze({
     mode: "academy", encounterId: spec.id, title: spec.title,
     catalogue, order,
-    tools: academyRankOf(spec) === "senior-apprentice" ?
+    tools: academyRankOf(spec) === "potion-worker" ?
+      workerEquipment(spec.equipment as WorkerEquipment) :
+      academyRankOf(spec) === "senior-apprentice" ?
       seniorEquipment(spec.equipment as SeniorEquipment) :
       academyRankOf(spec) === "apprentice" ?
       apprenticeEquipment(spec.equipment as ApprenticeEquipment) : Object.freeze([
@@ -54,6 +56,9 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
       .map((ingredientId) =>
         Object.freeze({ ingredientId, dimensionId: "ml", availableTicks: 20 }))),
     bottles: Object.freeze([]),
+    ...(spec.startingParts ? {
+      startingMixture: required(createMixture("ml", spec.startingParts)),
+    } : {}),
   });
 }
 function validHelp(state: BrewSession): Result<true> {
@@ -98,12 +103,18 @@ export function visibleSolution(state: BrewSession): Mixture | null {
 }
 export function pipHint(spec: AcademyEncounter, step: number): string {
   switch (step) {
-    case 1: return "Remember the order: brew " + spec.title + " at exactly " +
+    case 1: return (academyRankOf(spec) === "potion-worker" ?
+      "The liquid already in your cauldron is conserved. Add only; do not try to pour any out. " :
+      "") + "Remember the order: brew " + spec.title + " at exactly " +
       spec.targetTicks + " mL. No guesswork from the colour of the cauldron.";
     case 2: return "Read the names from left to right: " + ratioLabel(spec) +
       " at " + ratioNumbers(spec) + ". The order matters.";
     case 3:
-      return academyRankOf(spec) === "senior-apprentice" ?
+      return academyRankOf(spec) === "potion-worker" ?
+        "Share the FINAL total into the named ratio parts. Look at the liquid already present " +
+        "in your cauldron, then work out only the nonnegative additions. Check every proposed " +
+        "addition against the tools actually available for that ingredient." :
+        academyRankOf(spec) === "senior-apprentice" ?
         "Share the full order among THREE named ratio parts, then check every " +
         "whole measure: Elephant's Breath has sealed 2 mL pairs; Echo Jelly uses 3 mL scoops" +
         (spec.equipment === "triple-press" ? "; " : " or 2 mL scoops; ") +
@@ -118,7 +129,11 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
         "Add the ratio parts, divide the required total by that sum, " +
         "then scale each part before choosing the measuring tools.";
     case 4:
-      return academyRankOf(spec) === "senior-apprentice" ?
+      return academyRankOf(spec) === "potion-worker" ?
+        "Different add-only example: for 18 mL at 1:5, the final liquid would be " +
+        "3 and 15 mL. If a cauldron ALREADY held 1 and 7 mL, add 2 and 8 mL " +
+        "without removing anything. That is NOT this customer's potion." :
+        academyRankOf(spec) === "senior-apprentice" ?
         "Different three-tool example: 21 mL at 4:9:8 means 21 parts, " +
         "so 4, 9 and 8 mL can be built with 2 whole pairs, 3 deep scoops " +
         "and 2 Starfall presses. That is NOT this customer's potion." :
@@ -135,6 +150,13 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
         "Now return to this customer's numbers.";
     default: return "Ask Pip to reveal the solution only if you choose the assisted route.";
   }
+}
+/** Only explicit, separately confirmed assistance can reveal the required additions. */
+export function visibleAdditions(state: BrewSession): Mixture | null {
+  if (state.config.mode !== "academy" || !state.solutionRevealed ||
+      !state.config.startingMixture) return null;
+  const target = visibleSolution(state);
+  return target ? required(requiredAdditions(state.config.startingMixture, target)) : null;
 }
 export interface AcademyRecord {
   readonly id: string;
@@ -200,6 +222,13 @@ export function nextAcademyEncounter(id: string): AcademyEncounter | null {
 export function recheckAcademyOutcome(session: BrewSession): Result<boolean> {
   if (session.config.mode !== "academy" || session.phase !== "resolved" || !session.bottled) {
     return failure("INVALID_PHASE", "No Academy bottle has been served.");
+  }
+  if (session.config.startingMixture) {
+    const delta = requiredAdditions(session.config.startingMixture, session.bottled);
+    if (!delta.ok) return delta; // A pre-existing component may never be removed.
+    if (delta.value.totalTicks === 0) {
+      return failure("INVALID_PHASE", "Potion Worker must add an ingredient before serving.");
+    }
   }
   const verdict = evaluateOrder(session.config.catalogue, session.config.order, session.bottled);
   if (!verdict.ok) return verdict;

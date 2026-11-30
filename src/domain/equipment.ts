@@ -125,6 +125,41 @@ export function newWorkbench(dimensionId: string, tools: readonly ToolSpec[],
   return createWorkbench({ dimensionId, mixture: empty.value, tools, stock, bottles });
 }
 
+/**
+ * PR08 prefilled cauldron: an authored liquid already mixed before this
+ * student's attempt begins. Reconstruct/validate the Workbench, debit
+ * every raw-stock component exactly once, and commit everything atomically.
+ * Do not pretend that the prefilled mixture was prepared with the tools
+ * currently offered to the student. This is ONLY a setup operation.
+ */
+export function preloadStartingMixture(state: Workbench, initial: unknown): Result<Workbench> {
+  const checked = createWorkbench(state);
+  if (!checked.ok) return checked;
+  const start = validateMixture(initial, false);
+  if (!start.ok) return start;
+  if (start.value.dimensionId !== checked.value.dimensionId) {
+    return failure("DIMENSION_MISMATCH", "Starting potion and cauldron units differ.");
+  }
+  if (checked.value.mixture.totalTicks !== 0) {
+    return failure("INVALID_PHASE", "A starting potion can only be placed in an empty cauldron.");
+  }
+  for (const item of start.value.components) {
+    const stock = checked.value.stock.find((entry) => entry.ingredientId === item.ingredientId);
+    if (!stock || stock.dimensionId !== start.value.dimensionId ||
+        stock.availableTicks < item.ticks) {
+      return failure("INSUFFICIENT_STOCK", "The starting potion exceeds available raw ingredient stock.");
+    }
+  }
+  const stocked = checked.value.stock.map((entry) => Object.freeze({
+    ...entry,
+    availableTicks: entry.availableTicks -
+      (start.value.components.find((part) => part.ingredientId === entry.ingredientId)?.ticks ?? 0),
+  }));
+  return createWorkbench({
+    ...checked.value, mixture: start.value, stock: stocked,
+  });
+}
+
 export function addWithTool(state: Workbench, ingredientId: unknown,
   amountTicks: unknown, toolId: unknown): Result<Workbench> {
   const valid = createWorkbench(state);

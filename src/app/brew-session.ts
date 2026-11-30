@@ -5,9 +5,9 @@
  */
 import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
 import type { Catalogue, Order, OrderVerdict } from "../domain/catalogue.ts";
-import { failure, success } from "../domain/exact.ts";
+import { exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
-import { addWithTool, newWorkbench, transferWholeBottle } from "../domain/equipment.ts";
+import { addWithTool, newWorkbench, preloadStartingMixture, planToolUses, transferWholeBottle } from "../domain/equipment.ts";
 import type { Bottle, StockEntry, ToolSpec, Workbench } from "../domain/equipment.ts";
 
 function required<T>(result: Result<T>): T {
@@ -56,6 +56,8 @@ export interface BrewConfig {
   readonly tools: readonly ToolSpec[];
   readonly stock: readonly StockEntry[];
   readonly bottles: readonly Bottle[];
+  /** PR08 pre-existing potion, with raw stock charged exactly once on setup. */
+  readonly startingMixture?: Mixture;
 }
 export type BrewPhase = "measuring" | "bottled" | "resolved";
 export interface BrewSession {
@@ -100,7 +102,23 @@ export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): Brew
     throw new Error("Invalid attempt number.");
   }
   required(validateOrder(config.catalogue, config.order));
-  const workbench = required(newWorkbench("ml", config.tools, config.stock, config.bottles));
+  const empty = required(newWorkbench("ml", config.tools, config.stock, config.bottles));
+  let workbench = empty;
+  if (config.startingMixture) {
+    const recipe = config.catalogue.recipes.find((item) =>
+      item.id === config.order.recipeId);
+    if (!recipe) throw new Error("Starting mixture has no valid target recipe.");
+    const target = required(exactShare(recipe.ratio, config.order.requestedTotalTicks));
+    const requiredDelta = required(requiredAdditions(config.startingMixture, target));
+    if (requiredDelta.totalTicks === 0 || config.startingMixture.totalTicks >= target.totalTicks ||
+        target.totalTicks > 30 || target.components.some((part) => part.ticks > 20)) {
+      throw new Error("A Potion Worker scroll must require positive, bounded additions.");
+    }
+    for (const part of requiredDelta.components) {
+      required(planToolUses(part.ticks, config.tools, part.ingredientId));
+    }
+    workbench = required(preloadStartingMixture(empty, config.startingMixture));
+  }
   return Object.freeze({
     config, attemptNumber, phase: "measuring", workbench,
     selectedIngredientId: null, selectedToolId: null, toolUses: 1,
@@ -173,6 +191,10 @@ export function pourMeasure(state: BrewSession): Result<BrewSession> {
   if (!state.selectedIngredientId || !state.selectedToolId) {
     return failure("INVALID_TOOL", "Select a jar and prepare a tool before pouring.");
   }
+  if (state.config.startingMixture &&
+      state.workbench.mixture.totalTicks + preparedTicks(state) > 30) {
+    return failure("UNATTAINABLE", "The cauldron holds at most 30 mL for this adjustment.");
+  }
   const added = addWithTool(state.workbench, state.selectedIngredientId,
     preparedTicks(state), state.selectedToolId);
   if (!added.ok) return added;
@@ -193,6 +215,10 @@ export function bottleBrew(state: BrewSession): Result<BrewSession> {
   if (!gate.ok) return gate;
   if (state.workbench.mixture.totalTicks === 0) {
     return failure("EMPTY_MIXTURE", "Measure something before sealing the bottle.");
+  }
+  if (state.config.startingMixture &&
+      sameMixture(state.workbench.mixture, state.config.startingMixture)) {
+    return failure("INVALID_PHASE", "Add a measured ingredient before sealing the prepared potion.");
   }
   return success(Object.freeze({
     ...state, phase: "bottled", bottled: state.workbench.mixture,
