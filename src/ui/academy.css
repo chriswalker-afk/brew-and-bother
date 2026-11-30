@@ -445,3 +445,77 @@
   }
 }
 
+/* PR08 — Potion Worker, a fifth warm copper / indigo Academy rank.
+   The cauldron retains an independently inspectable labelled START
+   mixture while the exact end order remains on the customer's parchment. */
+.academy-rank-switch .academy-rank-link:last-child { grid-column: 1 / -1; }
+.academy-rank-potion-worker .academy-heading { color: #f5d6ae; }
+.academy-rank-potion-worker .academy-seal {
+  border-color: #94614f;
+  background: linear-gradient(155deg,#b87b4e,#664960);
+}
+.academy-rank-potion-worker .academy-card-status { background: #e9d6cb; }
+.academy-rank-potion-worker .academy-mastered .academy-seal {
+  background: linear-gradient(145deg,#a4874d,#3e766f);
+}
+.academy-rank-potion-worker .academy-card:hover { border-color: #93614a; }
+.brew-worker .order-slip { border-color: #c99472; }
+.brew-worker .order-starting {
+  margin: 3px 0 0; padding: 4px 5px;
+  border-top: 1px dashed #98765c;
+  color: #5a383b; font-size: .73rem; line-height: 1.12;
+  font-weight: 900; letter-spacing: .01em;
+}
+.brew-worker .seed-label {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 94%;
+  padding: 3px 6px; margin: 0;
+  border: 1px solid #a87854; border-radius: 6px;
+  background: #f4dbab; color: #55352e;
+  box-shadow: 0 1px 3px #35282666;
+  font-family: Georgia,serif; font-weight: 900; font-size: .74rem;
+  line-height: 1.14; text-align: center;
+  pointer-events: none; z-index: 1;
+}
+.brew-worker .kettle-total { bottom: 8%; }
+.brew-worker .actual-line { font-weight: 800; }
+.brew-worker .tool-button { background: linear-gradient(120deg,#a67a55,#6d4b4a); }
+.brew-worker .tool-button[aria-pressed="true"] { border-color: #ffecaf; background: linear-gradient(#86624d,#57404d); }
+
+@media (max-height: 480px) and (min-width: 600px) {
+  /* The fifth 44px rank button occupies a third row. Keep accessible
+     copy in the DOM while reclaiming purely decorative title/stamp room;
+     never crop the progress counter or a clickable rank. */
+  .academy-stamp { display: none; }
+  .academy-copy {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap; margin: -1px; padding: 0;
+  }
+  .academy-rank-switch { margin: 1px 0 2px; gap: 2px; }
+  .academy-rank-link { padding: 2px 3px; min-height: 44px; font-size: .71rem; }
+  .academy-heading { font-size: 1.35rem; line-height: 1.06; }
+  .academy-count { margin-top: auto; font-size: .75rem; line-height: 1.12; padding: 2px 3px; }
+  .brew-worker .order-starting {
+    font-size: .66rem; padding: 1px 3px; line-height: 1.06; margin: 1px 0 0;
+  }
+  .brew-worker .seed-label { top: 0; font-size: .59rem; line-height: 1; padding: 1px 3px; }
+  .brew-worker .brew-extras { gap: 2px; }
+  .brew-worker .order-title { font-size: .87rem; line-height: 1.07; }
+  .brew-worker .order-ingredients { font-size: .64rem; line-height: 1.05; }
+  .brew-worker .measuring-tools .current-jar {
+    position: absolute; width: 1px; height: 1px; min-height: 0;
+    overflow: hidden; white-space: nowrap; clip-path: inset(50%); padding: 0; margin: -1px;
+  }
+}
+@media (max-width: 599px) {
+  .academy-rank-potion-worker .academy-copy { line-height: 1.2; }
+  .brew-worker .seed-label { font-size: .78rem; }
+  .brew-worker .order-starting { font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-worker .seed-label, .academy-rank-potion-worker .academy-rank-link {
+    animation: none !important; transition: none !important;
+  }
+}
+

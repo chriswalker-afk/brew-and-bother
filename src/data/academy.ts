@@ -3,15 +3,16 @@
  * NO component quantities, intended tool sequences or scoring witnesses here.
  * Legal constructive witnesses live solely in tests/fixtures/academy-witnesses.ts.
  */
-import { canonicalRatio, exactShare, failure, isId, isRecord, isTicks, success } from "../domain/exact.ts";
-import type { RatioPart, Result } from "../domain/exact.ts";
+import { canonicalRatio, createMixture, exactShare, failure, isId, isRecord, isTicks, requiredAdditions, success } from "../domain/exact.ts";
+import type { Component, RatioPart, Result } from "../domain/exact.ts";
 import { planToolUses } from "../domain/equipment.ts";
 import type { ToolSpec } from "../domain/equipment.ts";
 
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker";
+export type WorkerEquipment = "fine" | "paired" | "press" | "mixed";
 export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
 export const INGREDIENT_NAMES = Object.freeze({
@@ -22,7 +23,8 @@ export const INGREDIENT_NAMES = Object.freeze({
 export type AcademyKind = "tutorial" | "challenge";
 export interface AcademyEncounter {
   readonly rank?: AcademyRank; // Omitted on accepted PR04 Junior records.
-  readonly equipment?: ApprenticeEquipment | SeniorEquipment; // Restricted profiles; absent in older ranks.
+  readonly equipment?: ApprenticeEquipment | SeniorEquipment | WorkerEquipment; // Absent on Junior/Crafter.
+  readonly startingParts?: readonly Component[]; // PR08 genuine pre-existing cauldron content, NOT target/addition amounts.
   readonly id: string;
   readonly index: number;
   readonly kind: AcademyKind;
@@ -726,14 +728,414 @@ const validatedSenior = validateSeniorCollection(SENIOR_INPUT);
 if (!validatedSenior.ok) throw new Error("Invalid PR07 Senior data: " + validatedSenior.error.message);
 export const SENIOR_ENCOUNTERS = validatedSenior.value;
 
+
+/**
+ * PR08 Potion Worker. The known starting liquid is legitimate order
+ * information, NOT a hidden target solution. No required-addition volumes
+ * or intended tool paths are authored here; test witnesses live ONLY under
+ * tests/fixtures/worker-witnesses.ts.
+ */
+const FINE_TOOLS: readonly ToolSpec[] = Object.freeze([
+  Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1,
+    allowedIngredientIds: Object.freeze([]) }),
+  Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2,
+    allowedIngredientIds: Object.freeze([]) }),
+]);
+export function workerEquipment(profile: WorkerEquipment): readonly ToolSpec[] {
+  switch (profile) {
+    case "fine": return FINE_TOOLS;
+    case "paired": return apprenticeEquipment("paired-mixed");
+    case "press": return seniorEquipment("triple-press");
+    case "mixed": return seniorEquipment("triple-mixed");
+    default: throw new Error("Unknown Potion Worker equipment profile.");
+  }
+}
+
+const WORKER_INPUT: readonly unknown[] = [
+  {
+    "rank": "potion-worker",
+    "equipment": "fine",
+    "id": "worker-tutorial",
+    "index": 0,
+    "kind": "tutorial",
+    "title": "Pip's Half-Finished Potion",
+    "customer": "An apprentice badger with a cauldron already bubbling",
+    "prompt": "The cauldron is already part-filled. Add only the missing liquid; do not discard what's there.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 10,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 2
+      }
+    ],
+    "starterLevel": 4,
+    "starterLine": "Pip: The cauldron's starting volumes cannot go backwards. Work out the final ratio first; then add without removing anything."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "fine",
+    "id": "worker-1",
+    "index": 1,
+    "kind": "challenge",
+    "title": "The Muddy Moonmouse",
+    "customer": "A mouse who accidentally brewed an uneven first batch",
+    "prompt": "Keep every drop in the cauldron; adjust the mixture to the full order.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 12,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      }
+    ],
+    "starterLevel": 3,
+    "starterLine": "Pip: Compare the amounts already inside against the final three-part total; only add positive differences."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "paired",
+    "id": "worker-2",
+    "index": 2,
+    "kind": "challenge",
+    "title": "The Two-and-Three Trick",
+    "customer": "A copper kestrel with a five-millilitre problem",
+    "prompt": "Echo's missing quantity looks awkward, but two different scoops can work together. No half pair.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 5
+      }
+    ],
+    "targetTicks": 14,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 5
+      }
+    ],
+    "starterLevel": 2,
+    "starterLine": "Pip: An awkward missing amount may be made using a combination of complete permitted measures."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "fine",
+    "id": "worker-3",
+    "index": 3,
+    "kind": "challenge",
+    "title": "The Reversed Rook",
+    "customer": "A theatrical rook who reads the recipe backwards",
+    "prompt": "The ratio names run Echo then Elephant. The cauldron's existing liquid must stay.",
+    "parts": [
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      }
+    ],
+    "targetTicks": 12,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 5
+      }
+    ],
+    "starterLevel": 1,
+    "starterLine": "Pip: Watch the ingredient names before deciding which jar needs more."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "press",
+    "id": "worker-4",
+    "index": 4,
+    "kind": "challenge",
+    "title": "The Starfall Clock",
+    "customer": "A clockwork owl carrying a glowing partly filled cauldron",
+    "prompt": "Three named ingredients are already present. Use whole pairs, deep scoops and Starfall presses.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      }
+    ],
+    "targetTicks": 18,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 4
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "mixed",
+    "id": "worker-5",
+    "index": 5,
+    "kind": "challenge",
+    "title": "The Velvet Meteor",
+    "customer": "A comet sprite with an inconvenient amount of Starfall Syrup",
+    "prompt": "Find an exact add-only solution at maximum permitted total, using compatible tools.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 5
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 6
+      }
+    ],
+    "targetTicks": 30,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 5
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 6
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  },
+  {
+    "rank": "potion-worker",
+    "equipment": "mixed",
+    "id": "worker-6",
+    "index": 6,
+    "kind": "challenge",
+    "title": "The Apothecary's Test",
+    "customer": "A patient phoenix with a three-part order in reverse order",
+    "prompt": "No ingredient can be removed. Use the exact final ratio and the legal tools for each jar.",
+    "parts": [
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 5
+      }
+    ],
+    "targetTicks": 24,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 2
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  }
+];
+
+export interface WorkerEncounter extends AcademyEncounter {
+  readonly rank: "potion-worker";
+  readonly equipment: WorkerEquipment;
+  readonly startingParts: readonly Component[];
+}
+export function validateWorkerEncounter(raw: unknown): Result<WorkerEncounter> {
+  if (!isRecord(raw) || !hasFields(raw, [
+    "rank", "equipment", "id", "index", "kind", "title", "customer", "prompt",
+    "parts", "targetTicks", "startingParts", "starterLevel", "starterLine",
+  ]) || raw.rank !== "potion-worker" || !isId(raw.id) ||
+    !raw.id.startsWith("worker-") || !Number.isSafeInteger(raw.index) ||
+    (raw.kind !== "tutorial" && raw.kind !== "challenge") ||
+    (raw.equipment !== "fine" && raw.equipment !== "paired" &&
+     raw.equipment !== "press" && raw.equipment !== "mixed") ||
+    !shortLabel(raw.title) || !shortLabel(raw.customer) ||
+    !shortLabel(raw.prompt) || !shortLabel(raw.starterLine) ||
+    !Number.isSafeInteger(raw.starterLevel) ||
+    (raw.starterLevel as number) < 0 || (raw.starterLevel as number) > 4 ||
+    !isTicks(raw.targetTicks, false)) {
+    return failure("MALFORMED", "Potion Worker authoring, tools or total are invalid.");
+  }
+  if (!Array.isArray(raw.parts) || raw.parts.length < 2 || raw.parts.length > 3 ||
+    raw.parts.some((part: unknown) => !isRecord(part) ||
+      !hasFields(part, ["ingredientId", "parts"]) ||
+      (part.ingredientId !== ACADEMY_A && part.ingredientId !== ACADEMY_B &&
+       part.ingredientId !== ACADEMY_C) ||
+      !isTicks(part.parts, false) || part.parts > 20)) {
+    return failure("MALFORMED", "Potion Worker requires two or three named positive mL parts.");
+  }
+  if (new Set(raw.parts.map((part: RatioPart) => part.ingredientId)).size !== raw.parts.length) {
+    return failure("DUPLICATE_ID", "Each ratio ingredient may appear only once.");
+  }
+  if (!Array.isArray(raw.startingParts) || raw.startingParts.length === 0 ||
+      raw.startingParts.length > raw.parts.length ||
+      raw.startingParts.some((part: unknown) => !isRecord(part) ||
+        !hasFields(part, ["ingredientId", "ticks"]) ||
+        (part.ingredientId !== ACADEMY_A && part.ingredientId !== ACADEMY_B &&
+         part.ingredientId !== ACADEMY_C) ||
+        !isTicks(part.ticks, false) || part.ticks > 20)) {
+    return failure("MALFORMED", "Starting potion must have nonempty positive mL components.");
+  }
+  const canonical = canonicalRatio("ml", raw.parts);
+  if (!canonical.ok) return canonical;
+  const desired = exactShare(canonical.value, raw.targetTicks);
+  if (!desired.ok) return desired;
+  if (desired.value.totalTicks > 30 ||
+      desired.value.components.some((part) => part.ticks > 20)) {
+    return failure("UNATTAINABLE", "Final potion exceeds the physical cauldron or stock capacity.");
+  }
+  const initial = createMixture("ml", raw.startingParts);
+  if (!initial.ok) return initial;
+  if (initial.value.components.some((part) =>
+    !desired.value.components.some((target) => target.ingredientId === part.ingredientId))) {
+    return failure("NEGATIVE_ADJUSTMENT", "Starting potion includes an ingredient that cannot be removed.");
+  }
+  const additions = requiredAdditions(initial.value, desired.value);
+  if (!additions.ok) return additions; // Existing excess is mathematically irreversible.
+  if (additions.value.totalTicks === 0 ||
+      initial.value.totalTicks >= desired.value.totalTicks) {
+    return failure("UNATTAINABLE", "The lesson must require at least one genuine addition.");
+  }
+  const tools = workerEquipment(raw.equipment as WorkerEquipment);
+  for (const component of additions.value.components) {
+    const legal = planToolUses(component.ticks, tools, component.ingredientId);
+    if (!legal.ok) return legal;
+    if (legal.value.reduce((total, action) => total + action.uses *
+      tools.find((tool) => tool.id === action.toolId)!.incrementTicks, 0) !== component.ticks) {
+      return failure("UNATTAINABLE", "The available equipment cannot construct the exact addition.");
+    }
+  }
+  return success(Object.freeze({
+    rank: "potion-worker", equipment: raw.equipment as WorkerEquipment,
+    id: raw.id, index: raw.index as number, kind: raw.kind,
+    title: raw.title, customer: raw.customer, prompt: raw.prompt,
+    targetTicks: raw.targetTicks, starterLevel: raw.starterLevel as number,
+    starterLine: raw.starterLine,
+    parts: Object.freeze(raw.parts.map((part: RatioPart) =>
+      Object.freeze({ ingredientId: part.ingredientId, parts: part.parts }))),
+    startingParts: Object.freeze(initial.value.components.map((part) =>
+      Object.freeze({ ingredientId: part.ingredientId, ticks: part.ticks }))),
+  }));
+}
+export function validateWorkerCollection(raw: unknown): Result<readonly WorkerEncounter[]> {
+  if (!Array.isArray(raw) || raw.length !== 7) {
+    return failure("MALFORMED", "Potion Worker requires a tutorial and six independent adjustments.");
+  }
+  const ids = new Set<string>();
+  const ratios = new Set<string>();
+  const items: WorkerEncounter[] = [];
+  for (let index = 0; index < raw.length; index++) {
+    const valid = validateWorkerEncounter(raw[index]);
+    if (!valid.ok) return valid;
+    const item = valid.value;
+    if (item.index !== index ||
+        item.kind !== (index === 0 ? "tutorial" : "challenge")) {
+      return failure("MALFORMED", "Potion Worker order/index is invalid.");
+    }
+    if (ids.has(item.id)) return failure("DUPLICATE_ID", "Duplicate Potion Worker lesson ID.");
+    ids.add(item.id);
+    const canonical = canonicalRatio("ml", item.parts);
+    if (!canonical.ok) return canonical;
+    if (ratios.has(canonical.value.key)) {
+      return failure("AMBIGUOUS_RECIPE", "Two Potion Worker targets are canonically identical.");
+    }
+    ratios.add(canonical.value.key);
+    items.push(item);
+  }
+  if (items[0]?.starterLevel !== 4 ||
+      items.slice(1).some((item, i) => item.starterLevel > (items[i]?.starterLevel ?? -1))) {
+    return failure("MALFORMED", "Potion Worker instructional scaffolding must fade.");
+  }
+  return success(Object.freeze(items));
+}
+const validatedWorker = validateWorkerCollection(WORKER_INPUT);
+if (!validatedWorker.ok) throw new Error("Invalid PR08 Potion Worker data: " + validatedWorker.error.message);
+export const WORKER_ENCOUNTERS = validatedWorker.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "senior-apprentice" ? "senior-apprentice" :
+  return spec.rank === "potion-worker" ? "potion-worker" :
+    spec.rank === "senior-apprentice" ? "senior-apprentice" :
     spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :
+  return rank === "potion-worker" ? WORKER_ENCOUNTERS :
+    rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :
     rank === "apprentice" ? APPRENTICE_ENCOUNTERS :
     rank === "crafter" ? CRAFTER_ENCOUNTERS : ACADEMY_ENCOUNTERS;
 }

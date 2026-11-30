@@ -8,7 +8,7 @@ import {
 import type { BrewSession } from "../app/brew-session.ts";
 import type { Result } from "../domain/exact.ts";
 import { ACADEMY_C, academyRankOf, getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
-import { cancelPipSolution, confirmPipSolution, nextPipHint, pipHint,
+import { cancelPipSolution, confirmPipSolution, visibleAdditions, nextPipHint, pipHint,
   requestPipSolution, visibleSolution, nextAcademyEncounter } from "../app/academy.ts";
 import { academyRankHref, lessonHref } from "../app/preview.ts";
 
@@ -121,8 +121,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
   const isSenior = getSession().config.encounterId.startsWith("senior-");
-  if (isApprentice || isSenior) scene.classList.add("brew-apprentice");
-  if (isSenior) scene.classList.add("brew-senior");
+  const isWorker = Boolean(getSession().config.startingMixture);
+  if (isApprentice || isSenior || isWorker) scene.classList.add("brew-apprentice");
+  if (isSenior || isWorker) scene.classList.add("brew-senior");
+  if (isWorker) scene.classList.add("brew-worker");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
@@ -132,10 +134,15 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   // measuring and serving redraws (no brief blank during new image decode).
   const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
     item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
-  const pairArt = isApprentice || isSenior ? image("pair-dispenser", "tool-illustration") : null;
-  const threeScoopArt = isApprentice || isSenior ? image("three-ml-scoop", "tool-illustration") : null;
-  const pressArt = isSenior ? image("starfall-press", "tool-illustration") : null;
-  const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
+  const pairArt = isApprentice || isSenior || isWorker ?
+    image("pair-dispenser", "tool-illustration") : null;
+  const threeScoopArt = isApprentice || isSenior || isWorker ?
+    image("three-ml-scoop", "tool-illustration") : null;
+  const pressArt = isSenior || isWorker ?
+    image("starfall-press", "tool-illustration") : null;
+  const feedback = node("p", "brew-feedback", isWorker ?
+    "The cauldron already holds a potion. Add measured ingredients only; no removal." :
+    "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
   feedback.dataset.testid = "brew-feedback";
@@ -153,6 +160,11 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     paragraph("Ingredients", labelOrder),
     paragraph("Ratio", ratioOrder.split(" : ").join(" parts : ") + " parts"),
     paragraph("Order", current.config.order.requestedTotalTicks + " mL total · one complete bottle"),
+    ...(current.config.startingMixture ? [
+      paragraph("Already in cauldron", current.config.startingMixture.components.map((part) =>
+        (INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId) +
+        " " + part.ticks + " mL").join(" · ") + " · add only"),
+    ] : []),
     note(academySpec ? academySpec.prompt :
       "The parts are shown, not the amounts. You decide what goes in the cauldron."),
   );
@@ -242,6 +254,14 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         const label = INGREDIENT_NAMES[row.ingredientId as keyof typeof INGREDIENT_NAMES] ?? row.ingredientId;
         note.append(node("p", "", label + ": " + row.ticks + " mL"));
       }
+      const needed = visibleAdditions(session);
+      if (needed) {
+        note.append(node("strong", "", "Add to the starting cauldron (do not remove):"));
+        for (const part of needed.components) {
+          const label = INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId;
+          note.append(node("p", "", "Add " + label + ": " + part.ticks + " mL"));
+        }
+      }
       content.push(note, node("p", "pip-assisted", "This attempt can be completed, but independent mastery requires a fresh unaided attempt."));
     } else {
       const text = session.hintStep > 0 ?
@@ -300,7 +320,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         ingredient.title + " selected. Choose a measuring tool.", "jar-" + ingredient.id);
       jars.append(jar);
     }
-    left.append(jars, note(isSenior ?
+    left.append(jars, note(isWorker ?
+      "The cauldron is already part-filled. Only ADD whole permitted measures; the old liquid stays." :
+      isSenior ?
       "Elephant pairs = 2 mL; Echo scoops = 3 mL; Starfall press = 4 mL. Tools vary by scroll." :
       isApprentice ?
       "Sealed Elephant pairs = 2 × 1 mL. Echo scoops = 3 mL; some scrolls allow 2 mL too." :
@@ -311,7 +333,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     prep.append(node("h2", "zone-heading", "Measuring glass"));
     const measuring = node("div", "glass-and-tools");
     const graduated = node("div", "graduated");
-    graduated.append(glass(preparedTicks(session), isSenior ? 20 : isApprentice ? 15 : 10));
+    const glassMax = Math.max(10, ...session.workbench.tools.map((tool) =>
+      tool.incrementTicks * PRACTICE_MAX_USES));
+    graduated.append(glass(preparedTicks(session), glassMax));
     const amount = node("p", "prepared-amount", preparedTicks(session) + " mL ready");
     amount.dataset.testid = "prepared-amount";
     graduated.append(amount);
@@ -374,6 +398,16 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     kettle.append(node("h2", "zone-heading", "The cauldron"));
     const kettleDrawing = node("div", "kettle-drawing");
     kettleDrawing.append(cauldronArt);
+    if (session.config.startingMixture) {
+      const initial = session.config.startingMixture;
+      const label = node("p", "seed-label", "Already mixed · " + initial.totalTicks + " mL");
+      label.dataset.testid = "starting-mixture";
+      label.setAttribute("aria-label", "Potion already in cauldron before any additions: " +
+        initial.components.map((part) =>
+          (INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId) +
+          " " + part.ticks + " millilitres").join(", ") + ". Add only.");
+      kettleDrawing.append(label);
+    }
     const total = node("div", "kettle-total", session.workbench.mixture.totalTicks + " mL");
     total.dataset.testid = "cauldron-total";
     kettleDrawing.append(total);
@@ -389,7 +423,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     kettle.append(actual);
     const seal = button("Seal in bottle", "commit-button seal-button", "seal");
     seal.disabled = session.phase !== "measuring" || session.resetPending ||
-      session.workbench.mixture.totalTicks === 0;
+      session.workbench.mixture.totalTicks === 0 ||
+      Boolean(session.config.startingMixture &&
+        session.workbench.mixture.totalTicks === session.config.startingMixture.totalTicks);
     attach(seal, bottleBrew, "Bottled exactly " + session.workbench.mixture.totalTicks + " mL.",
       "serve");
     kettle.append(seal);
@@ -405,6 +441,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       note(labelOrder, "order-ingredients"),
       note(ratioOrder, "order-ratio"),
       note(session.config.order.requestedTotalTicks + " mL total", "order-volume"),
+      ...(session.config.startingMixture ? [
+        note("Cauldron pre-filled · add only", "order-starting"),
+      ] : []),
     );
     if (session.phase !== "resolved") right.append(orderSlip);
     if (session.phase === "resolved") right.classList.add("brew-right-resolved");
