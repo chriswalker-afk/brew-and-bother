@@ -89,7 +89,7 @@ async function inspect(page: Page, portrait: boolean): Promise<void> {
       const rect = el.getBoundingClientRect();
       return rect.left < -1 || rect.right > innerWidth + 1;
     }).map((el) => el.className);
-    const selector = document.querySelector(".academy-rank-apprentice");
+    const selector = document.querySelector(".academy-scene");
     const cards = selector ? Array.from(selector.querySelectorAll<HTMLElement>(".academy-card,.academy-rank-link")) : [];
     const outOfSelector = cards.filter((el) => {
       const zone = el.closest(".academy-board")?.getBoundingClientRect();
@@ -97,12 +97,17 @@ async function inspect(page: Page, portrait: boolean): Promise<void> {
       const rect = el.getBoundingClientRect();
       return rect.top < zone.top - 1 || rect.bottom > zone.bottom + 1;
     }).map((el) => el.className + ": " + el.textContent?.slice(0, 25));
+    const introduction = selector?.querySelector(".academy-intro")?.getBoundingClientRect();
+    const progress = selector?.querySelector(".academy-count")?.getBoundingClientRect();
+    const clippedProgress = Boolean(introduction && progress &&
+      (progress.top < introduction.top - 1 || progress.bottom > introduction.bottom - 1 ||
+        progress.right > introduction.right - 1 || progress.left < introduction.left - 1));
     return {
       size: [innerWidth,innerHeight], scrollWidth: document.documentElement.scrollWidth,
       scrollHeight: document.documentElement.scrollHeight,
       smallest: controlSet.reduce((min, el) =>
         Math.min(min, el.getBoundingClientRect().width, el.getBoundingClientRect().height), Infinity),
-      clipped, offscreen, outOfSelector,
+      clipped, offscreen, outOfSelector, clippedProgress,
       brokenImages: Array.from(document.images).filter((img) => !img.complete || !img.naturalWidth).length,
     };
   });
@@ -112,6 +117,7 @@ async function inspect(page: Page, portrait: boolean): Promise<void> {
   expect(g.clipped).toEqual([]);
   expect(g.offscreen).toEqual([]);
   expect(g.outOfSelector).toEqual([]);
+  expect(g.clippedProgress).toBe(false);
   expect(g.brokenImages).toBe(0);
 }
 
@@ -171,9 +177,11 @@ test("Academy three-rank selector, seven constructive Apprentice outcomes and is
   await act(page.getByRole("link", { name: "Junior · 2 parts" }), touch);
   await expect(page.getByTestId("academy-progress")).toHaveText(
     "0 of 6 independent badges · 0 of 7 tasks completed");
+  await inspect(page, portrait);
   await act(page.getByRole("link", { name: "Crafter · 3 parts" }), touch);
   await expect(page.getByTestId("academy-progress")).toHaveText(
     "0 of 6 independent badges · 0 of 7 tasks completed");
+  await inspect(page, portrait);
   expect(errors).toEqual([]);
 });
 

@@ -354,3 +354,13 @@
   .brew-apprentice .order-volume { font-size: .75rem; line-height: 1.08; }
 }
 
+/* Three rank tabs add a full 44px row. In short landscape, retain
+   readable progress instead of cropping its final line; Pip is still
+   fully illustrated on larger selector views and inside every lesson. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-intro { gap: 2px; }
+  .academy-intro .academy-pip { display: none; }
+  .academy-rank-switch { margin: 1px 0 2px; gap: 2px; }
+  .academy-count { margin-top: auto; line-height: 1.12; padding: 3px 4px; }
+}
+
