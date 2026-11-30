@@ -268,4 +268,9 @@
   .academy-rank-switch { margin: 5px 0 8px; }
   .academy-rank-link { font-size: .78rem; }
 }
+/* A newly served Academy result receives visible, accessible focus in portrait. */
+.preview-lesson .brew-reaction:focus {
+  outline: 3px solid #ffe4a5;
+  outline-offset: 2px;
+}
 

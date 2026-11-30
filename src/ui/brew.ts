@@ -157,6 +157,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   scene.append(stage, feedback, dialog, pipDialog);
 
   function run(action: Action, confirmation: string, focusId: string): void {
+    const wasResolved = getSession().phase === "resolved";
     const result = action(getSession());
     if (!result.ok) {
       feedback.textContent = result.error.message;
@@ -165,6 +166,16 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       feedback.textContent = confirmation;
     }
     repaint(focusId);
+    // On a tall, scrollable portrait workbench, serving happens down at
+    // the cauldron while its reaction lives above the ingredient shelf.
+    // Bring only a *new* Academy result into sight and announce it, without
+    // moving the user on reset cancellation, measurement or animation skip.
+    if (!wasResolved && result.ok && result.value.phase === "resolved" &&
+        result.value.config.mode === "academy" && window.innerWidth < 600) {
+      const outcome = stage.querySelector<HTMLElement>('[data-testid="outcome"]');
+      outcome?.focus({ preventScroll: true });
+      outcome?.scrollIntoView({ block: "center", behavior: "auto" });
+    }
   }
   function attach(element: HTMLButtonElement, action: Action, text: string, id: string): HTMLButtonElement {
     element.addEventListener("click", () => run(action, text, id));
@@ -412,6 +423,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     } else if (session.phase === "resolved") {
       const reaction = node("div", "brew-reaction");
       reaction.dataset.testid = "outcome";
+      reaction.tabIndex = -1;
+      reaction.setAttribute("role", "status");
+      reaction.setAttribute("aria-live", "polite");
       reaction.dataset.reason = session.verdict?.reason ?? "unknown-effect";
       reaction.classList.toggle("reaction-still", session.reactionSkipped);
       reaction.append(node("p", "reaction-heading", session.verdict?.orderAccepted ? "A splendid result!" : "A curious consequence!"));

@@ -48,6 +48,7 @@ async function serve(page: Page, touch: boolean, actions: readonly CrafterAction
   await act(control(page, "seal"), touch);
   await expect(control(page, "serve")).toBeEnabled();
   await act(control(page, "serve"), touch);
+  await expect(page.getByTestId("outcome")).toBeInViewport();
 }
 async function backToCrafter(page: Page, touch: boolean): Promise<void> {
   await act(page.getByRole("link", { name: "← Academy scrolls" }), touch);
