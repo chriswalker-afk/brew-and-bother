@@ -1,8 +1,9 @@
 /** Diegetic, keyboard/touch-accessible Academy entry and lesson selection. */
 import { academyRecord } from "../app/academy.ts";
 import type { AcademyProgress } from "../app/academy.ts";
-import { ACADEMY_ENCOUNTERS } from "../data/academy.ts";
-import { lessonHref } from "../app/preview.ts";
+import { academyRankEncounters } from "../data/academy.ts";
+import type { AcademyRank } from "../data/academy.ts";
+import { academyRankHref, lessonHref } from "../app/preview.ts";
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, value?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -17,19 +18,42 @@ function image(name: string, cls: string): HTMLImageElement {
   img.draggable = false;
   return img;
 }
-export function buildAcademyScene(progress: AcademyProgress): HTMLElement {
+export function buildAcademyScene(progress: AcademyProgress, rank: AcademyRank = "junior"): HTMLElement {
   const scene = element("section", "scene academy-scene");
-  scene.setAttribute("aria-label", "Alchemy Academy Junior Crafter challenge selector");
+  scene.classList.add("academy-rank-" + rank);
+  scene.setAttribute("aria-label", rank === "junior" ?
+    "Alchemy Academy Junior Crafter challenge selector" :
+    "Alchemy Academy Crafter challenge selector");
+  const encounters = academyRankEncounters(rank);
   const board = element("div", "academy-board");
   const intro = element("aside", "academy-intro");
   intro.append(
     element("p", "academy-stamp", "BREW & BOTHER • THE ACADEMY"),
-    element("h2", "academy-heading", "Junior Crafter"),
-    element("p", "academy-copy", "One guided tutorial. Six proper potion orders. All lessons are open, so choose your own starting point."),
+    element("h2", "academy-heading", rank === "junior" ? "Junior Crafter" : "Crafter"),
+  );
+  const ranks = element("nav", "academy-rank-switch");
+  ranks.setAttribute("aria-label", "Alchemy Academy rank");
+  for (const [id, label] of [["junior", "Junior · 2 parts"], ["crafter", "Crafter · 3 parts"]] as const) {
+    const tab = element("a", "academy-rank-link", label);
+    tab.href = academyRankHref(id);
+    if (rank === id) {
+      tab.classList.add("academy-rank-active");
+      tab.setAttribute("aria-current", "page");
+    }
+    ranks.append(tab);
+  }
+  intro.append(
+    ranks,
+    element("p", "academy-copy", rank === "junior" ?
+      "One guided tutorial. Six proper potion orders. All lessons are open, so choose your own starting point." :
+      "Three real ingredients, seven new scrolls and a third mysterious jar. Choose your next three-part challenge."),
     image("pip-lectern", "academy-pip"),
   );
-  const mastered = progress.records.filter((record) => record.independentlyMastered).length;
-  const completed = progress.records.filter((record) => record.successfulServes > 0).length;
+  const rankIds = new Set(encounters.map((spec) => spec.id));
+  const mastered = progress.records.filter((record) =>
+    rankIds.has(record.id) && record.independentlyMastered).length;
+  const completed = progress.records.filter((record) =>
+    rankIds.has(record.id) && record.successfulServes > 0).length;
   const count = element("p", "academy-count", mastered + " of 6 independent badges · " + completed + " of 7 tasks completed");
   count.dataset.testid = "academy-progress";
   intro.append(count);
@@ -41,17 +65,17 @@ export function buildAcademyScene(progress: AcademyProgress): HTMLElement {
   );
   section.append(legend);
   const list = element("div", "academy-grid");
-  for (const spec of ACADEMY_ENCOUNTERS) {
+  for (const spec of encounters) {
     const status = academyRecord(progress, spec.id)!;
     const anchor = element("a", "academy-card");
     anchor.href = lessonHref(spec.id);
     anchor.dataset.academyId = spec.id;
     if (status.independentlyMastered) anchor.classList.add("academy-mastered");
-    const seal = element("span", "academy-seal", spec.kind === "tutorial" ? "✧" : String(spec.index));
+    const seal = element("span", "academy-seal", spec.kind === "tutorial" ? (rank === "crafter" ? "✶" : "✧") : String(spec.index));
     const details = element("span", "academy-card-copy");
     const heading = element("strong", "academy-card-title", spec.kind === "tutorial" ? "Pip's tutorial" : spec.title);
     const subtitle = element("span", "academy-card-subtitle", spec.kind === "tutorial" ?
-      "Watch the demonstration" : "Lesson " + spec.index + " · two-part ratio");
+      "Watch the demonstration" : "Lesson " + spec.index + (rank === "crafter" ? " · three-part ratio" : " · two-part ratio"));
     const accomplishment = status.independentlyMastered ? "Independent mastery" :
       status.successfulServes > 0 ? (spec.kind === "tutorial" ? "Tutorial complete" : "Assisted completion") :
       status.attempts > 0 ? "Try again" : "Ready to brew";

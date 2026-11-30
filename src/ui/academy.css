@@ -195,3 +195,77 @@
   .preview-lesson .brew-actions .academy-return { min-width: 146px; }
 }
 
+/* PR05: the Academy rank selector is carved into the handbook, not a toolbar. */
+.academy-rank-switch { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 5px 0 9px; }
+.academy-rank-link {
+  min-width: 0; min-height: 44px; padding: 6px 4px;
+  display: grid; place-items: center; text-align: center;
+  border: 2px solid #d5aa70; border-radius: 7px;
+  color: #fff0cc; background: linear-gradient(#74523d,#493429);
+  text-decoration: none; font-weight: 800; line-height: 1.12; font-size: .8rem;
+  touch-action: manipulation;
+}
+.academy-rank-link:hover { background: #9a6d48; }
+.academy-rank-link:focus-visible { outline: 3px solid #fff2a2; outline-offset: 2px; box-shadow: 0 0 0 5px #3a2923; }
+.academy-rank-active { color: #382b25; border-color: #fff0b7; background: linear-gradient(#f7d99e,#d5a864); }
+.academy-rank-active:hover { background: #fff0c4; }
+.academy-rank-crafter .academy-heading { color: #d4fbf2; }
+.academy-rank-crafter .academy-seal { background: linear-gradient(#538b86,#315763); border-color: #4a5c64; }
+.academy-rank-crafter .academy-card-status { background: #d5ece5; }
+.academy-rank-crafter .academy-mastered .academy-seal { background: linear-gradient(#23876a,#244d46); }
+
+/* Third physical ingredient — original illustrated star-glass with three
+   full-sized clickable rows, never a decorative or mathematical shortcut. */
+.brew-three .jar-row { grid-template-rows: repeat(3,minmax(0,1fr)); }
+.brew-three .ingredient-jar.starfall .jar-body {
+  background: radial-gradient(circle at 50% 65%,#f2cb81 0,#5f4771 35%,#273c62 85%);
+  border-color: #e6bc78; overflow: hidden;
+}
+.brew-three .starfall-art { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.brew-three .ingredient-jar.starfall { border-color: #e7c58d; }
+.brew-three .ingredient-jar.starfall[aria-pressed="true"] { border-color: #fff6b0; }
+.brew-three .actual-line { white-space: normal; }
+
+/* A true third shelf row must fit without shrinking controls below 44px. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .brew-three .ingredient-jar { gap: 4px; padding: 8px 5px; }
+  .brew-three .ingredient-jar .jar-body { width: 60px; min-height: 62px; }
+  .brew-three .ingredient-jar .jar-body::before { width: 42px; left: 6px; }
+  .brew-three .ingredient-jar .jar-name { font-size: .96rem; }
+  .brew-three .ingredient-jar .jar-amount { font-size: .86rem; }
+}
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 600px) {
+  .preview-lesson .brew-three .ingredient-jar { gap: 4px; padding: 6px 4px; }
+  .preview-lesson .brew-three .ingredient-jar .jar-body { width: 58px; min-height: 58px; }
+  .preview-lesson .brew-three .ingredient-jar .jar-name { font-size: .92rem; }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-rank-switch { gap: 4px; margin: 2px 0 4px; }
+  .academy-rank-link { min-height: 44px; font-size: .69rem; padding: 3px 2px; }
+  .brew-three .jar-row { gap: 3px; }
+  .brew-three .ingredient-jar { min-height: 57px; padding: 2px; grid-template-columns: 49px minmax(0,1fr); }
+  .brew-three .ingredient-jar .jar-body { width: 38px; min-height: 38px; border-width: 2px; }
+  .brew-three .ingredient-jar .jar-body::before { width: 28px; height: 6px; top: -8px; left: 3px; }
+  .brew-three .ingredient-jar .jar-name { font-size: .74rem; line-height: 1.06; }
+  .brew-three .ingredient-jar .jar-amount { font-size: .68rem; }
+  .brew-three .zone-help { display: none; }
+  .brew-three .order-slip { padding: 3px; }
+  .brew-three .order-kicker { font-size: .58rem; }
+  .brew-three .order-title { font-size: .93rem; }
+  .brew-three .order-ingredients { font-size: .66rem; line-height: 1.08; }
+  .brew-three .order-ratio { font-size: 1.02rem; }
+  .brew-three .order-volume { font-size: .79rem; }
+  .brew-three .actual-line { font-size: .69rem; line-height: 1.11; }
+  .brew-three .kettle-art { max-height: 101px; }
+}
+@media (max-width: 599px) {
+  .brew-three .jar-row { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; gap: 5px; }
+  .brew-three .ingredient-jar { min-height: 144px; padding: 5px 2px; }
+  .brew-three .ingredient-jar .jar-body { width: 45px; height: 52px; min-height: 52px; }
+  .brew-three .ingredient-jar .jar-name { font-size: .82rem; line-height: 1.12; }
+  .brew-three .ingredient-jar .jar-amount { font-size: .75rem; }
+  .brew-three .actual-line { font-size: .75rem; }
+  .academy-rank-switch { margin: 5px 0 8px; }
+  .academy-rank-link { font-size: .78rem; }
+}
+

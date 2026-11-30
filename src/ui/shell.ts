@@ -1,7 +1,7 @@
 import "./brewing.css";
 import "./academy.css";
-import { preview, sceneFromHash, sceneHref, academyEncounterFromHash } from "../app/preview.ts";
-import { getAcademyEncounter } from "../data/academy.ts";
+import { preview, sceneFromHash, sceneHref, academyEncounterFromHash, academyRankFromHash, academyRankHref } from "../app/preview.ts";
+import { getAcademyEncounter, academyRankOf } from "../data/academy.ts";
 import { academyBrewConfig, newAcademyProgress, recordAcademyResult } from "../app/academy.ts";
 import type { AcademyProgress } from "../app/academy.ts";
 import { startConfiguredBrew } from "../app/brew-session.ts";
@@ -53,7 +53,7 @@ function storefront(): HTMLElement {
   plaque.append(title(), text("p", "subtitle", preview.subtitle));
   facade.append(plaque, link("shop", "Peek inside the shop", "scene-link door-link"));
   const academySign = link("academy", "", "future-sign academy-sign academy-sign-link");
-  academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "Junior Crafter · 7 scrolls"));
+  academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "Junior Crafter + Crafter · 14 scrolls"));
   scene.append(facade, academySign, futureSign("Recipe book", "recipe-sign"));
   return scene;
 }
@@ -119,7 +119,11 @@ export function renderShell(root: HTMLElement): void {
     } else if (scene === "academy") {
       header.append(title(), link("storefront", "← Outside the Academy", "scene-link exit-link"));
     } else if (scene === "lesson") {
-      header.append(title(), link("academy", "← Academy scrolls", "scene-link exit-link"));
+      const id = academyEncounterFromHash(window.location.hash);
+      const lesson = id && getAcademyEncounter(id);
+      const returnLink = link("academy", "← Academy scrolls", "scene-link exit-link");
+      if (lesson) returnLink.href = academyRankHref(academyRankOf(lesson));
+      header.append(title(), returnLink);
     } else {
       header.append(text("p", "tagline", preview.tagline));
     }
@@ -127,7 +131,7 @@ export function renderShell(root: HTMLElement): void {
       const bench = buildBrewScene(() => session, (next) => { session = next; });
       panel.append(header, bench);
     } else if (scene === "academy") {
-      panel.append(header, buildAcademyScene(academyProgress));
+      panel.append(header, buildAcademyScene(academyProgress, academyRankFromHash(window.location.hash)));
     } else if (scene === "lesson") {
       const id = academyEncounterFromHash(window.location.hash);
       if (!id) throw new Error("Invalid Academy lesson route.");
