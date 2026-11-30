@@ -38,7 +38,7 @@
 .academy-grid { display: grid; flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: repeat(2, minmax(0,1fr)); gap: 9px; }
 .academy-card {
   min-width: 0; min-height: 64px; padding: 7px 8px;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
   text-decoration: none; text-align: center; touch-action: manipulation;
   background: linear-gradient(#fff1cc,#e2c598); color: #402c21;
   border: 2px solid #9e6c47; border-radius: 9px; box-shadow: 0 3px 0 #9c764a66;
@@ -151,5 +151,23 @@
   .pip-dialog .pip-assisted { padding: 5px; font-size: .8rem; line-height: 1.15; }
   .pip-dialog .pip-buttons { gap: 4px; }
   .pip-dialog button { min-height: 44px; }
+}
+
+/* Mid-size desktop: use the full illustrated jar panel without reducing type.
+   Scoped to Academy lessons; the PR03 standalone practice remains unchanged. */
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 600px) {
+  .preview-lesson .ingredient-jar {
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; gap: 12px; padding: 10px 6px;
+  }
+  .preview-lesson .ingredient-jar .jar-body {
+    width: 75px; min-height: 82px; font-size: 2.15rem;
+    border-radius: 18px 18px 14px 14px;
+  }
+  .preview-lesson .ingredient-jar .jar-body::before {
+    width: 52px; height: 11px; top: -12px; left: 8px;
+  }
+  .preview-lesson .ingredient-jar .jar-name { font-size: 1rem; }
+  .preview-lesson .ingredient-jar .jar-amount { font-size: .88rem; }
 }
 
