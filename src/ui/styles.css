@@ -185,3 +185,20 @@ body { margin: 0; min-inline-size: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* PR03: the original illustrated cauldron is the physical entry to brewing. */
+.prop-entry { position: relative; display: grid; min-height: 0; min-width: 0; color: inherit; text-decoration: none; border-radius: 10px; }
+.prop-entry .prop { height: 100%; }
+.prop-entry::after {
+  content: "Try a brew"; position: absolute; bottom: 35px; left: 50%;
+  transform: translateX(-50%); white-space: nowrap; padding: 3px 8px;
+  font-size: .81rem; font-weight: 800; line-height: 1.2;
+  color: #fff0c9; background: #573c2e; border: 2px solid #f6c17d;
+  border-radius: 6px; box-shadow: 0 2px 0 #36221b;
+}
+.prop-entry:hover::after { background: #815236; }
+.prop-entry:focus-visible { outline: 3px solid #fff1a4; outline-offset: -4px; box-shadow: 0 0 0 3px #392920; }
+@media (max-height: 480px) and (min-width: 600px) {
+  .prop-entry::after { bottom: 26px; font-size: .74rem; padding: 2px 6px; }
+}
+@media (max-width: 599px) { .prop-entry::after { bottom: 25px; font-size: .75rem; } }
