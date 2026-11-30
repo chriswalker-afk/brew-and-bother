@@ -200,7 +200,7 @@ test("preloading a trusted mixture is atomic, consumes stock once, and rejects r
     {ingredientId:"elephant-breath",ticks:2}]))),"DIMENSION_MISMATCH");
   reject(preloadStartingMixture(original,value(createMixture("ml",[
     {ingredientId:"echo-jelly",ticks:21}]))),"INSUFFICIENT_STOCK");
-  reject(preloadStartingMixture(original,{dimensionId:"ml",components:[],totalTicks:3}),"MALFORMED");
+  reject(preloadStartingMixture(original,{dimensionId:"ml",components:[],totalTicks:3}),"EMPTY_MIXTURE");
   assert.equal(original.mixture.totalTicks,0);
 });
 
