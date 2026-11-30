@@ -9,7 +9,7 @@ if (selected) assert.ok(supported.includes(selected), "Unsupported viewport");
 const sizes = selected ? [selected] : supported;
 const states = [
   "storefront", "shop", "storefront-focus", "shop-focus",
-  "brew-empty", "brew-focus", "brew-book", "brew-measured",
+  "brew-empty", "brew-focus", "brew-book", "brew-prepared-4", "brew-prepared-10", "brew-measured",
   "brew-bottled", "brew-success", "brew-wrong-volume",
   "brew-alternate", "brew-reset-confirm",
 ];

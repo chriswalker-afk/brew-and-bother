@@ -103,12 +103,22 @@ test("real entrance, empty glass, focus, book, measurements, bottling and correc
   await expect(control(page, "book")).toBeFocused();
   await expect(page.getByTestId("cauldron-total")).toHaveText("0 mL");
 
-  await measure(page, Boolean(info.project.use.hasTouch), "elephant-breath", "scoop", 2);
+  const touch = Boolean(info.project.use.hasTouch);
+  await activate(control(page, "jar-elephant-breath"), touch);
+  await activate(control(page, "tool-scoop"), touch);
+  await activate(control(page, "plus"), touch);
+  await expect(page.getByTestId("prepared-amount")).toHaveText("4 mL ready");
+  const fill = await page.locator(".brewing-glass rect").evaluate((rect) => ({
+    y: rect.getAttribute("y"), height: rect.getAttribute("height"),
+  }));
+  expect(fill).toEqual({ y: "106", height: "52" });
+  await capture(page, info.project.name, "prepared-4");
+  await activate(control(page, "pour"), touch);
   await expect(page.getByTestId("cauldron-total")).toHaveText("4 mL");
   await expect(page.getByTestId("actual-elephant-breath")).toHaveText("Elephant's Breath: 4 mL");
   await expect(page.getByTestId("outcome")).toHaveCount(0);
   await capture(page, info.project.name, "measured");
-  await measure(page, Boolean(info.project.use.hasTouch), "echo-jelly", "scoop", 3);
+  await measure(page, touch, "echo-jelly", "scoop", 3);
   await expect(page.getByTestId("cauldron-total")).toHaveText("10 mL");
   await expect(page.getByTestId("actual-echo-jelly")).toHaveText("Echo Jelly: 6 mL");
   await activate(control(page, "seal"), Boolean(info.project.use.hasTouch));
@@ -135,6 +145,15 @@ test("exact ratio at wrong volume still fails; no early answer or correctness si
   expect(preAttempt).not.toMatch(/perfect potion|correct amount|4 mL Elephant|6 mL Echo/i);
   expect(preAttempt).toContain("2 : 3");
   const touch = Boolean(info.project.use.hasTouch);
+  await activate(control(page, "jar-elephant-breath"), touch);
+  await activate(control(page, "tool-scoop"), touch);
+  for (let index = 1; index < 5; index++) await activate(control(page, "plus"), touch);
+  await expect(page.getByTestId("prepared-amount")).toHaveText("10 mL ready");
+  const full = await page.locator(".brewing-glass rect").evaluate((rect) => ({
+    y: rect.getAttribute("y"), height: rect.getAttribute("height"),
+  }));
+  expect(full).toEqual({ y: "28", height: "130" });
+  await capture(page, info.project.name, "prepared-10");
   await measure(page, touch, "elephant-breath", "scoop", 1);
   await measure(page, touch, "echo-jelly", "dropper", 3);
   await activate(control(page, "seal"), touch);

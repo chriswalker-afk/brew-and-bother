@@ -283,8 +283,6 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       attach(skip, skipReaction, "Reaction settled; the outcome is unchanged.", "skip");
       reaction.append(skip);
       right.append(reaction);
-    } else {
-      right.append(note("Select a jar, measure, then seal and serve.", "brew-prompt"));
     }
 
     const foot = node("div", "brew-actions");
