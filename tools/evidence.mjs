@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 
-const sizes = ["1440x900", "1280x720", "1024x768", "844x390", "390x844"];
+const supported = ["1440x900", "1280x720", "1024x768", "844x390", "390x844"];
+const selected = process.env.VIEWPORT;
+if (selected) assert.ok(supported.includes(selected), "Unsupported viewport");
+const sizes = selected ? [selected] : supported;
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();
 const version = browser.version();
