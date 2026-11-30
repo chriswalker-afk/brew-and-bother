@@ -22,6 +22,13 @@ const states = [
   "crafter-hint-4", "crafter-answer-confirm", "crafter-revealed",
   "crafter-assisted", "crafter-mastered-selector", "crafter-unknown",
   "crafter-wrong-volume", "crafter-alternate", "crafter-retry",
+  "apprentice-selector", "apprentice-selector-focus",
+  "apprentice-tutorial", "apprentice-tutorial-pip",
+  "apprentice-pair-tool", "apprentice-three-scoop", "apprentice-mixed-scoop", "apprentice-glass-15",
+  "apprentice-lesson-independent", "apprentice-hint-1", "apprentice-hint-4",
+  "apprentice-answer-confirm", "apprentice-revealed", "apprentice-assisted",
+  "apprentice-mastered-selector", "apprentice-unknown", "apprentice-wrong-volume",
+  "apprentice-alternate", "apprentice-retry",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();

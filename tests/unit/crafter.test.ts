@@ -42,10 +42,10 @@ function serve(id: string, actions: readonly CrafterAction[], attemptNumber = 1)
   return value(serveBrew(value(bottleBrew(finished))));
 }
 
-test("exactly two disjoint ranks, each with a tutorial, six ordered challenges and fading help", () => {
+test("two inherited ranks preserved independently with a third Apprentice rank", () => {
   assert.equal(ACADEMY_ENCOUNTERS.length, 7);
   assert.equal(CRAFTER_ENCOUNTERS.length, 7);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 14);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 21);
   assert.deepEqual(CRAFTER_ENCOUNTERS.map((x) => x.id), [
     "crafter-tutorial", "crafter-1", "crafter-2", "crafter-3",
     "crafter-4", "crafter-5", "crafter-6",
@@ -228,7 +228,7 @@ test("Crafter Pip guidance fades, gives a different three-part example, and requ
 
 test("rank-specific credit, assisted completion, reset and idempotent results", () => {
   let progress = newAcademyProgress();
-  assert.equal(progress.records.length, 14);
+  assert.equal(progress.records.length, 21);
   const witness = CRAFTER_WITNESSES[2]!;
   const independent = serve(witness.id, witness.actions);
   progress = value(recordAcademyResult(progress, independent));

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 94" role="img" aria-label="Two sealed one millilitre ampoules in a clasped brass dispenser">
+<defs>
+ <linearGradient id="wood" x2=".2" y2="1"><stop stop-color="#b08253"/><stop offset=".5" stop-color="#805336"/><stop offset="1" stop-color="#49312a"/></linearGradient>
+ <linearGradient id="brass" x2="1" y2=".7"><stop stop-color="#754a2b"/><stop offset=".38" stop-color="#f7d58a"/><stop offset=".76" stop-color="#b57d45"/><stop offset="1" stop-color="#7f4d2b"/></linearGradient>
+ <linearGradient id="glass" x2=".85" y2=".2"><stop stop-color="#eff8fc" stop-opacity=".95"/><stop offset=".45" stop-color="#a9d9de" stop-opacity=".36"/><stop offset="1" stop-color="#f9f4e5" stop-opacity=".85"/></linearGradient>
+</defs>
+<ellipse cx="65" cy="86" rx="59" ry="7" fill="#281d1a" opacity=".35"/>
+<path d="M9 68Q64 61 121 68l-5 17H13Z" fill="url(#wood)" stroke="#513627" stroke-width="4"/>
+<path d="M15 62h100v13H15Z" fill="url(#brass)" stroke="#5a3b26" stroke-width="3"/>
+<g stroke="#49352a" stroke-width="2.5">
+ <path d="M31 21h22v8l6 9v24q-19 7-35 0V38l7-9Z" fill="url(#glass)"/>
+ <path d="M77 21h22v8l6 9v24q-19 7-35 0V38l7-9Z" fill="url(#glass)"/>
+ <path d="M27 43q13-4 28 0v17q-16 5-28 0Z" fill="#9b77bf" stroke="none"/>
+ <path d="M73 43q13-4 28 0v17q-16 5-28 0Z" fill="#9b77bf" stroke="none"/>
+ <path d="M29 17h26v8H29ZM75 17h26v8H75Z" fill="url(#brass)"/>
+ <path d="M27 43q-5 7-2 14M73 43q-4 7-2 14" fill="none" stroke="#fff8e7" opacity=".75"/>
+</g>
+<path d="M56 29H74M56 40H74M56 51H74" fill="none" stroke="#e9bc70" stroke-width="6" stroke-linecap="round"/>
+<path d="M61 30h8l3 8-3 8h-8l-3-8Z" fill="#774c31" stroke="#ffe3a1" stroke-width="1.5"/>
+<path d="M30 66l-8 8m86-8 8 8" stroke="#f2d391" stroke-width="4" fill="none"/>
+<text x="65" y="82" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f8dfad" text-anchor="middle">2 × 1 mL</text>
+</svg>

@@ -274,3 +274,93 @@
   outline-offset: 2px;
 }
 
+/* PR06 — a third hand-carved Academy rank, not a detached navigation bar. */
+.academy-rank-switch .academy-rank-link:last-child { grid-column: 1 / -1; }
+.academy-rank-apprentice .academy-heading { color: #f9daa1; }
+.academy-rank-apprentice .academy-seal {
+  background: linear-gradient(145deg,#b07b44,#5d453c);
+  border-color: #644438;
+}
+.academy-rank-apprentice .academy-card-status { background: #f1e0b4; }
+.academy-rank-apprentice .academy-mastered .academy-seal {
+  background: linear-gradient(145deg,#b88e3d,#4f765e);
+}
+.academy-rank-apprentice .academy-card:hover { border-color: #855a37; }
+
+/* The paired ampoules and deep scoop are illustrated physical objects
+   attached to exact operations, not anonymous decorative top-level buttons. */
+.brew-apprentice .tool-choices { gap: 4px; }
+.brew-apprentice .tool-button {
+  display: flex; align-items: center; justify-content: flex-start;
+  min-height: 44px; padding: 4px 6px; gap: 5px;
+  background: linear-gradient(120deg,#936a46,#604532);
+}
+.brew-apprentice .tool-illustration {
+  width: 43px; height: 34px; flex: none;
+  object-fit: contain; filter: drop-shadow(0 2px 2px #2d1d1680);
+  pointer-events: none;
+}
+.brew-apprentice .tool-label {
+  flex: 1; line-height: 1.11; text-wrap: balance;
+  text-align: center;
+}
+.brew-apprentice .tool-button[aria-pressed="true"] {
+  border-color: #fff4ac;
+  background: linear-gradient(#755840,#47372e);
+  box-shadow: inset 0 0 0 2px #efd18b, 0 0 0 2px #4a372d;
+}
+.brew-apprentice .order-slip { border-color: #bb9257; }
+.brew-apprentice .order-kicker { color: #725338; }
+.brew-apprentice .prepared-amount { background: #f6e6c6; }
+.brew-apprentice .jar-row { min-height: 0; }
+.brew-apprentice .jar-body { border-color: #d9b875; }
+
+/* Keep the full 44px interaction target and 1mL graduation labels at
+   844x390. Only reduce decorative tool art — never the quantity step. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-rank-switch .academy-rank-link:last-child {
+    padding: 3px; min-height: 44px;
+  }
+  .brew-apprentice .tool-button { min-height: 44px; padding: 2px 3px; gap: 3px; }
+  .brew-apprentice .tool-illustration { width: 28px; height: 29px; }
+  .brew-apprentice .tool-label { font-size: .71rem; line-height: 1.07; }
+  .brew-apprentice .zone-help { font-size: .7rem; line-height: 1.08; }
+  .brew-apprentice .current-jar { font-size: .72rem; }
+}
+@media (max-width: 599px) {
+  .brew-apprentice .tool-button { min-height: 50px; }
+  .brew-apprentice .tool-illustration { width: 48px; height: 36px; }
+  .brew-apprentice .tool-label { font-size: .85rem; }
+  .brew-apprentice .zone-help { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-apprentice .tool-button,
+  .academy-rank-apprentice .academy-rank-link { animation: none !important; transition: none !important; }
+}
+
+/* Compact landscape acceptance: the longest Apprentice order title
+   must leave both book and Pip actions fully inside their shelf. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .brew-apprentice .brew-right { gap: 2px; }
+  .brew-apprentice .brew-extras { gap: 2px; }
+  .brew-apprentice .order-slip { padding: 2px 3px; }
+  .brew-apprentice .order-kicker { font-size: .58rem; line-height: 1.05; }
+  .brew-apprentice .order-title {
+    font-size: .91rem; line-height: 1.07;
+    margin: 1px 0 !important;
+  }
+  .brew-apprentice .order-ingredients { font-size: .68rem; line-height: 1.05; }
+  .brew-apprentice .order-ratio { font-size: .99rem; line-height: 1.05; }
+  .brew-apprentice .order-volume { font-size: .75rem; line-height: 1.08; }
+}
+
+/* Three rank tabs add a full 44px row. In short landscape, retain
+   readable progress instead of cropping its final line; Pip is still
+   fully illustrated on larger selector views and inside every lesson. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-intro { gap: 2px; }
+  .academy-intro .academy-pip { display: none; }
+  .academy-rank-switch { margin: 1px 0 2px; gap: 2px; }
+  .academy-count { margin-top: auto; line-height: 1.12; padding: 3px 4px; }
+}
+
