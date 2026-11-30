@@ -133,6 +133,7 @@ test("malformed, ambiguous, impossible and extra authoring fields are rejected",
   error(validateAcademyCollection(duplicate), "DUPLICATE_ID");
   const collision = cloned();
   collision[2]!.parts = cloned()[1]!.parts;
+  collision[2]!.targetTicks = 12; // Keep the deliberately duplicated ratio reachable.
   error(validateAcademyCollection(collision), "AMBIGUOUS_RECIPE");
   const order = cloned();
   order[2]!.index = 9;

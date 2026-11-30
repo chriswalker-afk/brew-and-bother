@@ -139,3 +139,17 @@
 @media (prefers-reduced-motion: reduce) {
   .academy-scene *, .pip-dialog * { animation: none !important; transition: none !important; }
 }
+
+/* Compact Pip parchment: the final Close control must remain wholly visible. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .pip-dialog { padding: 9px 14px; border-width: 4px; max-height: calc(100svh - 18px); }
+  .pip-dialog h2 { font-size: 1.32rem; margin: 0 0 4px; }
+  .pip-dialog p { font-size: .84rem; line-height: 1.19; margin: 0 0 5px; }
+  .pip-dialog .pip-kicker { font-size: .68rem; }
+  .pip-dialog .pip-steps { font-size: .78rem; }
+  .pip-dialog .pip-lesson { padding: 6px; margin-bottom: 5px; line-height: 1.22; }
+  .pip-dialog .pip-assisted { padding: 5px; font-size: .8rem; line-height: 1.15; }
+  .pip-dialog .pip-buttons { gap: 4px; }
+  .pip-dialog button { min-height: 44px; }
+}
+
