@@ -29,6 +29,11 @@ const states = [
   "apprentice-answer-confirm", "apprentice-revealed", "apprentice-assisted",
   "apprentice-mastered-selector", "apprentice-unknown", "apprentice-wrong-volume",
   "apprentice-alternate", "apprentice-retry",
+  "senior-selector", "senior-selector-focus", "senior-tutorial", "senior-tutorial-pip",
+  "senior-pair-tool", "senior-press-tool", "senior-three-scoop", "senior-star-spoon",
+  "senior-glass-20", "senior-lesson-independent", "senior-hint-1", "senior-hint-4",
+  "senior-answer-confirm", "senior-revealed", "senior-assisted", "senior-retry",
+  "senior-unknown", "senior-alternate", "senior-wrong-volume", "senior-mastered-selector",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();

@@ -58,7 +58,7 @@ function glass(amount: number, maxTicks = 10): SVGSVGElement {
   const fill = amount * step;
   const marks = Array.from({ length: maxTicks + 1 }, (_, n) => {
     const y = 158 - n * step;
-    const prominent = n % (maxTicks === 15 ? 3 : 2) === 0;
+    const prominent = n % (maxTicks === 20 ? 4 : maxTicks === 15 ? 3 : 2) === 0;
     const line = '<line x1="43" y1="' + y + '" x2="' + (prominent ? 66 : 58) +
       '" y2="' + y + '" stroke="#382d27" stroke-width="' + (prominent ? 2 : 1.1) + '"/>';
     return line + (prominent ?
@@ -120,7 +120,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const scene = node("section", "scene brew-scene");
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
-  if (isApprentice) scene.classList.add("brew-apprentice");
+  const isSenior = getSession().config.encounterId.startsWith("senior-");
+  if (isApprentice || isSenior) scene.classList.add("brew-apprentice");
+  if (isSenior) scene.classList.add("brew-senior");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
@@ -130,8 +132,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   // measuring and serving redraws (no brief blank during new image decode).
   const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
     item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
-  const pairArt = isApprentice ? image("pair-dispenser", "tool-illustration") : null;
-  const threeScoopArt = isApprentice ? image("three-ml-scoop", "tool-illustration") : null;
+  const pairArt = isApprentice || isSenior ? image("pair-dispenser", "tool-illustration") : null;
+  const threeScoopArt = isApprentice || isSenior ? image("three-ml-scoop", "tool-illustration") : null;
+  const pressArt = isSenior ? image("starfall-press", "tool-illustration") : null;
   const feedback = node("p", "brew-feedback", "Choose a jar, prepare an exact measure, then pour into the cauldron.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -297,7 +300,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         ingredient.title + " selected. Choose a measuring tool.", "jar-" + ingredient.id);
       jars.append(jar);
     }
-    left.append(jars, note(isApprentice ?
+    left.append(jars, note(isSenior ?
+      "Elephant pairs = 2 mL; Echo scoops = 3 mL; Starfall press = 4 mL. Tools vary by scroll." :
+      isApprentice ?
       "Sealed Elephant pairs = 2 × 1 mL. Echo scoops = 3 mL; some scrolls allow 2 mL too." :
       "Choose a jar · all ingredients are measured in mL.", "zone-help"));
 
@@ -306,7 +311,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     prep.append(node("h2", "zone-heading", "Measuring glass"));
     const measuring = node("div", "glass-and-tools");
     const graduated = node("div", "graduated");
-    graduated.append(glass(preparedTicks(session), isApprentice ? 15 : 10));
+    graduated.append(glass(preparedTicks(session), isSenior ? 20 : isApprentice ? 15 : 10));
     const amount = node("p", "prepared-amount", preparedTicks(session) + " mL ready");
     amount.dataset.testid = "prepared-amount";
     graduated.append(amount);
@@ -325,6 +330,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     for (const spec of visibleTools) {
       const selected = session.selectedToolId === spec.id;
       const buttonText = spec.id === "pair" ? "Paired ampoules · 2 × 1 mL" :
+        spec.id === "press4" ? "Starfall press · 4 mL" :
+        spec.id === "star-spoon" ? "Starfall spoon · 2 mL" :
         spec.id === "dropper" ? "Dropper · " + spec.incrementTicks + " mL" :
         "Scoop · " + spec.incrementTicks + " mL";
       const select = button(buttonText, "wood-button tool-button", "tool-" + spec.id);
@@ -332,6 +339,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         select.replaceChildren(pairArt, node("span", "tool-label", buttonText));
       } else if (spec.id === "scoop3" && threeScoopArt) {
         select.replaceChildren(threeScoopArt, node("span", "tool-label", buttonText));
+      } else if (spec.id === "press4" && pressArt) {
+        select.replaceChildren(pressArt, node("span", "tool-label", buttonText));
       }
       select.setAttribute("aria-pressed", String(selected));
       select.disabled = !session.selectedIngredientId || session.phase !== "measuring" || session.resetPending;

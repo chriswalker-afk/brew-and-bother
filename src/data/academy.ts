@@ -11,7 +11,8 @@ import type { ToolSpec } from "../domain/equipment.ts";
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice";
+export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
 export const INGREDIENT_NAMES = Object.freeze({
   [ACADEMY_A]: "Elephant's Breath",
@@ -21,7 +22,7 @@ export const INGREDIENT_NAMES = Object.freeze({
 export type AcademyKind = "tutorial" | "challenge";
 export interface AcademyEncounter {
   readonly rank?: AcademyRank; // Omitted on accepted PR04 Junior records.
-  readonly equipment?: ApprenticeEquipment; // PR06 restricted tools, absent in earlier ranks.
+  readonly equipment?: ApprenticeEquipment | SeniorEquipment; // Restricted profiles; absent in older ranks.
   readonly id: string;
   readonly index: number;
   readonly kind: AcademyKind;
@@ -526,13 +527,214 @@ if (!validatedApprentice.ok) {
 }
 export const APPRENTICE_ENCOUNTERS = validatedApprentice.value;
 
+
+/**
+ * PR07: the same PR06 2 mL paired ampoules and Echo Jelly scoops are
+ * used with an original, exactly 4 mL Starfall press. Optional 2 mL
+ * scoops remain isolated by ingredient, never a shared unrestricted tool.
+ */
+const STAR_PRESS: ToolSpec = Object.freeze({
+  id: "press4", dimensionId: "ml", incrementTicks: 4,
+  allowedIngredientIds: Object.freeze([ACADEMY_C]),
+});
+const STAR_SPOON: ToolSpec = Object.freeze({
+  id: "star-spoon", dimensionId: "ml", incrementTicks: 2,
+  allowedIngredientIds: Object.freeze([ACADEMY_C]),
+});
+const TRIPLE_PRESS: readonly ToolSpec[] = Object.freeze([PAIR_TOOL, THREE_SCOOP, STAR_PRESS]);
+const TRIPLE_ECHO: readonly ToolSpec[] = Object.freeze([PAIR_TOOL, THREE_SCOOP, TWO_SCOOP, STAR_PRESS]);
+const TRIPLE_MIXED: readonly ToolSpec[] = Object.freeze([PAIR_TOOL, THREE_SCOOP, TWO_SCOOP, STAR_PRESS, STAR_SPOON]);
+export function seniorEquipment(profile: SeniorEquipment): readonly ToolSpec[] {
+  switch (profile) {
+    case "triple-press": return TRIPLE_PRESS;
+    case "triple-echo": return TRIPLE_ECHO;
+    case "triple-mixed": return TRIPLE_MIXED;
+    default: throw new Error("Unknown Senior Apprentice equipment profile.");
+  }
+}
+/**
+ * Authoring contains only the order, equipment, and optional general
+ * support. No answer amounts, intended presses or witness paths are
+ * imported into the running game.
+ */
+const SENIOR_INPUT: readonly unknown[] = [
+  {
+    rank: "senior-apprentice", equipment: "triple-press",
+    id: "senior-tutorial", index: 0, kind: "tutorial",
+    title: "Pip's Three-Tool Lesson",
+    customer: "A sleepy griffin collecting matching thimbles",
+    prompt: "Three jars, three restrictions: intact pairs, a 3 mL scoop and a 4 mL Starfall press.",
+    parts: [{ ingredientId: ACADEMY_A, parts: 2 }, { ingredientId: ACADEMY_B, parts: 3 }, { ingredientId: ACADEMY_C, parts: 4 }],
+    targetTicks: 9, starterLevel: 4,
+    starterLine: "Pip: Count all three ratio parts. Check whole pairs, whole 3 mL scoops and complete 4 mL presses before pouring.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-press",
+    id: "senior-1", index: 1, kind: "challenge",
+    title: "The Brass Beetle",
+    customer: "A beetle whose tiny clock has three hands",
+    prompt: "Only whole pairs, deep scoops and four-millilitre presses are permitted.",
+    parts: [{ ingredientId: ACADEMY_A, parts: 2 }, { ingredientId: ACADEMY_B, parts: 3 }, { ingredientId: ACADEMY_C, parts: 2 }],
+    targetTicks: 14, starterLevel: 3,
+    starterLine: "Pip: Scale each named share, then test every ingredient against its own physical measure.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-mixed",
+    id: "senior-2", index: 2, kind: "challenge",
+    title: "The Sapphire Newt",
+    customer: "A newt with a surprisingly shiny little hat",
+    prompt: "Alternative scoops and spoons are unlocked for the two liquid jars.",
+    parts: [{ ingredientId: ACADEMY_B, parts: 5 }, { ingredientId: ACADEMY_C, parts: 8 }, { ingredientId: ACADEMY_A, parts: 4 }],
+    targetTicks: 17, starterLevel: 2,
+    starterLine: "Pip: A share may need different legal tools; no pair can ever be split.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-press",
+    id: "senior-3", index: 3, kind: "challenge",
+    title: "The Mirrored Manticore",
+    customer: "A manticore reading the potion list in a mirror",
+    prompt: "The recipe starts with Starfall Syrup rather than the first jar on the shelf.",
+    parts: [{ ingredientId: ACADEMY_C, parts: 8 }, { ingredientId: ACADEMY_A, parts: 6 }, { ingredientId: ACADEMY_B, parts: 3 }],
+    targetTicks: 17, starterLevel: 1,
+    starterLine: "Pip: Work from labelled ratio parts, not from the left-to-right order of the jars.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-echo",
+    id: "senior-4", index: 4, kind: "challenge",
+    title: "The Clockwork Cormorant",
+    customer: "A cormorant with a brass key behind one ear",
+    prompt: "The 2 mL scoop is legal for Echo Jelly only; Starfall still needs the press.",
+    parts: [{ ingredientId: ACADEMY_A, parts: 2 }, { ingredientId: ACADEMY_B, parts: 3 }, { ingredientId: ACADEMY_C, parts: 6 }],
+    targetTicks: 22, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-mixed",
+    id: "senior-5", index: 5, kind: "challenge",
+    title: "The Velvet Vortex",
+    customer: "A storm sprite with a fondness for striped hats",
+    prompt: "Two alternative measures for Echo and Starfall. Use only full legal increments.",
+    parts: [{ ingredientId: ACADEMY_C, parts: 6 }, { ingredientId: ACADEMY_B, parts: 7 }, { ingredientId: ACADEMY_A, parts: 8 }],
+    targetTicks: 21, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+  {
+    rank: "senior-apprentice", equipment: "triple-press",
+    id: "senior-6", index: 6, kind: "challenge",
+    title: "The Senior's Amber Seal",
+    customer: "An owl examiner carrying a very official scroll",
+    prompt: "The ratio has not been simplified. Find exact shares before touching the tools.",
+    parts: [{ ingredientId: ACADEMY_A, parts: 10 }, { ingredientId: ACADEMY_B, parts: 6 }, { ingredientId: ACADEMY_C, parts: 8 }],
+    targetTicks: 24, starterLevel: 0,
+    starterLine: "Pip is available if you need help.",
+  },
+];
+export interface SeniorEncounter extends AcademyEncounter {
+  readonly rank: "senior-apprentice";
+  readonly equipment: SeniorEquipment;
+}
+export function validateSeniorEncounter(raw: unknown): Result<SeniorEncounter> {
+  if (!isRecord(raw) || !hasFields(raw, [
+    "rank", "equipment", "id", "index", "kind", "title", "customer", "prompt",
+    "parts", "targetTicks", "starterLevel", "starterLine",
+  ]) || raw.rank !== "senior-apprentice" || !isId(raw.id) ||
+    !raw.id.startsWith("senior-") || !Number.isSafeInteger(raw.index) ||
+    (raw.kind !== "tutorial" && raw.kind !== "challenge") ||
+    (raw.equipment !== "triple-press" && raw.equipment !== "triple-echo" &&
+     raw.equipment !== "triple-mixed") ||
+    !shortLabel(raw.title) || !shortLabel(raw.customer) ||
+    !shortLabel(raw.prompt) || !shortLabel(raw.starterLine) ||
+    !Number.isSafeInteger(raw.starterLevel) ||
+    (raw.starterLevel as number) < 0 || (raw.starterLevel as number) > 4 ||
+    !isTicks(raw.targetTicks, false)) {
+    return failure("MALFORMED", "Senior Apprentice authoring, restrictions or volume are invalid.");
+  }
+  if (!Array.isArray(raw.parts) || raw.parts.length !== 3 ||
+    raw.parts.some((p: unknown) => !isRecord(p) ||
+      !hasFields(p, ["ingredientId", "parts"]) ||
+      (p.ingredientId !== ACADEMY_A && p.ingredientId !== ACADEMY_B && p.ingredientId !== ACADEMY_C) ||
+      !isTicks(p.parts, false) || p.parts > 20)) {
+    return failure("MALFORMED", "Senior Apprentice requires three positive named mL recipe parts.");
+  }
+  if (new Set(raw.parts.map((p: RatioPart) => p.ingredientId)).size !== 3) {
+    return failure("DUPLICATE_ID", "Every Senior ingredient must appear exactly once.");
+  }
+  const canon = canonicalRatio("ml", raw.parts);
+  if (!canon.ok) return canon;
+  const exact = exactShare(canon.value, raw.targetTicks);
+  if (!exact.ok) return exact;
+  if (exact.value.totalTicks > 30 ||
+    exact.value.components.some((entry) => entry.ticks > 20)) {
+    return failure("UNATTAINABLE", "Senior order exceeds cauldron or ingredient stock capacity.");
+  }
+  const tools = seniorEquipment(raw.equipment as SeniorEquipment);
+  // Proof of actual discrete reachability per ingredient, not merely
+  // divisible ratio parts or the gcd of an unrestricted tool palette.
+  for (const component of exact.value.components) {
+    const proof = planToolUses(component.ticks, tools, component.ingredientId);
+    if (!proof.ok) return proof;
+    const reconstructed = proof.value.reduce((sum, step) => {
+      const tool = tools.find((t) => t.id === step.toolId)!;
+      return sum + step.uses * tool.incrementTicks;
+    }, 0);
+    if (reconstructed !== component.ticks) {
+      return failure("UNATTAINABLE", "Legal tool increments do not reconstruct this share.");
+    }
+  }
+  return success(Object.freeze({
+    rank: "senior-apprentice", equipment: raw.equipment as SeniorEquipment,
+    id: raw.id, index: raw.index as number, kind: raw.kind, title: raw.title,
+    customer: raw.customer, prompt: raw.prompt, targetTicks: raw.targetTicks,
+    starterLevel: raw.starterLevel as number, starterLine: raw.starterLine,
+    parts: Object.freeze(raw.parts.map((part: RatioPart) => Object.freeze({
+      ingredientId: part.ingredientId, parts: part.parts,
+    }))),
+  }));
+}
+export function validateSeniorCollection(raw: unknown): Result<readonly SeniorEncounter[]> {
+  if (!Array.isArray(raw) || raw.length !== 7) {
+    return failure("MALFORMED", "Senior Apprentice needs one tutorial and six independent challenges.");
+  }
+  const accepted: SeniorEncounter[] = [];
+  const ids = new Set<string>();
+  const ratios = new Set<string>();
+  for (let index = 0; index < raw.length; index++) {
+    const checked = validateSeniorEncounter(raw[index]);
+    if (!checked.ok) return checked;
+    const spec = checked.value;
+    if (spec.index !== index ||
+      spec.kind !== (index === 0 ? "tutorial" : "challenge")) {
+      return failure("MALFORMED", "Senior Apprentice index and type must be ordered.");
+    }
+    if (ids.has(spec.id)) return failure("DUPLICATE_ID", "Duplicate Senior Apprentice lesson ID.");
+    ids.add(spec.id);
+    const canon = canonicalRatio("ml", spec.parts);
+    if (!canon.ok) return canon;
+    if (ratios.has(canon.value.key)) {
+      return failure("AMBIGUOUS_RECIPE", "Two Senior recipes have identical canonical ratios.");
+    }
+    ratios.add(canon.value.key);
+    accepted.push(spec);
+  }
+  if (accepted[0]?.starterLevel !== 4 ||
+    accepted.slice(1).some((item, i) => item.starterLevel > (accepted[i]?.starterLevel ?? -1))) {
+    return failure("MALFORMED", "Senior Apprentice starter hints must gradually fade.");
+  }
+  return success(Object.freeze(accepted));
+}
+const validatedSenior = validateSeniorCollection(SENIOR_INPUT);
+if (!validatedSenior.ok) throw new Error("Invalid PR07 Senior data: " + validatedSenior.error.message);
+export const SENIOR_ENCOUNTERS = validatedSenior.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
+  return spec.rank === "senior-apprentice" ? "senior-apprentice" :
+    spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "apprentice" ? APPRENTICE_ENCOUNTERS :
+  return rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :
+    rank === "apprentice" ? APPRENTICE_ENCOUNTERS :
     rank === "crafter" ? CRAFTER_ENCOUNTERS : ACADEMY_ENCOUNTERS;
 }
 
