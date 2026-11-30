@@ -7,8 +7,8 @@ import type { WitnessAction } from "../../src/data/curriculum.ts";
 import type { Result } from "../../src/domain/exact.ts";
 
 function value<T>(result: Result<T>): T {
-  assert.equal(result.ok, true, result.ok ? "" : result.error.message);
   if (!result.ok) throw new Error(result.error.message);
+  assert.equal(result.ok, true);
   return result.value;
 }
 function error<T>(result: Result<T>, code: string): void {
