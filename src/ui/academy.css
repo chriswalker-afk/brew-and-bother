@@ -677,7 +677,17 @@
   .brew-potionologist .premix-inspection-ticket { padding:2px; gap:1px; font-size:.65rem; }
   .brew-potionologist .premix-inspection-heading { font-size:.75rem; }
   .brew-potionologist .premix-pour { min-height:44px; font-size:.74rem; padding:2px; }
-  .brew-potionologist .order-title { font-size:.86rem; line-height:1.05; }
+  /* Full 44px Book and Ask Pip must fit under even the longest scroll title. */
+  .brew-potionologist .brew-right { gap:2px; }
+  .brew-potionologist .brew-extras { gap:2px; }
+  .brew-potionologist .order-slip { padding:2px 3px; }
+  .brew-potionologist .order-kicker { font-size:.55rem; line-height:1.03; }
+  .brew-potionologist .order-title {
+    font-size:.81rem; line-height:1.02; margin:1px 0!important;
+  }
+  .brew-potionologist .book-button, .brew-potionologist .pip-button {
+    min-height:44px;
+  }
   .brew-potionologist .order-ingredients { font-size:.64rem; line-height:1.05; }
   .brew-potionologist .order-ratio { font-size:.95rem; }
   .brew-potionologist .order-starting { font-size:.64rem; padding:1px; margin:1px 0 0; }

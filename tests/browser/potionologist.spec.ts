@@ -236,7 +236,7 @@ test("Pip hint progression, cancel without answers, confirmed legal bottle pair,
   expect(before).not.toContain("One legal complete-bottle pair:");
   await act(control(page,"pip"),touch);
   const pip=page.getByRole("dialog",{name:"Pip's pocket guide"});
-  await expect(pip).toContainText("Independent work");
+  await expect(pip).toContainText("Fading guidance · starting stage 3 of 4");
   for(let step=1;step<=4;step++){
     await act(control(page,"pip-next"),touch);
     await expect(pip).toContainText("A hint has been requested: this attempt is assisted.");
