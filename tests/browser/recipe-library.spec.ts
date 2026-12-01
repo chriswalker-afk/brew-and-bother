@@ -84,6 +84,8 @@ async function serve(page:Page,touch:boolean,reason:string,art:string){
   await expect(page.getByTestId("outcome")).toHaveAttribute("data-reason",reason);
   await expect(page.getByTestId("practice-effect-art")).toHaveAttribute("src",new RegExp("effect-"+art+"\\.svg$"));
   await expect(page.getByTestId("outcome")).toBeVisible();
+  await expect(page.getByTestId("practice-effect-art")).toBeInViewport({ratio:1});
+  if((page.viewportSize()?.width??0)<600)await expect(page.getByTestId("outcome")).toBeFocused();
 }
 async function reset(page:Page,touch:boolean){
   await act(control(page,"reset"),touch);await act(control(page,"confirm"),touch);

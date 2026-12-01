@@ -251,10 +251,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     }
     // On a tall, scrollable portrait workbench, serving happens down at
     // the cauldron while its reaction lives above the ingredient shelf.
-    // Bring only a *new* Academy result into sight and announce it, without
+    // Bring only a *new* served result into sight and announce it, without
     // moving the user on reset cancellation, measurement or animation skip.
     if (!wasResolved && result.ok && result.value.phase === "resolved" &&
-        result.value.config.mode === "academy" && window.innerWidth < 600) {
+        window.innerWidth < 600) {
       const outcome = stage.querySelector<HTMLElement>('[data-testid="outcome"]');
       outcome?.focus({ preventScroll: true });
       outcome?.scrollIntoView({ block: "center", behavior: "auto" });
