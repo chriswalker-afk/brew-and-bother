@@ -45,6 +45,12 @@ const states = [
   "senior-worker-hint-4", "senior-worker-answer-confirm", "senior-worker-revealed", "senior-worker-assisted",
   "senior-worker-retry", "senior-worker-unknown", "senior-worker-alternate", "senior-worker-wrong-volume",
   "senior-worker-mixed-tools", "senior-worker-prepared-20", "senior-worker-overflow", "senior-worker-star-spoon",
+  "potionologist-selector", "potionologist-selector-focus", "potionologist-tutorial", "potionologist-rack-sealed",
+  "potionologist-book", "potionologist-tutorial-pip", "potionologist-selected-bottle", "potionologist-poured-bottle",
+  "potionologist-alternative-solution", "potionologist-lesson-independent", "potionologist-mastered-selector", "potionologist-hint-1",
+  "potionologist-hint-4", "potionologist-answer-confirm", "potionologist-revealed", "potionologist-assisted",
+  "potionologist-retry", "potionologist-reset-restored", "potionologist-unknown-effect", "potionologist-known-effect",
+  "potionologist-wrong-volume", "potionologist-keyboard-selected", "potionologist-keyboard-poured", "potionologist-overfull-rejected",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();

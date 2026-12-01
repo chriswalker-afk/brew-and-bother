@@ -3,7 +3,7 @@
  * NO component quantities, intended tool sequences or scoring witnesses here.
  * Legal constructive witnesses live solely in tests/fixtures/academy-witnesses.ts.
  */
-import { canonicalRatio, createMixture, exactShare, failure, isId, isRecord, isTicks, requiredAdditions, success } from "../domain/exact.ts";
+import { addMixtures, canonicalRatio, createMixture, exactShare, failure, isId, isRecord, isTicks, requiredAdditions, sameMixture, success } from "../domain/exact.ts";
 import type { Component, RatioPart, Result } from "../domain/exact.ts";
 import { planToolUses } from "../domain/equipment.ts";
 import type { ToolSpec } from "../domain/equipment.ts";
@@ -11,7 +11,7 @@ import type { ToolSpec } from "../domain/equipment.ts";
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker" | "potionologist";
 export type WorkerEquipment = "fine" | "paired" | "press" | "mixed";
 export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
@@ -24,7 +24,8 @@ export type AcademyKind = "tutorial" | "challenge";
 export interface AcademyEncounter {
   readonly rank?: AcademyRank; // Omitted on accepted PR04 Junior records.
   readonly equipment?: ApprenticeEquipment | SeniorEquipment | WorkerEquipment; // Absent on Junior/Crafter.
-  readonly startingParts?: readonly Component[]; // PR08 genuine pre-existing cauldron content, NOT target/addition amounts.
+  readonly startingParts?: readonly Component[]; // PR08 conserved pre-existing liquid.
+  readonly premixBottles?: readonly PremixBottleDefinition[]; // PR10 sealed bottle source data, no witness paths.
   readonly id: string;
   readonly index: number;
   readonly kind: AcademyKind;
@@ -1493,16 +1494,895 @@ if (!checkedSeniorWorker.ok) {
 }
 export const SENIOR_WORKER_ENCOUNTERS = checkedSeniorWorker.value;
 
+
+/**
+ * PR10: source quantities are printed on the real sealed bottle labels,
+ * never pre-solved paths. Constructive witness bottle IDs belong ONLY in
+ * tests/fixtures/potionologist-witnesses.ts and must not ship to students.
+ */
+export interface PremixBottleDefinition {
+  readonly id: string;
+  readonly label: string;
+  readonly parts: readonly Component[];
+}
+const POTIONOLOGIST_INPUT: readonly unknown[] = [
+  {
+    "rank": "potionologist",
+    "id": "potionologist-tutorial",
+    "index": 0,
+    "kind": "tutorial",
+    "title": "Pip's Sealed Bottle Shelf",
+    "customer": "An elderly dormouse with six mysterious corked vials",
+    "prompt": "Read the sealed labels. Transfer only complete bottles. Different pairs may make the exact ordered ratio and total.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 10,
+    "starterLevel": 4,
+    "starterLine": "Pip: Look at the full labelled bottles, count the two ingredients inside each, and add whole bottles only.",
+    "premixBottles": [
+      {
+        "id": "vial-t-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-t-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-t-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "vial-t-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "vial-t-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-t-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-1",
+    "index": 1,
+    "kind": "challenge",
+    "title": "The Fox's Two Roads",
+    "customer": "A fox with an unusually tidy six-bottle tray",
+    "prompt": "Two different pairs of sealed bottles can reach the same order; no partial transfers.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 12,
+    "starterLevel": 3,
+    "starterLine": "Pip: Check both components in a candidate pair, then check the exact total.",
+    "premixBottles": [
+      {
+        "id": "vial-1-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-1-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "vial-1-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-1-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          }
+        ]
+      },
+      {
+        "id": "vial-1-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-1-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-2",
+    "index": 2,
+    "kind": "challenge",
+    "title": "The Clocktower Courier",
+    "customer": "A courier raven who checks all millilitres twice",
+    "prompt": "Keep track of full ingredients inside each vial, not just bottle totals.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 15,
+    "starterLevel": 2,
+    "starterLine": "Pip: The height of a bottle is not its ratio. Read its ingredient amounts.",
+    "premixBottles": [
+      {
+        "id": "vial-2-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-2-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-2-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-2-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-2-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-2-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-3",
+    "index": 3,
+    "kind": "challenge",
+    "title": "A Potion for the Lantern Moth",
+    "customer": "A sleepy moth asking for considerably more Echo Jelly",
+    "prompt": "Find a whole-bottle pair that matches both the parts and the exact requested volume.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 16,
+    "starterLevel": 1,
+    "starterLine": "Pip: Start from the final ratio and total; compare it against complete bottle sums.",
+    "premixBottles": [
+      {
+        "id": "vial-3-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-3-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 8
+          }
+        ]
+      },
+      {
+        "id": "vial-3-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-3-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 9
+          }
+        ]
+      },
+      {
+        "id": "vial-3-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-3-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-4",
+    "index": 4,
+    "kind": "challenge",
+    "title": "The Alchemist's Misdirection",
+    "customer": "A brass-tailed squirrel convinced the bottle shapes matter",
+    "prompt": "Ignore bottle height and study each engraved full-volume label before transferring.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 4
+      }
+    ],
+    "targetTicks": 14,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "vial-4-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-4-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-4-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-4-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          }
+        ]
+      },
+      {
+        "id": "vial-4-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-4-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-5",
+    "index": 5,
+    "kind": "challenge",
+    "title": "The Salamander's Proof",
+    "customer": "A salamander who insists two whole sealed bottles should be enough",
+    "prompt": "Check both component sums as well as the final volume. More than one complete combination works.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 5
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 16,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "vial-5-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-5-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-5-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-5-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-5-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-5-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "potionologist",
+    "id": "potionologist-6",
+    "index": 6,
+    "kind": "challenge",
+    "title": "The Mirror-Faced Ferret",
+    "customer": "A ferret reading the ratio in the reverse ingredient order",
+    "prompt": "The ratio is Echo first, Elephant second. Every original bottle remains sealed until you choose its entire contents.",
+    "parts": [
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 5
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 21,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "vial-6-a",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 7
+          }
+        ]
+      },
+      {
+        "id": "vial-6-b",
+        "label": "Copper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 8
+          }
+        ]
+      },
+      {
+        "id": "vial-6-c",
+        "label": "Saffron",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          }
+        ]
+      },
+      {
+        "id": "vial-6-d",
+        "label": "Moonstone",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 9
+          }
+        ]
+      },
+      {
+        "id": "vial-6-e",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-6-f",
+        "label": "Glasswing",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      }
+    ]
+  }
+];
+export interface PotionologistEncounter extends AcademyEncounter {
+  readonly rank: "potionologist";
+  readonly premixBottles: readonly PremixBottleDefinition[];
+}
+export function validatePotionologistEncounter(raw: unknown): Result<PotionologistEncounter> {
+  if (!isRecord(raw) || !hasFields(raw, [
+    "rank","id","index","kind","title","customer","prompt","parts","targetTicks",
+    "starterLevel","starterLine","premixBottles",
+  ]) || raw.rank !== "potionologist" || !isId(raw.id) ||
+    !raw.id.startsWith("potionologist-") || !Number.isSafeInteger(raw.index) ||
+    (raw.kind !== "tutorial" && raw.kind !== "challenge") ||
+    !shortLabel(raw.title) || !shortLabel(raw.customer) ||
+    !shortLabel(raw.prompt) || !shortLabel(raw.starterLine) ||
+    !Number.isSafeInteger(raw.starterLevel) || raw.starterLevel < 0 ||
+    raw.starterLevel > 4 || !isTicks(raw.targetTicks,false)) {
+    return failure("MALFORMED", "Potionologist scroll needs strict labels, positive integer total and six sealed bottles.");
+  }
+  if (!Array.isArray(raw.parts) || raw.parts.length !== 2 ||
+      raw.parts.some((p: unknown) => !isRecord(p) ||
+        !hasFields(p, ["ingredientId","parts"]) ||
+        (p.ingredientId !== ACADEMY_A && p.ingredientId !== ACADEMY_B) ||
+        !isTicks(p.parts,false) || p.parts > 20) ||
+      new Set(raw.parts.map((p: RatioPart)=>p.ingredientId)).size !== 2) {
+    return failure("MALFORMED","Potionologist requires exactly two different named positive ingredient ratio parts.");
+  }
+  const ratio = canonicalRatio("ml",raw.parts);
+  if(!ratio.ok) return ratio;
+  const final = exactShare(ratio.value,raw.targetTicks);
+  if(!final.ok) return final;
+  if(final.value.totalTicks > 30 || final.value.components.some(c=>c.ticks>20)){
+    return failure("UNATTAINABLE","The requested bottle mixture exceeds the physical cauldron.");
+  }
+  if(!Array.isArray(raw.premixBottles) || raw.premixBottles.length !== 6){
+    return failure("MALFORMED","Exactly six physically inspectable labelled premixes are required.");
+  }
+  const bottles: PremixBottleDefinition[]=[];
+  const mixtures: Mixture[]=[];
+  for(const item of raw.premixBottles) {
+    if (!isRecord(item) || !hasFields(item,["id","label","parts"]) ||
+        !isId(item.id) || !shortLabel(item.label) ||
+        !Array.isArray(item.parts) || item.parts.length !== 2 ||
+        item.parts.some((part: unknown)=>!isRecord(part) ||
+          !hasFields(part,["ingredientId","ticks"]) ||
+          (part.ingredientId!==ACADEMY_A && part.ingredientId!==ACADEMY_B) ||
+          !isTicks(part.ticks,false) || part.ticks>20) ||
+        new Set(item.parts.map((p:Component)=>p.ingredientId)).size !== 2) {
+      return failure("MALFORMED","Bottles require two positive whole mL components, no hidden fields or extra ingredients.");
+    }
+    if(bottles.some(b=>b.id===item.id))return failure("DUPLICATE_ID","Duplicate sealed bottle ID.");
+    const mixture=createMixture("ml",item.parts);
+    if(!mixture.ok)return mixture;
+    if(mixture.value.totalTicks>30) return failure("UNATTAINABLE","Source bottle too large for the cauldron.");
+    bottles.push(Object.freeze({
+      id:item.id,label:item.label,
+      parts:Object.freeze(mixture.value.components.map(p=>Object.freeze({ingredientId:p.ingredientId,ticks:p.ticks}))),
+    }));
+    mixtures.push(mixture.value);
+  }
+  let validPairs=0,knownAlternate=false,wrongVolume=false;
+  for(let a=0;a<mixtures.length;a++){
+    const mix=mixtures[a]!;
+    if(mix.components.length===2 && mix.components[0]?.ticks===mix.components[1]?.ticks)knownAlternate=true;
+    if(mix.totalTicks!==final.value.totalTicks) {
+      const sameRatio=canonicalRatio("ml",mix.components.map(x=>({ingredientId:x.ingredientId,parts:x.ticks})));
+      if(sameRatio.ok && sameRatio.value.key===ratio.value.key)wrongVolume=true;
+    }
+    for(let b=a+1;b<mixtures.length;b++){
+      const combined=addMixtures(mix,mixtures[b]!);
+      if(combined.ok && sameMixture(combined.value,final.value))validPairs++;
+    }
+  }
+  if(validPairs<2 || !knownAlternate || !wrongVolume) {
+    return failure("UNATTAINABLE","Author every scroll with two distinct legal whole-bottle pairs, a known-effect distractor and a right-ratio/wrong-total bottle.");
+  }
+  return success(Object.freeze({
+    rank:"potionologist",id:raw.id,index:raw.index as number,
+    kind:raw.kind,title:raw.title,customer:raw.customer,prompt:raw.prompt,
+    targetTicks:raw.targetTicks,starterLevel:raw.starterLevel as number,starterLine:raw.starterLine,
+    parts:Object.freeze(raw.parts.map((p:RatioPart)=>Object.freeze({ingredientId:p.ingredientId,parts:p.parts}))),
+    premixBottles:Object.freeze(bottles),
+  }));
+}
+export function validatePotionologistCollection(raw:unknown):Result<readonly PotionologistEncounter[]>{
+  if(!Array.isArray(raw)||raw.length!==7)
+    return failure("MALFORMED","Potionologist requires one tutorial and six independent bottle puzzles.");
+  const ids=new Set<string>(),ratios=new Set<string>(),result:PotionologistEncounter[]=[];
+  for(let i=0;i<raw.length;i++){
+    const check=validatePotionologistEncounter(raw[i]);
+    if(!check.ok)return check;
+    const item=check.value;
+    if(item.index!==i||item.kind!==(i===0?"tutorial":"challenge"))
+      return failure("MALFORMED","Potionologist lesson order must be consecutive.");
+    if(ids.has(item.id))return failure("DUPLICATE_ID","Duplicate Potionologist lesson ID.");
+    ids.add(item.id);
+    const ratio=canonicalRatio("ml",item.parts);
+    if(!ratio.ok)return ratio;
+    if(ratios.has(ratio.value.key))return failure("AMBIGUOUS_RECIPE","Equivalent target ratios repeated within rank.");
+    ratios.add(ratio.value.key);
+    result.push(item);
+  }
+  if(result.map(item=>item.starterLevel).join(",")!=="4,3,2,1,0,0,0")
+    return failure("MALFORMED","Potionologist starter hints must fade 4,3,2,1,0,0,0.");
+  return success(Object.freeze(result));
+}
+const validatedPotionologist=validatePotionologistCollection(POTIONOLOGIST_INPUT);
+if(!validatedPotionologist.ok)throw new Error("Invalid PR10 Potionologist data: "+validatedPotionologist.error.message);
+export const POTIONOLOGIST_ENCOUNTERS=validatedPotionologist.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS, ...POTIONOLOGIST_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "senior-potion-worker" ? "senior-potion-worker" :
+  return spec.rank === "potionologist" ? "potionologist" :
+    spec.rank === "senior-potion-worker" ? "senior-potion-worker" :
     spec.rank === "potion-worker" ? "potion-worker" :
     spec.rank === "senior-apprentice" ? "senior-apprentice" :
     spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "senior-potion-worker" ? SENIOR_WORKER_ENCOUNTERS :
+  return rank === "potionologist" ? POTIONOLOGIST_ENCOUNTERS :
+    rank === "senior-potion-worker" ? SENIOR_WORKER_ENCOUNTERS :
     rank === "potion-worker" ? WORKER_ENCOUNTERS :
     rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :
     rank === "apprentice" ? APPRENTICE_ENCOUNTERS :

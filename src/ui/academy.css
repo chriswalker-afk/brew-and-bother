@@ -550,3 +550,163 @@
   }
 }
 
+/* PR10: seventh hand-carved rank; real sealed-bottle workspace. */
+.rank-short { display: none; }
+.academy-rank-potionologist .academy-heading { color: #d8edf0; }
+.academy-rank-potionologist .academy-seal {
+  border-color: #688b98; background: linear-gradient(150deg,#337f89,#4b557f);
+}
+.academy-rank-potionologist .academy-card-status { background: #d4e7eb; }
+.academy-rank-potionologist .academy-mastered .academy-seal {
+  background: linear-gradient(140deg,#3b8271,#2d5461);
+}
+.academy-rank-potionologist .academy-card:hover { border-color: #386b7c; }
+.academy-rank-potionologist .academy-rank-link:last-child {
+  grid-column: 1 / -1;
+}
+.brew-potionologist .brew-jars {
+  background: linear-gradient(155deg,#534458,#302b3f); border-color:#bfa67d;
+}
+.brew-potionologist .brew-jars .zone-heading { color:#f8e3be; }
+.brew-potionologist .premix-rack {
+  display: grid; flex: 1; min-height: 0; min-width: 0;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: repeat(3,minmax(0,1fr));
+  gap: 5px;
+}
+.brew-potionologist .premix-bottle {
+  min-width: 0; min-height: 44px; display:grid;
+  grid-template-columns: 33% minmax(0,1fr);
+  grid-template-rows: 1fr auto auto;
+  gap: 1px 3px; align-items:center;
+  border: 2px solid #c8a774; border-radius: 8px;
+  padding: 3px; color:#fff5df; cursor:pointer;
+  background: linear-gradient(140deg,#7b6379,#524b6b);
+  box-shadow: inset 0 0 0 1px #f2cfaa5c,0 2px 0 #261e2b;
+  font: 750 .72rem/1.07 system-ui,sans-serif;
+  touch-action: manipulation;
+}
+.brew-potionologist .premix-bottle:focus-visible {
+  outline: 3px solid #ffecab; outline-offset:1px;
+}
+.brew-potionologist .premix-bottle[aria-pressed="true"] {
+  background: linear-gradient(140deg,#407f7d,#38696a);
+  border-color: #ffe5a1; box-shadow: inset 0 0 0 2px #fff0b5;
+}
+.brew-potionologist .premix-bottle:disabled {
+  cursor:default; opacity:.76; background:linear-gradient(140deg,#534c53,#383d4a);
+  border-color:#ad9a86; color:#f0dbc1;
+}
+.brew-potionologist .premix-bottle-art {
+  grid-column: 1; grid-row: 1 / -1;
+  width:100%; max-height: 75px; min-height:0;
+  object-fit:contain; pointer-events:none;
+  filter: drop-shadow(0 1px 1px #1d1b2c);
+}
+.brew-potionologist .premix-bottle-name {
+  grid-column:2; font: 800 .74rem/1.05 Georgia,serif;
+  white-space:normal; overflow-wrap:anywhere;
+}
+.brew-potionologist .premix-bottle-quantity {
+  grid-column:2; font-size:.66rem; line-height:1.1;
+}
+.brew-potionologist .premix-bottle-status {
+  grid-column:2; color:#ffdf9c; font-size:.65rem; line-height:1.06;
+}
+.brew-potionologist .premix-rack-help {
+  color:#efe5d4; font-size:.69rem; line-height:1.13;
+  margin:4px 0 0!important; text-align:center;
+}
+.brew-potionologist .prep-bench { background:linear-gradient(#e1dfca,#b6c1b6); }
+.brew-potionologist .premix-station {
+  display: grid; flex: 1; min-height: 0;
+  grid-template-columns: 42% minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr) auto;
+  gap:5px; align-items:center;
+}
+.brew-potionologist .premix-selected-art {
+  grid-column:1; grid-row:1; width:100%; max-height:165px;
+  min-height:0; object-fit:contain; filter:drop-shadow(0 3px 2px #40373261);
+}
+.brew-potionologist .premix-inspection-ticket {
+  grid-column:2; grid-row:1; min-width:0; display:flex;
+  flex-direction:column; justify-content:center; gap:3px;
+  padding:4px 5px; border:2px solid #a18e70; border-radius:6px;
+  background:#f8e9c8; color:#40392c;
+  font-size:.78rem; line-height:1.12;
+  overflow-wrap:anywhere;
+}
+.brew-potionologist .premix-inspection-heading {
+  font:800 .9rem/1.12 Georgia,serif;
+}
+.brew-potionologist .premix-inspection-component { font-weight:750; }
+.brew-potionologist .premix-pour {
+  grid-column:1/-1; grid-row:2; min-height:44px;
+  background:linear-gradient(#3f887c,#275e63);
+  border-color:#e1d69e; color:#fff6dc;
+}
+.brew-potionologist .premix-pour:disabled {
+  background:linear-gradient(#857e74,#686258);
+}
+.brew-potionologist .order-slip { border-color:#82a5ac; }
+.brew-potionologist .order-starting {
+  margin:3px 0 0; padding:3px 4px; border-top:1px dashed #8e9a9b;
+  font:.83rem/1.15 Georgia,serif; color:#4e5261;
+}
+.brew-potionologist .kettle-art { max-height: 142px; }
+.brew-potionologist .zone-help { display:none; }
+@media (max-height:480px) and (min-width:600px) {
+  /* Seven rank tabs form THREE compact rows without shrinking targets. */
+  .academy-rank-switch { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .academy-rank-switch .academy-rank-link:last-child { grid-column:auto; }
+  .academy-rank-link { min-height:44px; padding:1px 2px; font-size:.68rem; }
+  .rank-long { display:none; }
+  .rank-short { display:inline; }
+  .academy-intro .academy-pip { display:none; }
+  .academy-heading { font-size:1.23rem; line-height:1.04; }
+  .academy-count { font-size:.7rem; line-height:1.09; padding:2px 2px; }
+  .brew-potionologist .premix-rack { gap:2px; }
+  .brew-potionologist .premix-bottle { padding:1px; gap:0 1px; border-width:1px; }
+  .brew-potionologist .premix-bottle-art { max-height:55px; }
+  .brew-potionologist .premix-bottle-name { font-size:.65rem; }
+  .brew-potionologist .premix-bottle-quantity { font-size:.57rem; }
+  .brew-potionologist .premix-bottle-status { font-size:.57rem; }
+  .brew-potionologist .premix-rack-help { display:none; }
+  .brew-potionologist .premix-selected-art { max-height:115px; }
+  .brew-potionologist .premix-station { gap:2px; }
+  .brew-potionologist .premix-inspection-ticket { padding:2px; gap:1px; font-size:.65rem; }
+  .brew-potionologist .premix-inspection-heading { font-size:.75rem; }
+  .brew-potionologist .premix-pour { min-height:44px; font-size:.74rem; padding:2px; }
+  .brew-potionologist .order-title { font-size:.86rem; line-height:1.05; }
+  .brew-potionologist .order-ingredients { font-size:.64rem; line-height:1.05; }
+  .brew-potionologist .order-ratio { font-size:.95rem; }
+  .brew-potionologist .order-starting { font-size:.64rem; padding:1px; margin:1px 0 0; }
+  .brew-potionologist .kettle-art { max-height:111px; }
+  .brew-potionologist .brew-extras { gap:2px; }
+}
+@media (max-width:599px) {
+  .academy-rank-switch .academy-rank-link:last-child { grid-column:1/-1; }
+  .brew-potionologist .premix-rack {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:auto; gap:5px;
+  }
+  .brew-potionologist .premix-bottle {
+    grid-template-columns:1fr; grid-template-rows:66px auto auto auto;
+    justify-items:center; min-height:130px; padding:4px;
+  }
+  .brew-potionologist .premix-bottle-art {
+    grid-column:1; grid-row:1; width:53px; max-height:62px;
+  }
+  .brew-potionologist .premix-bottle-name,
+  .brew-potionologist .premix-bottle-quantity,
+  .brew-potionologist .premix-bottle-status { grid-column:1; text-align:center; font-size:.72rem; }
+  .brew-potionologist .premix-inspection-ticket { font-size:.74rem; }
+  .brew-potionologist .premix-selected-art { max-height:130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-potionologist *, .brew-potionologist *::before, .brew-potionologist *::after,
+  .academy-rank-potionologist .academy-rank-link {
+    animation:none!important; transition:none!important;
+  }
+}
+

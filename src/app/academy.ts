@@ -3,8 +3,9 @@
  * Ephemeral and isolated from practice/campaign; no browser storage or secrets.
  */
 import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
-import { createMixture, exactShare, requiredAdditions, failure, success } from "../domain/exact.ts";
+import { addMixtures, createMixture, emptyMixture, exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
+import { createWorkbench } from "../domain/equipment.ts";
 import type { BrewConfig, BrewSession } from "./brew-session.ts";
 import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, workerEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
 import type { AcademyEncounter, ApprenticeEquipment, SeniorEquipment, WorkerEquipment } from "../data/academy.ts";
@@ -42,7 +43,8 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   return Object.freeze({
     mode: "academy", encounterId: spec.id, title: spec.title,
     catalogue, order,
-    tools: (academyRankOf(spec) === "senior-potion-worker" ||
+    tools: academyRankOf(spec) === "potionologist" ? Object.freeze([]) :
+      (academyRankOf(spec) === "senior-potion-worker" ||
       academyRankOf(spec) === "potion-worker") ?
       workerEquipment(spec.equipment as WorkerEquipment) :
       academyRankOf(spec) === "senior-apprentice" ?
@@ -52,11 +54,15 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
         Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: Object.freeze([]) }),
         Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: Object.freeze([]) }),
       ]),
-    stock: Object.freeze([ACADEMY_A, ACADEMY_B, ACADEMY_C]
+    stock: academyRankOf(spec) === "potionologist" ? Object.freeze([]) :
+      Object.freeze([ACADEMY_A, ACADEMY_B, ACADEMY_C]
       .filter((id) => spec.parts.some((part) => part.ingredientId === id))
       .map((ingredientId) =>
         Object.freeze({ ingredientId, dimensionId: "ml", availableTicks: 20 }))),
-    bottles: Object.freeze([]),
+    bottles: Object.freeze((spec.premixBottles ?? []).map(b=>Object.freeze({
+      id:b.id,mixture:required(createMixture("ml",b.parts)),available:true,
+    }))),
+    ...(academyRankOf(spec) === "potionologist" ? {premixOnly:true} : {}),
     ...(spec.startingParts ? {
       startingMixture: required(createMixture("ml", spec.startingParts)),
     } : {}),
@@ -104,7 +110,9 @@ export function visibleSolution(state: BrewSession): Mixture | null {
 }
 export function pipHint(spec: AcademyEncounter, step: number): string {
   switch (step) {
-    case 1: return (academyRankOf(spec) === "potion-worker" ||
+    case 1: if(academyRankOf(spec)==="potionologist")
+      return "Only full sealed premixes may be poured. Read both ingredient quantities on each bottle and combine complete labels to match the exact order.";
+      return (academyRankOf(spec) === "potion-worker" ||
       academyRankOf(spec) === "senior-potion-worker" ?
       "The liquid already in your cauldron is conserved. Add only; do not try to pour any out. " :
       "") + "Remember the order: brew " + spec.title + " at exactly " +
@@ -112,7 +120,11 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
     case 2: return "Read the names from left to right: " + ratioLabel(spec) +
       " at " + ratioNumbers(spec) + ". The order matters.";
     case 3:
-      return academyRankOf(spec) === "senior-potion-worker" ?
+      return academyRankOf(spec)==="potionologist" ?
+        "Add the two ingredient amounts in each candidate pair of WHOLE sealed bottles, " +
+        "then compare both component sums with the order's ratio AND the exact requested total. " +
+        "Different bottle pairs can sometimes be valid." :
+        academyRankOf(spec) === "senior-potion-worker" ?
         "Use the three named final parts, even if the order is reversed or unsimplified. " +
         "Find exact final shares, inspect every amount ALREADY in the cauldron, " +
         "then add only positive differences. Test each against that jar's whole equipment increments." :
@@ -135,7 +147,12 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
         "Add the ratio parts, divide the required total by that sum, " +
         "then scale each part before choosing the measuring tools.";
     case 4:
-      return academyRankOf(spec) === "senior-potion-worker" ?
+      return academyRankOf(spec)==="potionologist" ?
+        "DIFFERENT sealed-bottle example: a 10 mL order at 4:1 could use a 4 mL bottle " +
+        "(3 mL Elephant, 1 mL Echo) plus a 6 mL bottle (5 mL Elephant, 1 mL Echo). " +
+        "Pour BOTH full bottles to get 8 mL and 2 mL, not just the right colour. " +
+        "Those are NOT this customer's bottles." :
+        academyRankOf(spec) === "senior-potion-worker" ?
         "DIFFERENT three-ingredient example: to finish 20 mL at 2:3:5, final shares " +
         "are 4, 6 and 10 mL. If the cauldron already holds 2 and 3 mL of the " +
         "first two ingredients but NONE of the third, add 2, 3 and 10 mL " +
@@ -168,6 +185,21 @@ export function visibleAdditions(state: BrewSession): Mixture | null {
       !state.config.startingMixture) return null;
   const target = visibleSolution(state);
   return target ? required(requiredAdditions(state.config.startingMixture, target)) : null;
+}
+/** Answer-gated valid FULL-bottle pair derived from actual authored source.
+ * Runtime lesson data contains neither witness ids nor intended solutions. */
+export function visiblePremixCombination(state:BrewSession):readonly string[] | null{
+  if(!state.config.premixOnly || !state.solutionRevealed)return null;
+  const final=visibleSolution(state);
+  if(!final)return null;
+  for(let i=0;i<state.config.bottles.length;i++){
+    for(let j=i+1;j<state.config.bottles.length;j++){
+      const first=state.config.bottles[i]!,second=state.config.bottles[j]!;
+      const sum=addMixtures(first.mixture,second.mixture);
+      if(sum.ok && sameMixture(sum.value,final))return Object.freeze([first.id,second.id]);
+    }
+  }
+  return null;
 }
 export interface AcademyRecord {
   readonly id: string;
@@ -233,6 +265,31 @@ export function nextAcademyEncounter(id: string): AcademyEncounter | null {
 export function recheckAcademyOutcome(session: BrewSession): Result<boolean> {
   if (session.config.mode !== "academy" || session.phase !== "resolved" || !session.bottled) {
     return failure("INVALID_PHASE", "No Academy bottle has been served.");
+  }
+  if(session.config.premixOnly){
+    const validated=createWorkbench(session.workbench);
+    if(!validated.ok)return validated;
+    if(session.config.bottles.length!==6 ||
+       validated.value.bottles.length!==session.config.bottles.length)
+      return failure("MALFORMED","Potionologist's sealed bottle stock is inconsistent.");
+    let reconstructed=required(emptyMixture("ml"));
+    let poured=0;
+    for(const original of session.config.bottles){
+      const actual=validated.value.bottles.find(b=>b.id===original.id);
+      if(!actual || !original.available || !sameMixture(original.mixture,actual.mixture))
+        return failure("MALFORMED","A source bottle was replaced or changed.");
+      if(!actual.available){
+        const added=addMixtures(reconstructed,actual.mixture);
+        if(!added.ok)return added;
+        reconstructed=added.value;
+        poured++;
+      }
+    }
+    if(poured===0 || !sameMixture(reconstructed,session.bottled) ||
+       !sameMixture(reconstructed,session.workbench.mixture) ||
+       reconstructed.totalTicks>30 ||
+       reconstructed.components.some(x=>x.ticks>20))
+      return failure("MALFORMED","Potionologist's served mixture must equal the sum of complete consumed bottles.");
   }
   if (session.config.startingMixture) {
     const delta = requiredAdditions(session.config.startingMixture, session.bottled);

@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 physical practice; PR04 Junior Crafter two-part ratios; PR05 Crafter three-part ratios; PR06 Apprentice paired/scooped tools; PR07 Senior Apprentice three restricted parts; PR08 Potion Worker add-only prefilled mixtures; PR09 **Senior Potion Worker** advanced three-part conserved additions with missing components, nontrivial starting ratios and mixed whole-tool increments. Six independently mastered Academy ranks use exact PR02 arithmetic, real illustrated equipment and fading optional Pip support. Potionologist full-bottle premix classes and the campaign remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR09](docs/PR09.md), [PR10 plan](docs/PR10.md) and [acceptance](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures. PR10 introduces the seventh independently mastered Academy rank **Potionologist**, with real labelled sealed bottles combined only in complete physical transfers to meet exact two-part ratio AND total. No answer paths are authored in runtime; original PR02 exact conservation and effects engine remains authoritative. Senior Potionologist three-part bottle work and the campaign remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR10 implementation](docs/PR10.md), [PR11 plan](docs/PR11.md) and [acceptance](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 
@@ -153,7 +153,7 @@ PR labels below are logical development stages; GitHub numbers may differ. Each 
 | PR07 | **Senior Apprentice:** tutorial and six three-part ratio challenges, labelled 4mL Starfall press, pair-only ingredients, discrete reachability and separate mastery. |
 | PR08 | **Potion Worker:** tutorial plus six add-only two-/three-part mixtures, real cauldron starting content, strict conserved volumes, exact tools and constructive legal witnesses. |
 | PR09 | **Senior Potion Worker:** tutorial + six advanced three-part conserved add-only mixtures, missing initial ingredient, reversed unreduced ratios, precise mixed tools and independent mastery. |
-| PR10 | **Potionologist planned:** inspect and transfer complete labelled two-part premix bottles, exact totals/ratios, alternative legal whole-bottle combinations and physical bottle rack. Senior Potionologist and Master Alchemist deferred. |
+| PR10 | **Potionologist:** seven exact two-part sealed-bottle combination puzzles, independent full-bottle transfers, two distinct valid solutions per scroll, original illustrated rack and isolated mastery. |
 | PR11 | Expand recipe/effect catalogue and illustrated book; stable IDs, ingredient art, accessibility, animation interruption/reduced motion; target 24 finished effects over focused sub-PRs if needed. |
 | PR12 | Campaign discovery journal and one-test-per-day Pip state, clue disclosure, unknown/alternate/incorrect-size outcome tests; Academy isolation. |
 | PR13 | Seeded customer generator, mathematically and tool-reachable orders, known/clued quota feasibility and fallback; deterministic corpus simulation. |
