@@ -58,7 +58,7 @@ test("seventh isolated rank: one tutorial, six challenges, 49 lessons and entire
     ACADEMY_ENCOUNTERS,CRAFTER_ENCOUNTERS,APPRENTICE_ENCOUNTERS,
     SENIOR_ENCOUNTERS,WORKER_ENCOUNTERS,SENIOR_WORKER_ENCOUNTERS,POTIONOLOGIST_ENCOUNTERS,
   ].map(xs=>xs.length),[7,7,7,7,7,7,7]);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,49);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,56);
   assert.deepEqual(POTIONOLOGIST_ENCOUNTERS.map(x=>x.id),[
     "potionologist-tutorial","potionologist-1","potionologist-2",
     "potionologist-3","potionologist-4","potionologist-5","potionologist-6",
@@ -363,7 +363,7 @@ test("Pip reveals no bottle IDs until four optional hints and a separately confi
 
 test("isolated mastery, assisted completion, confirmed reset restoring all six full bottles and once-only record",()=>{
   let progress=newAcademyProgress();
-  assert.equal(progress.records.length,49);
+  assert.equal(progress.records.length,56);
   const witness=POTIONOLOGIST_WITNESSES[2]!;
   const independent=serve(witness.id,witness.alternate);
   progress=val(recordAcademyResult(progress,independent));

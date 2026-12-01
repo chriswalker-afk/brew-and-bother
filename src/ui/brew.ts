@@ -122,14 +122,16 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
   const isPremix = Boolean(getSession().config.premixOnly);
+  const isSeniorPremix = isPremix && getSession().config.catalogue.ingredients.length===3;
   const isSeniorWorker = getSession().config.encounterId.startsWith("senior-worker-");
-  const isSenior = getSession().config.encounterId.startsWith("senior-") && !isSeniorWorker;
+  const isSenior = getSession().config.encounterId.startsWith("senior-") && !isSeniorWorker && !isPremix;
   const isWorker = Boolean(getSession().config.startingMixture);
   if (isApprentice || isSenior || isWorker) scene.classList.add("brew-apprentice");
   if (isSenior || isWorker) scene.classList.add("brew-senior");
   if (isWorker) scene.classList.add("brew-worker");
   if (isSeniorWorker) scene.classList.add("brew-senior-worker");
   if (isPremix) scene.classList.add("brew-potionologist");
+  if (isSeniorPremix) scene.classList.add("brew-senior-potionologist");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
@@ -146,6 +148,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const pressArt = isSenior || isWorker ?
     image("starfall-press", "tool-illustration") : null;
   const feedback = node("p", "brew-feedback", isPremix ?
+    isSeniorPremix ? "Inspect all three named amounts, including zero. Select and pour entire sealed bottles only." :
     "Six corked bottles: inspect both ingredients, select one, then pour the entire bottle. Nothing may be split." :
     isWorker ?
     "The cauldron already holds a potion. Add measured ingredients only; no removal." :
@@ -283,7 +286,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       if(premixAnswer){
         const names=premixAnswer.map(id=>
           academySpec?.premixBottles?.find(x=>x.id===id)?.label ?? id);
-        note.append(node("strong","","One legal complete-bottle pair: "+
+        note.append(node("strong","",isSeniorPremix ? "One legal complete-bottle set from a fresh rack: "+names.join(" + ")+". Other sets may work." : "One legal complete-bottle pair: "+
           names.join(" + ")+". Other pairs may also work."));
       }
       const needed = visibleAdditions(session);
@@ -346,24 +349,27 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         bottle.setAttribute("aria-pressed",String(chosen));
         bottle.disabled=!source.available || session.phase!=="measuring" || session.resetPending;
         if(!source.available)bottle.classList.add("premix-consumed");
-        const sourceText=source.mixture.components.map(part=>
+        const listed=isSeniorPremix?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:source.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):source.mixture.components;
+        const sourceText=listed.map(part=>
           (INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId)+
-          " "+part.ticks+" mL").join(", ");
-        const shortText=source.mixture.components.map(part=>
-          (part.ingredientId==="elephant-breath"?"E":"J")+part.ticks).join(" · ");
+          " "+part.ticks+" mL"+(part.ticks===0?" (absent)":"")).join(", ");
+        const shortText=listed.map(part=>
+          (part.ingredientId==="elephant-breath"?"E":part.ingredientId==="echo-jelly"?"J":"S")+part.ticks).join(" · ");
         bottle.setAttribute("aria-label",label+" sealed bottle, "+source.mixture.totalTicks+
           " millilitres: "+sourceText+(source.available?". Select to inspect.":". Already poured."));
         const originalArt=image("premix-bottle","premix-bottle-art");
+        const quantity=node("span","premix-bottle-quantity",isSeniorPremix?undefined:source.mixture.totalTicks+" mL · "+shortText);
+        if(isSeniorPremix)quantity.append(node("span","premix-bottle-total",source.mixture.totalTicks+" mL"),node("span","premix-bottle-parts",shortText));
         bottle.append(originalArt,
           node("span","premix-bottle-name",label),
-          node("span","premix-bottle-quantity",source.mixture.totalTicks+" mL · "+shortText),
+          quantity,
           node("span","premix-bottle-status",source.available?(chosen?"Selected":"Sealed"):"Poured"));
         attach(bottle,current=>selectPremixBottle(current,source.id),
           label+" selected: "+sourceText+". Pour the complete "+source.mixture.totalTicks+" mL when ready.",
           "bottle-"+source.id);
         rack.append(bottle);
       }
-      left.append(rack,note("E = Elephant’s Breath · J = Echo Jelly",
+      left.append(rack,note(isSeniorPremix?"E = Elephant’s Breath · J = Echo Jelly · S = Starfall Syrup":"E = Elephant’s Breath · J = Echo Jelly",
         "premix-rack-help"));
     }else{
     left.append(node("h2", "zone-heading", "The ingredient shelf"));
@@ -410,9 +416,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         label?"Selected · "+label:"Select one corked bottle"));
       if(selected){
         ticket.append(node("p","premix-inspection-total",selected.mixture.totalTicks+" mL · sealed"));
-        for(const part of selected.mixture.components){
+        const inspected=isSeniorPremix?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:selected.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):selected.mixture.components;
+        for(const part of inspected){
           const name=INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES]??part.ingredientId;
-          ticket.append(node("p","premix-inspection-component",name+" · "+part.ticks+" mL"));
+          ticket.append(node("p","premix-inspection-component",name+" · "+part.ticks+" mL"+(part.ticks===0?" (absent)":"")));
         }
       }else{
         ticket.append(node("p","premix-inspection-hint",

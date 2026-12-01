@@ -64,7 +64,7 @@ test("six distinct ranks: 42 unlocked episodes; seven three-part Senior Worker s
     ACADEMY_ENCOUNTERS,CRAFTER_ENCOUNTERS,APPRENTICE_ENCOUNTERS,
     SENIOR_ENCOUNTERS,WORKER_ENCOUNTERS,SENIOR_WORKER_ENCOUNTERS,
   ].map(x=>x.length),[7,7,7,7,7,7]);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,49);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,56);
   assert.deepEqual(SENIOR_WORKER_ENCOUNTERS.map(x=>x.id),[
     "senior-worker-tutorial","senior-worker-1","senior-worker-2",
     "senior-worker-3","senior-worker-4","senior-worker-5","senior-worker-6",
@@ -380,7 +380,7 @@ test("Pip's four optional stages never disclose target additions; confirm fifth 
 
 test("six rank mastery isolation, once-only served credit, assisted reset and independent replay",()=>{
   let progress=newAcademyProgress();
-  assert.equal(progress.records.length,49);
+  assert.equal(progress.records.length,56);
   const clean=serve("senior-worker-2",SENIOR_WORKER_WITNESSES[2]!.actions);
   progress=val(recordAcademyResult(progress,clean));
   assert.equal(academyRecord(progress,"senior-worker-2")?.independentlyMastered,true);

@@ -1,40 +1,9 @@
 # Brew & Bother — persistent development status
 
-## PR10 — Potionologist whole-bottle premix combination (acceptance PENDING)
+## PR11 Senior Potionologist — ACCEPTANCE PENDING
 
-Starting from verified PR09 merged main `f7e339d76301894afaaaa2c4ba7b9a3fb11be897`,
-tree `8764c3e7cbd536f59557d861da104e0b71d72261`.
-Read [PR09 final handover 7298822763](https://github.com/chriswalker-afk/brew-and-bother/pull/10#issuecomment-7298822763)
-and [PR09 acceptance 7298811746](https://github.com/chriswalker-afk/brew-and-bother/pull/10#issuecomment-7298811746).
+Verified PR10 main `31e6676daa343578ab350b4070756da59ec8dd7f`, accepted tree `30d13226dffeda65190a40dddac045b099025e8b`. [PR10 final handover 7301528000](https://github.com/chriswalker-afk/brew-and-bother/pull/11#issuecomment-7301528000) and [full acceptance 7301520923](https://github.com/chriswalker-afk/brew-and-bother/pull/11#issuecomment-7301520923). PR10 all 179 unit tests, 170 browser journeys, 785 original PNGs accepted; exact merged tree verified; public HTTPS unconfirmed.
 
-Branch `pr10-potionologist-whole-bottle-premixes`. This record is
-**acceptance pending**, not a claim of green CI, merged main or live HTTPS.
-Update PR conversation with exact proposed head, six-job CI, all
-original PNG/manifest hashes, real graphical inspection per viewport,
-outstanding defects, expected-head merge and final verified main tree.
+Branch pr11-senior-potionologist. Eighth rank one tutorial and six independent three-part sealed premix scrolls; 6 bottles of 2 or 3 actual ingredients each; explicit zeros, varying exact pairs/triples, two genuinely three-bottle-only orders, final reverse unreduced 30mL order; test-only witnesses, no encoded answer; strict authored validation, exact whole transfer, consumed stock reconstruction and trusted order scoring; four optional fading hints and confirmed assisted set reveal. Existing ranks isolated.
 
-Seventh independent Academy rank **Potionologist**: guided tutorial
-and six two-part exact full-premix-bottle challenges; six labelled
-sealed sources per order, two distinct legally successful whole-pair
-choices, known-effect distractor and right-ratio/wrong-volume source.
-No raw tools, partial/duplicate poured bottle or silent inventory
-change. Strict mathematical authoring/proofs, PR02 atomic
-`transferWholeBottle` and `addMixtures`, 20mL ingredient and 30mL
-cauldron limit, independent consumed-bottle conservation audit.
-Original illustrated vial and real inspection-to-commit controls,
-seven-rank Academy selector, isolated six medal mastery, fading Pip,
-confirmed assisted solution, keyboard/touch/reduced motion and
-no early answer leakage.
-
-Inherited mandatory gates: all **157 unit tests, 150 browser
-journeys, 660 PNGs** across five accepted viewports. New goals:
-all seven exact legal witness paths and seven alternate sets,
-negative/atomic tests, four new browser journeys per viewport
-and 25 new screenshot states per viewport (including the actual mid-pour illustration): expected **170 browser
-journeys, 785 original-resolution PNGs** after passing CI.
-Prioritise 844×390 and 390×844 actual original graphical inspection.
-Do not merge until six exact-head CI jobs, byte-verified PNG hashes
-and human graphical acceptance all pass.
-
-**Next phase plan only:** docs/PR11.md — Senior Potionologist
-three-part whole sealed premix combinations. Do NOT implement in PR10.
+Acceptance pending exact-head clean lint/type/unit/build, all inherited and new browser gates **190 journeys**, 28 new original states/viewport, **925 PNGs**; real archived manifest SHA256 and manual actual original graphical review at all five resolutions, especially 844x390 and 390x844. Do not merge early. Record exact proposed/approved SHA and tree, CI, per-viewport hashes and observations, final expected-SHA merge and merged tree. [PR12 Master Alchemist](docs/PR12.md) plan only; no new campaign/storage/economy/accounts.

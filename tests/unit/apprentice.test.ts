@@ -54,7 +54,7 @@ test("three independent ranks, 7 Apprentice lessons with fading starter and dire
   assert.equal(ACADEMY_ENCOUNTERS.length, 7);
   assert.equal(CRAFTER_ENCOUNTERS.length, 7);
   assert.equal(APPRENTICE_ENCOUNTERS.length, 7);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 49);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 56);
   assert.deepEqual(APPRENTICE_ENCOUNTERS.map((x) => x.id), [
     "apprentice-tutorial", "apprentice-1", "apprentice-2", "apprentice-3",
     "apprentice-4", "apprentice-5", "apprentice-6",
@@ -273,7 +273,7 @@ test("four optional hints, worked DIFFERENT tool example, explicit fifth-step co
 });
 test("Apprentice mastery isolated from three other ranks, assisted completion and idempotent credit", () => {
   let progress = newAcademyProgress();
-  assert.equal(progress.records.length, 49);
+  assert.equal(progress.records.length, 56);
   const independent = serve("apprentice-2", APPRENTICE_WITNESSES[2]!.actions);
   progress = value(recordAcademyResult(progress, independent));
   assert.equal(academyRecord(progress, "apprentice-2")?.independentlyMastered, true);

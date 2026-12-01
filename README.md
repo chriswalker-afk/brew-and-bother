@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures. PR10 introduces the seventh independently mastered Academy rank **Potionologist**, with real labelled sealed bottles combined only in complete physical transfers to meet exact two-part ratio AND total. No answer paths are authored in runtime; original PR02 exact conservation and effects engine remains authoritative. Senior Potionologist three-part bottle work and the campaign remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR10 implementation](docs/PR10.md), [PR11 plan](docs/PR11.md) and [acceptance](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures; PR10 Potionologist two-part sealed whole-bottle combinations. PR11 adds the eighth independently mastered Academy rank **Senior Potionologist**: three named parts, six physical sealed premixes per scroll, missing components, genuinely different pair/triple solutions and exact ratio AND total. Master Alchemist and the campaign remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR11 implementation](docs/PR11.md), [PR12 plan](docs/PR12.md) and [acceptance](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 

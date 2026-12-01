@@ -9,6 +9,7 @@ import { addMixtures, exactShare, requiredAdditions, sameMixture, failure, succe
 import type { Mixture, Result } from "../domain/exact.ts";
 import { addWithTool, newWorkbench, preloadStartingMixture, planToolUses, transferWholeBottle } from "../domain/equipment.ts";
 import type { Bottle, StockEntry, ToolSpec, Workbench } from "../domain/equipment.ts";
+import { wholeBottleSets } from "../domain/premix.ts";
 
 function required<T>(result: Result<T>): T {
   if (!result.ok) throw new Error("Invalid PR03 authored practice data: " + result.error.message);
@@ -122,12 +123,14 @@ export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): Brew
     for(let i=0;i<workbench.bottles.length;i++){
       const first=workbench.bottles[i]!;
       if(!first.available) throw new Error("Potionologist premixes must begin sealed.");
-      if(first.mixture.totalTicks>30)throw new Error("Bottle exceeds cauldron capacity.");
+      if(first.mixture.totalTicks>30 || first.mixture.components.some(c=>c.ticks>20))throw new Error("Bottle exceeds cauldron capacity.");
+      if(target.components.length===3 && (first.mixture.components.length<2 || first.mixture.components.some(c=>!target.components.some(t=>t.ingredientId===c.ingredientId))))throw new Error("Senior Potionologist requires two or three known components per sealed source.");
       for(let j=i+1;j<workbench.bottles.length;j++){
         const sum=addMixtures(first.mixture,workbench.bottles[j]!.mixture);
         if(sum.ok && sameMixture(sum.value,target))combinations++;
       }
     }
+    if(target.components.length===3)combinations=wholeBottleSets(workbench.bottles,target).length;
     if(combinations<2)throw new Error("Potionologist authoring requires two legal whole-bottle solutions.");
   }
   if (config.startingMixture) {
