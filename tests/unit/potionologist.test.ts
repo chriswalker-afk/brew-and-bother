@@ -239,8 +239,8 @@ test("domain validates malformed, duplicated, mismatched and incompatible bottle
 
 test("authored bottle rack strict schema: hidden answers, bad IDs, zero, negatives, fractions and duplicates",()=>{
   const raw=clone()[0]!;
-  reject(validatePotionologistEncounter({...raw,solution:["vial-t-a","vial-t-b"]}),"MALFORMED");
-  reject(validatePotionologistEncounter({...raw,intendedBottles:["vial-t-a"]}),"MALFORMED");
+  reject(validatePotionologistEncounter({...raw,solution:["vial-t-cedar","vial-t-copper"]}),"MALFORMED");
+  reject(validatePotionologistEncounter({...raw,intendedBottles:["vial-t-cedar"]}),"MALFORMED");
   reject(validatePotionologistEncounter({...raw,parts:[{ingredientId:ACADEMY_A,parts:2}]}),"MALFORMED");
   reject(validatePotionologistEncounter({...raw,targetTicks:-1}),"MALFORMED");
   reject(validatePotionologistEncounter({...raw,targetTicks:1.5}),"MALFORMED");
@@ -415,6 +415,8 @@ test("scored racks vary the positions and names of qualifying whole-bottle pairs
     layouts.add(layout);
     for(const bottle of bottles){
       assert.equal(labels.has(bottle.label),false,"Repeated scored bottle label");
+      assert.equal(bottle.id,"vial-"+spec.index+"-"+bottle.label.toLowerCase(),
+        "DOM identifier must describe the label, not the solution role");
       labels.add(bottle.label);
     }
     assert.equal(serve(witness.id,witness.primary).verdict?.reason,"success");
@@ -426,7 +428,7 @@ test("scored racks vary the positions and names of qualifying whole-bottle pairs
 
 
 test("a legal three-source alternative is accepted without restricting success to a chosen pair",()=>{
-  const accepted=serve("potionologist-2",["vial-2-f","vial-2-e","vial-2-a"]);
+  const accepted=serve("potionologist-2",["vial-2-reed","vial-2-quartz","vial-2-tansy"]);
   assert.equal(accepted.verdict?.reason,"success");
   assert.equal(val(recheckAcademyOutcome(accepted)),true);
   assert.equal(accepted.workbench.bottles.filter(b=>!b.available).length,3);

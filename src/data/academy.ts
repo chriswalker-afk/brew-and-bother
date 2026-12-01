@@ -1529,7 +1529,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: Look at the full labelled bottles, count the two ingredients inside each, and add whole bottles only.",
     "premixBottles": [
       {
-        "id": "vial-t-a",
+        "id": "vial-t-cedar",
         "label": "Cedar",
         "parts": [
           {
@@ -1543,7 +1543,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-t-b",
+        "id": "vial-t-copper",
         "label": "Copper",
         "parts": [
           {
@@ -1557,7 +1557,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-t-c",
+        "id": "vial-t-saffron",
         "label": "Saffron",
         "parts": [
           {
@@ -1571,7 +1571,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-t-d",
+        "id": "vial-t-moonstone",
         "label": "Moonstone",
         "parts": [
           {
@@ -1585,7 +1585,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-t-e",
+        "id": "vial-t-willow",
         "label": "Willow",
         "parts": [
           {
@@ -1599,7 +1599,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-t-f",
+        "id": "vial-t-glasswing",
         "label": "Glasswing",
         "parts": [
           {
@@ -1637,7 +1637,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: Check both components in a candidate pair, then check the exact total.",
     "premixBottles": [
       {
-        "id": "vial-1-a",
+        "id": "vial-1-amber",
         "label": "Amber",
         "parts": [
           {
@@ -1651,7 +1651,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-e",
+        "id": "vial-1-ivy",
         "label": "Ivy",
         "parts": [
           {
@@ -1665,7 +1665,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-c",
+        "id": "vial-1-garnet",
         "label": "Garnet",
         "parts": [
           {
@@ -1679,7 +1679,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-f",
+        "id": "vial-1-frost",
         "label": "Frost",
         "parts": [
           {
@@ -1693,7 +1693,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-b",
+        "id": "vial-1-pearl",
         "label": "Pearl",
         "parts": [
           {
@@ -1707,7 +1707,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-d",
+        "id": "vial-1-flint",
         "label": "Flint",
         "parts": [
           {
@@ -1745,7 +1745,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: The height of a bottle is not its ratio. Read its ingredient amounts.",
     "premixBottles": [
       {
-        "id": "vial-2-d",
+        "id": "vial-2-moss",
         "label": "Moss",
         "parts": [
           {
@@ -1759,7 +1759,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-b",
+        "id": "vial-2-opal",
         "label": "Opal",
         "parts": [
           {
@@ -1773,7 +1773,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-f",
+        "id": "vial-2-reed",
         "label": "Reed",
         "parts": [
           {
@@ -1787,7 +1787,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-e",
+        "id": "vial-2-quartz",
         "label": "Quartz",
         "parts": [
           {
@@ -1801,7 +1801,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-a",
+        "id": "vial-2-tansy",
         "label": "Tansy",
         "parts": [
           {
@@ -1815,7 +1815,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-c",
+        "id": "vial-2-coral",
         "label": "Coral",
         "parts": [
           {
@@ -1853,7 +1853,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: Start from the final ratio and total; compare it against complete bottle sums.",
     "premixBottles": [
       {
-        "id": "vial-3-e",
+        "id": "vial-3-hazel",
         "label": "Hazel",
         "parts": [
           {
@@ -1867,7 +1867,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-b",
+        "id": "vial-3-birch",
         "label": "Birch",
         "parts": [
           {
@@ -1881,7 +1881,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-d",
+        "id": "vial-3-topaz",
         "label": "Topaz",
         "parts": [
           {
@@ -1895,7 +1895,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-a",
+        "id": "vial-3-fern",
         "label": "Fern",
         "parts": [
           {
@@ -1909,7 +1909,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-f",
+        "id": "vial-3-dew",
         "label": "Dew",
         "parts": [
           {
@@ -1923,7 +1923,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-c",
+        "id": "vial-3-slate",
         "label": "Slate",
         "parts": [
           {
@@ -1961,7 +1961,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-4-c",
+        "id": "vial-4-aster",
         "label": "Aster",
         "parts": [
           {
@@ -1975,7 +1975,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-a",
+        "id": "vial-4-jade",
         "label": "Jade",
         "parts": [
           {
@@ -1989,7 +1989,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-f",
+        "id": "vial-4-ash",
         "label": "Ash",
         "parts": [
           {
@@ -2003,7 +2003,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-e",
+        "id": "vial-4-clove",
         "label": "Clove",
         "parts": [
           {
@@ -2017,7 +2017,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-d",
+        "id": "vial-4-onyx",
         "label": "Onyx",
         "parts": [
           {
@@ -2031,7 +2031,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-b",
+        "id": "vial-4-sage",
         "label": "Sage",
         "parts": [
           {
@@ -2069,7 +2069,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-5-f",
+        "id": "vial-5-lark",
         "label": "Lark",
         "parts": [
           {
@@ -2083,7 +2083,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-d",
+        "id": "vial-5-elm",
         "label": "Elm",
         "parts": [
           {
@@ -2097,7 +2097,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-e",
+        "id": "vial-5-ruby",
         "label": "Ruby",
         "parts": [
           {
@@ -2111,7 +2111,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-b",
+        "id": "vial-5-dusk",
         "label": "Dusk",
         "parts": [
           {
@@ -2125,7 +2125,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-a",
+        "id": "vial-5-mint",
         "label": "Mint",
         "parts": [
           {
@@ -2139,7 +2139,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-c",
+        "id": "vial-5-beryl",
         "label": "Beryl",
         "parts": [
           {
@@ -2177,7 +2177,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-6-b",
+        "id": "vial-6-thyme",
         "label": "Thyme",
         "parts": [
           {
@@ -2191,7 +2191,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-6-c",
+        "id": "vial-6-silver",
         "label": "Silver",
         "parts": [
           {
@@ -2205,7 +2205,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-6-a",
+        "id": "vial-6-clover",
         "label": "Clover",
         "parts": [
           {
@@ -2219,7 +2219,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-6-f",
+        "id": "vial-6-jet",
         "label": "Jet",
         "parts": [
           {
@@ -2233,7 +2233,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-6-d",
+        "id": "vial-6-citrine",
         "label": "Citrine",
         "parts": [
           {
@@ -2247,7 +2247,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-6-e",
+        "id": "vial-6-briar",
         "label": "Briar",
         "parts": [
           {

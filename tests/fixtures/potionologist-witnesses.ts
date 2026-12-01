@@ -14,93 +14,93 @@ export const POTIONOLOGIST_WITNESSES:readonly PotionologistWitness[]=Object.free
   {
     "id": "potionologist-tutorial",
     "primary": [
-      "vial-t-a",
-      "vial-t-b"
+      "vial-t-cedar",
+      "vial-t-copper"
     ],
     "alternate": [
-      "vial-t-c",
-      "vial-t-d"
+      "vial-t-saffron",
+      "vial-t-moonstone"
     ],
-    "known": "vial-t-e",
-    "wrongVolume": "vial-t-f"
+    "known": "vial-t-willow",
+    "wrongVolume": "vial-t-glasswing"
   },
   {
     "id": "potionologist-1",
     "primary": [
-      "vial-1-a",
-      "vial-1-b"
+      "vial-1-amber",
+      "vial-1-pearl"
     ],
     "alternate": [
-      "vial-1-c",
-      "vial-1-d"
+      "vial-1-garnet",
+      "vial-1-flint"
     ],
-    "known": "vial-1-e",
-    "wrongVolume": "vial-1-f"
+    "known": "vial-1-ivy",
+    "wrongVolume": "vial-1-frost"
   },
   {
     "id": "potionologist-2",
     "primary": [
-      "vial-2-a",
-      "vial-2-b"
+      "vial-2-tansy",
+      "vial-2-opal"
     ],
     "alternate": [
-      "vial-2-c",
-      "vial-2-d"
+      "vial-2-coral",
+      "vial-2-moss"
     ],
-    "known": "vial-2-e",
-    "wrongVolume": "vial-2-f"
+    "known": "vial-2-quartz",
+    "wrongVolume": "vial-2-reed"
   },
   {
     "id": "potionologist-3",
     "primary": [
-      "vial-3-a",
-      "vial-3-b"
+      "vial-3-fern",
+      "vial-3-birch"
     ],
     "alternate": [
-      "vial-3-c",
-      "vial-3-d"
+      "vial-3-slate",
+      "vial-3-topaz"
     ],
-    "known": "vial-3-e",
-    "wrongVolume": "vial-3-f"
+    "known": "vial-3-hazel",
+    "wrongVolume": "vial-3-dew"
   },
   {
     "id": "potionologist-4",
     "primary": [
-      "vial-4-a",
-      "vial-4-b"
+      "vial-4-jade",
+      "vial-4-sage"
     ],
     "alternate": [
-      "vial-4-c",
-      "vial-4-d"
+      "vial-4-aster",
+      "vial-4-onyx"
     ],
-    "known": "vial-4-e",
-    "wrongVolume": "vial-4-f"
+    "known": "vial-4-clove",
+    "wrongVolume": "vial-4-ash"
   },
   {
     "id": "potionologist-5",
     "primary": [
-      "vial-5-a",
-      "vial-5-b"
+      "vial-5-mint",
+      "vial-5-dusk"
     ],
     "alternate": [
-      "vial-5-c",
-      "vial-5-d"
+      "vial-5-beryl",
+      "vial-5-elm"
     ],
-    "known": "vial-5-e",
-    "wrongVolume": "vial-5-f"
+    "known": "vial-5-ruby",
+    "wrongVolume": "vial-5-lark"
   },
   {
     "id": "potionologist-6",
     "primary": [
-      "vial-6-a",
-      "vial-6-b"
+      "vial-6-clover",
+      "vial-6-thyme"
     ],
     "alternate": [
-      "vial-6-c",
-      "vial-6-d"
+      "vial-6-silver",
+      "vial-6-citrine"
     ],
-    "known": "vial-6-e",
-    "wrongVolume": "vial-6-f"
+    "known": "vial-6-briar",
+    "wrongVolume": "vial-6-jet"
   }
 ].map(row=>Object.freeze({
   ...row,primary:Object.freeze(row.primary),alternate:Object.freeze(row.alternate),
