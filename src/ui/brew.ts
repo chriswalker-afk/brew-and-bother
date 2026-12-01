@@ -8,8 +8,8 @@ import {
 } from "../app/brew-session.ts";
 import type { BrewSession } from "../app/brew-session.ts";
 import type { Result } from "../domain/exact.ts";
-import { ACADEMY_C, academyRankOf, getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
-import { cancelPipSolution, confirmPipSolution, visibleAdditions, visiblePremixCombination, nextPipHint, pipHint,
+import { ACADEMY_C, ACADEMY_D, academyRankOf, getAcademyEncounter, ratioLabel, ratioNumbers, INGREDIENT_NAMES } from "../data/academy.ts";
+import { cancelPipSolution, confirmPipSolution, visibleAdditions, visiblePremixCombination, visibleMixedPlan, nextPipHint, pipHint,
   requestPipSolution, visibleSolution, nextAcademyEncounter } from "../app/academy.ts";
 import { academyRankHref, lessonHref } from "../app/preview.ts";
 
@@ -82,6 +82,7 @@ const INGREDIENTS = [
   { id: "elephant-breath", title: "Elephant's Breath", symbol: "☁", className: "violet" },
   { id: "echo-jelly", title: "Echo Jelly", symbol: "◈", className: "mint" },
   { id: ACADEMY_C, title: "Starfall Syrup", symbol: "✧", className: "starfall" },
+  { id: ACADEMY_D, title: "Moondew Nectar", symbol: "☾", className: "moondew" },
 ] as const;
 
 function outcomeText(session: BrewSession): string {
@@ -122,6 +123,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
   const isPremix = Boolean(getSession().config.premixOnly);
+  const isMixed = Boolean(getSession().config.mixedSources);
+  const hasRack = isPremix || isMixed;
+  const showAllParts = isMixed || (isPremix && getSession().config.catalogue.ingredients.length===3);
+  let shelf: "bottles"|"raw" = getSession().selectedIngredientId ? "raw" : "bottles";
   const isSeniorPremix = isPremix && getSession().config.catalogue.ingredients.length===3;
   const isSeniorWorker = getSession().config.encounterId.startsWith("senior-worker-");
   const isSenior = getSession().config.encounterId.startsWith("senior-") && !isSeniorWorker && !isPremix;
@@ -130,7 +135,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   if (isSenior || isWorker) scene.classList.add("brew-senior");
   if (isWorker) scene.classList.add("brew-worker");
   if (isSeniorWorker) scene.classList.add("brew-senior-worker");
-  if (isPremix) scene.classList.add("brew-potionologist");
+  if (hasRack) scene.classList.add("brew-potionologist");
+  if (isMixed) scene.classList.add("brew-master");
   if (isSeniorPremix) scene.classList.add("brew-senior-potionologist");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
@@ -141,13 +147,14 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   // measuring and serving redraws (no brief blank during new image decode).
   const starfallArt = getSession().config.catalogue.ingredients.some((item) =>
     item.id === ACADEMY_C) ? image("starfall-jar", "starfall-art") : null;
-  const pairArt = isApprentice || isSenior || isWorker ?
+  const pairArt = isApprentice || isSenior || isWorker || isMixed ?
     image("pair-dispenser", "tool-illustration") : null;
-  const threeScoopArt = isApprentice || isSenior || isWorker ?
+  const threeScoopArt = isApprentice || isSenior || isWorker || isMixed ?
     image("three-ml-scoop", "tool-illustration") : null;
-  const pressArt = isSenior || isWorker ?
+  const pressArt = isSenior || isWorker || isMixed ?
     image("starfall-press", "tool-illustration") : null;
-  const feedback = node("p", "brew-feedback", isPremix ?
+  const moonSpoonArt = isMixed ? image("moondew-spoon","tool-illustration") : null;
+  const feedback = node("p", "brew-feedback", isMixed ? "Use both shelves: inspect sealed bottles and prepare whole raw measures." : isPremix ?
     isSeniorPremix ? "Inspect all three named amounts, including zero. Select and pour entire sealed bottles only." :
     "Six corked bottles: inspect both ingredients, select one, then pour the entire bottle. Nothing may be split." :
     isWorker ?
@@ -170,7 +177,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     paragraph("Ingredients", labelOrder),
     paragraph("Ratio", ratioOrder.split(" : ").join(" parts : ") + " parts"),
     paragraph("Order", current.config.order.requestedTotalTicks + " mL total · " +
-      (isPremix ? "combine only whole sealed premixes" : "one complete bottle")),
+      (isMixed ? "whole sealed bottles + permitted raw measures" : isPremix ? "combine only whole sealed premixes" : "one complete bottle")),
     ...(current.config.startingMixture ? [
       paragraph("Already in cauldron", current.config.startingMixture.components.map((part) =>
         (INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId) +
@@ -198,6 +205,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       feedback.textContent = result.error.message;
     } else {
       update(result.value);
+      if(isMixed && action===confirmReset)shelf="bottles";
       feedback.textContent = confirmation;
     }
     repaint(focusId);
@@ -289,6 +297,18 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         note.append(node("strong","",isSeniorPremix ? "One legal complete-bottle set from a fresh rack: "+names.join(" + ")+". Other sets may work." : "One legal complete-bottle pair: "+
           names.join(" + ")+". Other pairs may also work."));
       }
+      const mixedAnswer=visibleMixedPlan(session);
+      if(mixedAnswer){
+        const names=mixedAnswer.bottles.map(id=>academySpec?.premixBottles?.find(b=>b.id===id)?.label??id);
+        note.append(node("strong","","One legal plan from a fresh rack:"),node("p","","Whole bottles: "+names.join(" + ")));
+        for(const step of mixedAnswer.raw){
+          const ingredient=INGREDIENT_NAMES[step.ingredientId as keyof typeof INGREDIENT_NAMES]??step.ingredientId;
+          const tool=session.config.tools.find(t=>t.id===step.toolId);
+          note.append(node("p","","Raw "+ingredient+": "+step.quantityTicks+" mL ("+
+            (tool?step.quantityTicks/tool.incrementTicks+" × "+tool.incrementTicks+" mL":"whole measures")+")"));
+        }
+        note.append(node("p","","Other legal mixed-source plans may work. Do not add this on top of your current brew."));
+      }
       const needed = visibleAdditions(session);
       if (needed) {
         note.append(node("strong", "", "Add to the starting cauldron (do not remove):"));
@@ -334,13 +354,30 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     const ingredients = INGREDIENTS.filter((ingredient) =>
       session.config.catalogue.ingredients.some((record) => record.id === ingredient.id));
     const left = node("div", "brew-zone brew-jars");
-    if(isPremix){
+    const showRack=isPremix||(isMixed&&shelf==="bottles");
+    scene.classList.toggle("master-raw-shelf",isMixed&&!showRack);
+    if(isMixed){
+      const tabs=node("nav","master-shelves");
+      tabs.setAttribute("aria-label","Choose physical source shelf");
+      for(const [kind,label] of [["bottles","Sealed rack"],["raw","Raw jars"]] as const){
+        const tab=button(label,"wood-button master-shelf","shelf-"+kind);
+        tab.setAttribute("aria-pressed",String(shelf===kind));
+        tab.disabled=session.resetPending;
+        tab.addEventListener("click",()=>{
+          shelf=kind;
+          repaint("shelf-"+kind);
+        });
+        tabs.append(tab);
+      }
+      left.append(tabs);
+    }
+    if(showRack){
       const heading=node("h2","zone-heading","The sealed bottle rack");
       heading.dataset.brewId="rack-heading";
       heading.tabIndex=-1;
       left.append(heading);
       const rack=node("div","premix-rack");
-      rack.setAttribute("aria-label","Six individually labelled sealed potion bottles");
+      rack.setAttribute("aria-label",isMixed?"Four individually labelled sealed potion bottles":"Six individually labelled sealed potion bottles");
       for(const source of session.workbench.bottles){
         const label=academySpec?.premixBottles?.find(x=>x.id===source.id)?.label ?? source.id;
         const bottle=button("","premix-bottle","bottle-"+source.id);
@@ -349,30 +386,30 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         bottle.setAttribute("aria-pressed",String(chosen));
         bottle.disabled=!source.available || session.phase!=="measuring" || session.resetPending;
         if(!source.available)bottle.classList.add("premix-consumed");
-        const listed=isSeniorPremix?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:source.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):source.mixture.components;
+        const listed=showAllParts?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:source.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):source.mixture.components;
         const sourceText=listed.map(part=>
           (INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES] ?? part.ingredientId)+
           " "+part.ticks+" mL"+(part.ticks===0?" (absent)":"")).join(", ");
         const shortText=listed.map(part=>
-          (part.ingredientId==="elephant-breath"?"E":part.ingredientId==="echo-jelly"?"J":"S")+part.ticks).join(" · ");
+          (part.ingredientId==="elephant-breath"?"E":part.ingredientId==="echo-jelly"?"J":part.ingredientId===ACADEMY_C?"S":"M")+part.ticks).join(" · ");
         bottle.setAttribute("aria-label",label+" sealed bottle, "+source.mixture.totalTicks+
           " millilitres: "+sourceText+(source.available?". Select to inspect.":". Already poured."));
         const originalArt=image("premix-bottle","premix-bottle-art");
-        const quantity=node("span","premix-bottle-quantity",isSeniorPremix?undefined:source.mixture.totalTicks+" mL · "+shortText);
-        if(isSeniorPremix)quantity.append(node("span","premix-bottle-total",source.mixture.totalTicks+" mL"),node("span","premix-bottle-parts",shortText));
+        const quantity=node("span","premix-bottle-quantity",showAllParts?undefined:source.mixture.totalTicks+" mL · "+shortText);
+        if(showAllParts)quantity.append(node("span","premix-bottle-total",source.mixture.totalTicks+" mL"),node("span","premix-bottle-parts",shortText));
         bottle.append(originalArt,
           node("span","premix-bottle-name",label),
           quantity,
           node("span","premix-bottle-status",source.available?(chosen?"Selected":"Sealed"):"Poured"));
         attach(bottle,current=>selectPremixBottle(current,source.id),
-          label+" selected: "+sourceText+". Pour the complete "+source.mixture.totalTicks+" mL when ready.",
+          isMixed ? label+" selected · "+source.mixture.totalTicks+" mL. Inspect the full label before pouring." : label+" selected: "+sourceText+". Pour the complete "+source.mixture.totalTicks+" mL when ready.",
           "bottle-"+source.id);
         rack.append(bottle);
       }
-      left.append(rack,note(isSeniorPremix?"E = Elephant’s Breath · J = Echo Jelly · S = Starfall Syrup":"E = Elephant’s Breath · J = Echo Jelly",
+      left.append(rack,note(isMixed?ingredients.map(i=>(i.id==="elephant-breath"?"E":i.id==="echo-jelly"?"J":i.id===ACADEMY_C?"S":"M")+" = "+i.title).join(" · "):isSeniorPremix?"E = Elephant’s Breath · J = Echo Jelly · S = Starfall Syrup":"E = Elephant’s Breath · J = Echo Jelly",
         "premix-rack-help"));
     }else{
-    left.append(node("h2", "zone-heading", "The ingredient shelf"));
+    left.append(node("h2", "zone-heading", isMixed?"The raw ingredient shelf":"The ingredient shelf"));
     const jars = node("div", "jar-row");
     for (const ingredient of ingredients) {
       const stock = session.workbench.stock.find((item) => item.ingredientId === ingredient.id)?.availableTicks ?? 0;
@@ -387,13 +424,13 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         node("span", "jar-neck"),
         jarBody,
         node("span", "jar-name", ingredient.title),
-        node("span", "jar-amount", stock + " mL left"),
+        node("span", "jar-amount", stock + " mL left"+(isMixed?" · "+session.workbench.tools.filter(t=>t.allowedIngredientIds.includes(ingredient.id)).map(t=>t.incrementTicks+" mL").join(" / ")+" tool":"")),
       );
       attach(jar, (current) => selectIngredient(current, ingredient.id),
         ingredient.title + " selected. Choose a measuring tool.", "jar-" + ingredient.id);
       jars.append(jar);
     }
-    left.append(jars, note(isWorker ?
+    left.append(jars, note(isMixed ? "Whole permitted measures only. Raw stock is limited." : isWorker ?
       "The cauldron is already part-filled. Only ADD whole permitted measures; the old liquid stays." :
       isSenior ?
       "Elephant pairs = 2 mL; Echo scoops = 3 mL; Starfall press = 4 mL. Tools vary by scroll." :
@@ -404,8 +441,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     }
     const middle = node("div", "brew-zone brew-middle");
     const prep = node("div", "prep-bench");
-    prep.append(node("h2", "zone-heading", isPremix ? "Whole-bottle pouring" : "Measuring glass"));
-    if(isPremix){
+    prep.append(node("h2", "zone-heading", showRack ? "Whole-bottle pouring" : "Measuring glass"));
+    if(showRack){
       const selected=session.workbench.bottles.find(x=>x.id===session.selectedBottleId);
       const label=selected?academySpec?.premixBottles?.find(x=>x.id===selected.id)?.label??selected.id:null;
       const station=node("div","premix-station");
@@ -416,7 +453,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         label?"Selected · "+label:"Select one corked bottle"));
       if(selected){
         ticket.append(node("p","premix-inspection-total",selected.mixture.totalTicks+" mL · sealed"));
-        const inspected=isSeniorPremix?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:selected.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):selected.mixture.components;
+        const inspected=showAllParts?ingredients.map(ingredient=>({ingredientId:ingredient.id,ticks:selected.mixture.components.find(c=>c.ingredientId===ingredient.id)?.ticks??0})):selected.mixture.components;
         for(const part of inspected){
           const name=INGREDIENT_NAMES[part.ingredientId as keyof typeof INGREDIENT_NAMES]??part.ingredientId;
           ticket.append(node("p","premix-inspection-component",name+" · "+part.ticks+" mL"+(part.ticks===0?" (absent)":"")));
@@ -453,12 +490,13 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       session.workbench.tools.filter((tool) =>
         tool.allowedIngredientIds.length === 0 ||
         tool.allowedIngredientIds.includes(session.selectedIngredientId!)) :
-      session.workbench.tools.slice(0, 2);
+      isMixed ? [] : session.workbench.tools.slice(0, 2);
     for (const spec of visibleTools) {
       const selected = session.selectedToolId === spec.id;
       const buttonText = spec.id === "pair" ? "Paired ampoules · 2 × 1 mL" :
         spec.id === "press4" ? "Starfall press · 4 mL" :
         spec.id === "star-spoon" ? "Starfall spoon · 2 mL" :
+        spec.id === "moon-spoon" ? "Moondew spoon · 2 mL" :
         spec.id === "dropper" ? "Dropper · " + spec.incrementTicks + " mL" :
         "Scoop · " + spec.incrementTicks + " mL";
       const select = button(buttonText, "wood-button tool-button", "tool-" + spec.id);
@@ -468,6 +506,8 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         select.replaceChildren(threeScoopArt, node("span", "tool-label", buttonText));
       } else if (spec.id === "press4" && pressArt) {
         select.replaceChildren(pressArt, node("span", "tool-label", buttonText));
+      } else if(spec.id==="moon-spoon"&&moonSpoonArt){
+        select.replaceChildren(moonSpoonArt,node("span","tool-label",buttonText));
       }
       select.setAttribute("aria-pressed", String(selected));
       select.disabled = !session.selectedIngredientId || session.phase !== "measuring" || session.resetPending;
@@ -545,7 +585,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       note(labelOrder, "order-ingredients"),
       note(ratioOrder, "order-ratio"),
       note(session.config.order.requestedTotalTicks + " mL total", "order-volume"),
-      ...(isPremix ? [note("Transfer whole premixes only", "order-starting")] : []),
+      ...(isMixed ? [note("Whole bottles + raw measures", "order-starting")] : isPremix ? [note("Transfer whole premixes only", "order-starting")] : []),
       ...(session.config.startingMixture ? [
         note("Cauldron pre-filled · add only", "order-starting"),
       ] : []),
@@ -648,7 +688,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         "Confirm restarting Academy scroll" : "Confirm starting a fresh practice brew");
       shade.setAttribute("aria-modal", "true");
       shade.append(node("p", "reset-question", academySpec ?
-        isPremix ? "Discard this attempt and restore all six sealed premix bottles?" :
+        isMixed ? "Discard this attempt and restore all four sealed bottles and raw stock?" : isPremix ? "Discard this attempt and restore all six sealed premix bottles?" :
         "Discard this Academy attempt and refill the jars? A fresh attempt begins." :
         "Discard this practice brew and refill the jars?"));
       const keep = button("Keep brewing", "wood-button", "keep");
@@ -656,9 +696,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         "commit-button", "confirm");
       attach(keep, cancelReset, "Your current brew is unchanged.", "reset");
       attach(clear, confirmReset,
-        isPremix ? "Six sealed bottles restored; a fresh attempt begins." :
+        isMixed ? "All four sealed bottles and raw stock restored." : isPremix ? "Six sealed bottles restored; a fresh attempt begins." :
           "Fresh practice brew; the jars have been refilled.",
-        isPremix ? "rack-heading" : "jar-elephant-breath");
+        hasRack ? "rack-heading" : "jar-elephant-breath");
       shade.append(keep, clear);
       // Alertdialog-style keyboard trap: Escape cancels, Tab wraps, and focus
       // returns to the reset control after a cancellation.
