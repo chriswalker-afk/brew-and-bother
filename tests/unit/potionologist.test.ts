@@ -20,7 +20,7 @@ import {
   selectTool, selectUses, pourMeasure, skipReaction,
 } from "../../src/app/brew-session.ts";
 import type { BrewSession } from "../../src/app/brew-session.ts";
-import { addMixtures, createMixture, emptyMixture, exactShare, sameMixture } from "../../src/domain/exact.ts";
+import { addMixtures, createMixture, exactShare, sameMixture } from "../../src/domain/exact.ts";
 import type { Result } from "../../src/domain/exact.ts";
 import { createWorkbench, newWorkbench, transferWholeBottle } from "../../src/domain/equipment.ts";
 import { POTIONOLOGIST_WITNESSES } from "../fixtures/potionologist-witnesses.ts";

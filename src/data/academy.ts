@@ -4,7 +4,7 @@
  * Legal constructive witnesses live solely in tests/fixtures/academy-witnesses.ts.
  */
 import { addMixtures, canonicalRatio, createMixture, exactShare, failure, isId, isRecord, isTicks, requiredAdditions, sameMixture, success } from "../domain/exact.ts";
-import type { Component, RatioPart, Result } from "../domain/exact.ts";
+import type { Component, Mixture, RatioPart, Result } from "../domain/exact.ts";
 import { planToolUses } from "../domain/equipment.ts";
 import type { ToolSpec } from "../domain/equipment.ts";
 
@@ -2276,8 +2276,8 @@ export function validatePotionologistEncounter(raw: unknown): Result<Potionologi
     (raw.kind !== "tutorial" && raw.kind !== "challenge") ||
     !shortLabel(raw.title) || !shortLabel(raw.customer) ||
     !shortLabel(raw.prompt) || !shortLabel(raw.starterLine) ||
-    !Number.isSafeInteger(raw.starterLevel) || raw.starterLevel < 0 ||
-    raw.starterLevel > 4 || !isTicks(raw.targetTicks,false)) {
+    !Number.isSafeInteger(raw.starterLevel) || (raw.starterLevel as number) < 0 ||
+    (raw.starterLevel as number) > 4 || !isTicks(raw.targetTicks,false)) {
     return failure("MALFORMED", "Potionologist scroll needs strict labels, positive integer total and six sealed bottles.");
   }
   if (!Array.isArray(raw.parts) || raw.parts.length !== 2 ||
