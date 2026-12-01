@@ -5,21 +5,23 @@ import type { AcademyRank } from "../data/academy.ts";
 export const preview = Object.freeze({
   title: "Brew & Bother",
   subtitle: "A most peculiar potion shop",
-  status: "Development preview · PR10",
-  message: "Practice brewing and seven Academy ranks are open; campaign coming later.",
+  status: "Development preview · PR11",
+  message: "Practice brewing and eight Academy ranks are open; campaign coming later.",
   tagline: "Measure carefully. Brew boldly. Expect the unexpected.",
-  next: "Next: Senior Potionologist three-part sealed premix combinations.",
+  next: "Next: Master Alchemist mixed raw ingredients and sealed premixes.",
 });
 export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson";
 export function academyRankHref(rank: AcademyRank): string {
-  return rank === "potionologist" ? "#academy/potionologist" :
+  return rank === "senior-potionologist" ? "#academy/senior-potionologist" :
+    rank === "potionologist" ? "#academy/potionologist" :
     rank === "senior-potion-worker" ? "#academy/senior-potion-worker" :
     rank === "potion-worker" ? "#academy/potion-worker" :
     rank === "senior-apprentice" ? "#academy/senior-apprentice" :
     rank === "apprentice" ? "#academy/apprentice" : rank === "crafter" ? "#academy/crafter" : "#academy";
 }
 export function academyRankFromHash(hash: string): AcademyRank {
-  return hash === "#academy/potionologist" ? "potionologist" :
+  return hash === "#academy/senior-potionologist" ? "senior-potionologist" :
+    hash === "#academy/potionologist" ? "potionologist" :
     hash === "#academy/senior-potion-worker" ? "senior-potion-worker" :
     hash === "#academy/potion-worker" ? "potion-worker" :
     hash === "#academy/senior-apprentice" ? "senior-apprentice" :
@@ -37,7 +39,7 @@ export function sceneFromHash(hash: string): Scene {
   if (hash === "#brew") return "brew";
   if (hash === "#academy" || hash === "#academy/crafter" || hash === "#academy/apprentice" ||
       hash === "#academy/senior-apprentice" || hash === "#academy/potion-worker" ||
-      hash === "#academy/senior-potion-worker" || hash === "#academy/potionologist" ||
+      hash === "#academy/senior-potion-worker" || hash === "#academy/potionologist" || hash === "#academy/senior-potionologist" ||
       (hash.startsWith("#lesson/") && !academyEncounterFromHash(hash))) {
     return "academy";
   }

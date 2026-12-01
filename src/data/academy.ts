@@ -7,11 +7,12 @@ import { addMixtures, canonicalRatio, createMixture, exactShare, failure, isId, 
 import type { Component, Mixture, RatioPart, Result } from "../domain/exact.ts";
 import { planToolUses } from "../domain/equipment.ts";
 import type { ToolSpec } from "../domain/equipment.ts";
+import { wholeBottleSets } from "../domain/premix.ts";
 
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker" | "potionologist";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker" | "potionologist" | "senior-potionologist";
 export type WorkerEquipment = "fine" | "paired" | "press" | "mixed";
 export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
@@ -2371,17 +2372,1006 @@ const validatedPotionologist=validatePotionologistCollection(POTIONOLOGIST_INPUT
 if(!validatedPotionologist.ok)throw new Error("Invalid PR10 Potionologist data: "+validatedPotionologist.error.message);
 export const POTIONOLOGIST_ENCOUNTERS=validatedPotionologist.value;
 
+/** PR11 authored source contents only. No preferred sets or answer paths. */
+const SENIOR_PREMIX_INPUT:readonly unknown[]=[
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-tutorial",
+    "index": 0,
+    "kind": "tutorial",
+    "title": "Pip's Three-Bottle Shelf",
+    "customer": "Pip introduces an enchanted shelf of sealed mixtures",
+    "prompt": "Inspect each label, including absent ingredients. Add only whole sealed bottles.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 1
+      }
+    ],
+    "targetTicks": 12,
+    "starterLevel": 4,
+    "starterLine": "Pip: Each bottle may contain just two of the three ingredients. Treat the missing amount as zero.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-0-clover",
+        "label": "Clover",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-0-dawn",
+        "label": "Dawn",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-0-iris",
+        "label": "Iris",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-0-mica",
+        "label": "Mica",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-0-rose",
+        "label": "Rose",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-0-yew",
+        "label": "Yew",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-1",
+    "index": 1,
+    "kind": "challenge",
+    "title": "The Velvet Mole",
+    "customer": "A mole with a tiny velvet waistcoat",
+    "prompt": "Find the exact named quantities; a missing ingredient in one bottle is not a mistake.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 15,
+    "starterLevel": 3,
+    "starterLine": "Pip: Find the required amount of each named ingredient before combining.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-1-fennel",
+        "label": "Fennel",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-1-sable",
+        "label": "Sable",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-1-grove",
+        "label": "Grove",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-1-moth",
+        "label": "Moth",
+        "parts": [
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-1-rime",
+        "label": "Rime",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 6
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-1-jasper",
+        "label": "Jasper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-2",
+    "index": 2,
+    "kind": "challenge",
+    "title": "The Moonlit Tortoise",
+    "customer": "A tortoise polishing a moonlit shell",
+    "prompt": "Compare the three ingredient sums as well as the total.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 1
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 18,
+    "starterLevel": 2,
+    "starterLine": "Pip: Add each named component separately and check the total.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-2-linen",
+        "label": "Linen",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-2-pine",
+        "label": "Pine",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 8
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-2-ochre",
+        "label": "Ochre",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-2-lilac",
+        "label": "Lilac",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-2-dune",
+        "label": "Dune",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-2-holly",
+        "label": "Holly",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-3",
+    "index": 3,
+    "kind": "challenge",
+    "title": "The Singing Lantern",
+    "customer": "A lantern that insists on singing",
+    "prompt": "Two bottles may work, or more bottles may make the same mixture.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 1
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 18,
+    "starterLevel": 1,
+    "starterLine": "Pip: Compare possible sets of whole bottles.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-3-aloe",
+        "label": "Aloe",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-3-flax",
+        "label": "Flax",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-3-mallow",
+        "label": "Mallow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-3-cairn",
+        "label": "Cairn",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 8
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-3-silt",
+        "label": "Silt",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-3-lichen",
+        "label": "Lichen",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-4",
+    "index": 4,
+    "kind": "challenge",
+    "title": "The Cloud Collector",
+    "customer": "A collector of miniature clouds",
+    "prompt": "Choose complete bottles whose component sums meet the order.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 24,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-4-brass",
+        "label": "Brass",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-4-briar",
+        "label": "Briar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 9
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-4-myrtle",
+        "label": "Myrtle",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-4-sorrel",
+        "label": "Sorrel",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-4-talc",
+        "label": "Talc",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 8
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-4-juniper",
+        "label": "Juniper",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-5",
+    "index": 5,
+    "kind": "challenge",
+    "title": "The Fox's Masquerade",
+    "customer": "A fox attending a midnight masquerade",
+    "prompt": "Read the whole rack before deciding how many bottles to use.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 28,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-5-acorn",
+        "label": "Acorn",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-5-kelp",
+        "label": "Kelp",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-5-lotus",
+        "label": "Lotus",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-5-nettle",
+        "label": "Nettle",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-5-sand",
+        "label": "Sand",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 7
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-5-thistle",
+        "label": "Thistle",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 7
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rank": "senior-potionologist",
+    "id": "senior-potionologist-6",
+    "index": 6,
+    "kind": "challenge",
+    "title": "The Astral Cauldron",
+    "customer": "A goblin astronomer preparing a constellation",
+    "prompt": "The recipe uses reversed names and equivalent ratio parts. Work independently.",
+    "parts": [
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 10
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 6
+      }
+    ],
+    "targetTicks": 30,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "sr-vial-6-aspen",
+        "label": "Aspen",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-6-dill",
+        "label": "Dill",
+        "parts": [
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 10
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-6-gorse",
+        "label": "Gorse",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-6-haze",
+        "label": "Haze",
+        "parts": [
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-6-peat",
+        "label": "Peat",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "sr-vial-6-wren",
+        "label": "Wren",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 9
+          }
+        ]
+      }
+    ]
+  }
+];
+export interface SeniorPotionologistEncounter extends AcademyEncounter {
+  readonly rank:"senior-potionologist";
+  readonly premixBottles:readonly PremixBottleDefinition[];
+}
+const premixIngredients:readonly string[]=Object.freeze([ACADEMY_A,ACADEMY_B,ACADEMY_C]);
+export function validateSeniorPotionologistEncounter(raw:unknown):Result<SeniorPotionologistEncounter>{
+  if(!isRecord(raw)||!hasFields(raw,["rank","id","index","kind","title","customer","prompt","parts","targetTicks","starterLevel","starterLine","premixBottles"])||
+    raw.rank!=="senior-potionologist"||!isId(raw.id)||!Number.isSafeInteger(raw.index)||
+    (raw.index as number)<0||(raw.index as number)>6||raw.id!=="senior-potionologist-"+(raw.index===0?"tutorial":raw.index)||
+    raw.kind!==(raw.index===0?"tutorial":"challenge")||!shortLabel(raw.title)||!shortLabel(raw.customer)||
+    !shortLabel(raw.prompt)||!shortLabel(raw.starterLine)||!Number.isSafeInteger(raw.starterLevel)||
+    (raw.starterLevel as number)<0||(raw.starterLevel as number)>4||!isTicks(raw.targetTicks,false))
+    return failure("MALFORMED","Invalid Senior Potionologist scroll.");
+  if(!Array.isArray(raw.parts)||raw.parts.length!==3||raw.parts.some((p:unknown)=>!isRecord(p)||
+    !hasFields(p,["ingredientId","parts"])||typeof p.ingredientId!=="string"||!premixIngredients.includes(p.ingredientId)||
+    !isTicks(p.parts,false)||p.parts>20)||new Set(raw.parts.map((p:RatioPart)=>p.ingredientId)).size!==3)
+    return failure("MALFORMED","Three different positive named ratio parts are required.");
+  const ratio=canonicalRatio("ml",raw.parts); if(!ratio.ok)return ratio;
+  const target=exactShare(ratio.value,raw.targetTicks);if(!target.ok)return target;
+  if(target.value.totalTicks>30||target.value.components.some(p=>p.ticks>20))return failure("UNATTAINABLE","Order exceeds cauldron capacity.");
+  if(target.value.components.every(p=>p.ticks===target.value.components[0]!.ticks))return failure("AMBIGUOUS_RECIPE","The 1:1:1 alternative effect cannot be the target.");
+  if(!Array.isArray(raw.premixBottles)||raw.premixBottles.length!==6)return failure("MALFORMED","Six sealed source bottles required.");
+  const bottles:PremixBottleDefinition[]=[];
+  const sources:{id:string;mixture:Mixture}[]=[];
+  let omitted=false,complete=false,known=false,wrongVolume=false;
+  for(const item of raw.premixBottles){
+    if(!isRecord(item)||!hasFields(item,["id","label","parts"])||!isId(item.id)||!shortLabel(item.label)||
+      !/^[A-Z][a-z]{1,14}$/.test(item.label)||item.id!=="sr-vial-"+raw.index+"-"+item.label.toLowerCase()||
+      !Array.isArray(item.parts)||item.parts.length<2||item.parts.length>3||item.parts.some((p:unknown)=>
+      !isRecord(p)||!hasFields(p,["ingredientId","ticks"])||typeof p.ingredientId!=="string"||!premixIngredients.includes(p.ingredientId)||
+      !isTicks(p.ticks,false)||p.ticks>20)||new Set(item.parts.map((p:Component)=>p.ingredientId)).size!==item.parts.length)
+      return failure("MALFORMED","Each sealed bottle needs two or three positive named whole mL components and a label-derived ID.");
+    if(bottles.some(b=>b.id===item.id||b.label===item.label))return failure("DUPLICATE_ID","Repeated source bottle or label.");
+    const mixture=createMixture("ml",item.parts);if(!mixture.ok)return mixture;
+    if(mixture.value.totalTicks>30)return failure("UNATTAINABLE","Source exceeds cauldron capacity.");
+    if(sources.some(s=>sameMixture(s.mixture,mixture.value)))return failure("MALFORMED","Duplicate source composition.");
+    omitted||=mixture.value.components.length===2;complete||=mixture.value.components.length===3;
+    known||=mixture.value.components.length===3&&mixture.value.components.every(c=>c.ticks===mixture.value.components[0]!.ticks);
+    const key=canonicalRatio("ml",mixture.value.components.map(c=>({ingredientId:c.ingredientId,parts:c.ticks})));
+    wrongVolume||=key.ok&&key.value.key===ratio.value.key&&mixture.value.totalTicks!==target.value.totalTicks;
+    bottles.push(Object.freeze({id:item.id,label:item.label,parts:mixture.value.components}));
+    sources.push({id:item.id,mixture:mixture.value});
+  }
+  if(!omitted||!complete||!known||!wrongVolume||wholeBottleSets(sources,target.value).length<2)
+    return failure("UNATTAINABLE","Each rack needs incomplete and complete premixes, alternate effect, wrong-volume source and two distinct valid whole-bottle sets.");
+  return success(Object.freeze({rank:"senior-potionologist",id:raw.id,index:raw.index as number,kind:raw.index===0?"tutorial" as const:"challenge" as const,
+    title:raw.title,customer:raw.customer,prompt:raw.prompt,targetTicks:raw.targetTicks,starterLevel:raw.starterLevel as number,
+    starterLine:raw.starterLine,parts:Object.freeze(raw.parts.map((p:RatioPart)=>Object.freeze({ingredientId:p.ingredientId,parts:p.parts}))),premixBottles:Object.freeze(bottles)}));
+}
+export function validateSeniorPotionologistCollection(raw:unknown):Result<readonly SeniorPotionologistEncounter[]>{
+  if(!Array.isArray(raw)||raw.length!==7)return failure("MALFORMED","One tutorial and six independent Senior Potionologist challenges required.");
+  const result:SeniorPotionologistEncounter[]=[],ratios=new Set<string>(),labels=new Set<string>(),layouts=new Set<string>();
+  let tripleOnly=0,mixedSets=0;
+  for(let i=0;i<raw.length;i++){
+    const validated=validateSeniorPotionologistEncounter(raw[i]);if(!validated.ok)return validated;
+    const spec=validated.value;
+    if(spec.index!==i)return failure("MALFORMED","Senior Potionologist scroll order is invalid.");
+    const ratio=canonicalRatio("ml",spec.parts);if(!ratio.ok)return ratio;
+    if(ratios.has(ratio.value.key))return failure("AMBIGUOUS_RECIPE","Repeated canonical ratio.");ratios.add(ratio.value.key);
+    const target=exactShare(ratio.value,spec.targetTicks);if(!target.ok)return target;
+    const sources:{id:string;mixture:Mixture}[]=[];
+    for(const bottle of spec.premixBottles){
+      if(labels.has(bottle.label))return failure("DUPLICATE_ID","Repeated printed name across scrolls.");labels.add(bottle.label);
+      const mixture=createMixture("ml",bottle.parts);if(!mixture.ok)return mixture;sources.push({id:bottle.id,mixture:mixture.value});
+    }
+    const sets=wholeBottleSets(sources,target.value);
+    const layout=sets.map(ids=>ids.map(id=>sources.findIndex(s=>s.id===id)).sort((a,b)=>a-b).join(",")).sort().join("|");
+    if(layouts.has(layout))return failure("MALFORMED","Repeated qualifying bottle positions.");layouts.add(layout);
+    if(sets.every(ids=>ids.length>=3))tripleOnly++;
+    if(sets.some(ids=>ids.length===2)&&sets.some(ids=>ids.length>=3))mixedSets++;
+    result.push(spec);
+  }
+  if(tripleOnly<2||mixedSets<2||result.map(s=>s.starterLevel).join(",")!=="4,3,2,1,0,0,0")
+    return failure("MALFORMED","Require faded hints, varied pair/triple sets and two genuine three-or-more-bottle challenges.");
+  return success(Object.freeze(result));
+}
+const validatedSeniorPremix=validateSeniorPotionologistCollection(SENIOR_PREMIX_INPUT);
+if(!validatedSeniorPremix.ok)throw Error("Invalid PR11 authoring: "+validatedSeniorPremix.error.message);
+export const SENIOR_POTIONOLOGIST_ENCOUNTERS=validatedSeniorPremix.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS, ...POTIONOLOGIST_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS, ...POTIONOLOGIST_ENCOUNTERS, ...SENIOR_POTIONOLOGIST_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "potionologist" ? "potionologist" :
+  return spec.rank === "senior-potionologist" ? "senior-potionologist" :
+    spec.rank === "potionologist" ? "potionologist" :
     spec.rank === "senior-potion-worker" ? "senior-potion-worker" :
     spec.rank === "potion-worker" ? "potion-worker" :
     spec.rank === "senior-apprentice" ? "senior-apprentice" :
     spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "potionologist" ? POTIONOLOGIST_ENCOUNTERS :
+  return rank === "senior-potionologist" ? SENIOR_POTIONOLOGIST_ENCOUNTERS :
+    rank === "potionologist" ? POTIONOLOGIST_ENCOUNTERS :
     rank === "senior-potion-worker" ? SENIOR_WORKER_ENCOUNTERS :
     rank === "potion-worker" ? WORKER_ENCOUNTERS :
     rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :

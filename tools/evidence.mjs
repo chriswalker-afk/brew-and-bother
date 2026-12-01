@@ -51,6 +51,7 @@ const states = [
   "potionologist-hint-4", "potionologist-answer-confirm", "potionologist-revealed", "potionologist-assisted",
   "potionologist-retry", "potionologist-reset-restored", "potionologist-unknown-effect", "potionologist-known-effect",
   "potionologist-wrong-volume", "potionologist-keyboard-selected", "potionologist-keyboard-poured", "potionologist-overfull-rejected",
+  "senior-potionologist-selector", "senior-potionologist-selector-focus", "senior-potionologist-tutorial", "senior-potionologist-rack-sealed", "senior-potionologist-book", "senior-potionologist-tutorial-pip", "senior-potionologist-missing-component", "senior-potionologist-selected-bottle", "senior-potionologist-pouring", "senior-potionologist-poured-bottle", "senior-potionologist-three-source-in-progress", "senior-potionologist-alternative-solution", "senior-potionologist-lesson-independent", "senior-potionologist-mastered-selector", "senior-potionologist-hint-1", "senior-potionologist-hint-4", "senior-potionologist-answer-confirm", "senior-potionologist-revealed", "senior-potionologist-assisted", "senior-potionologist-retry", "senior-potionologist-reset-restored", "senior-potionologist-unknown-effect", "senior-potionologist-known-effect", "senior-potionologist-wrong-volume", "senior-potionologist-wrong-ratio-exact-total", "senior-potionologist-keyboard-selected", "senior-potionologist-keyboard-poured", "senior-potionologist-overfull-rejected",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();

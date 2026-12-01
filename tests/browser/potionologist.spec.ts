@@ -31,7 +31,7 @@ async function selector(page: Page, touch: boolean): Promise<void> {
   await expect(page.locator(".academy-card")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Senior Apprentice · 3 restricted parts" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Potion Worker · additive adjustments" })).toBeVisible();
-  await expect(page.locator(".academy-rank-link")).toHaveCount(7);
+  await expect(page.locator(".academy-rank-link")).toHaveCount(8);
 }
 
 async function enter(page:Page,id:string,touch:boolean,fresh=true):Promise<void>{
@@ -152,7 +152,7 @@ test("seven illustrated full-bottle scrolls, alternate correct pair and six othe
   const errors:string[]=[];
   page.on("pageerror",err=>errors.push(err.message));
   await selector(page,touch);
-  await expect(page.locator(".academy-rank-link")).toHaveCount(7);
+  await expect(page.locator(".academy-rank-link")).toHaveCount(8);
   await expect(page.getByTestId("academy-progress")).toHaveText(
     "0 of 6 independent badges · 0 of 7 tasks completed");
   await inspect(page,portrait);
