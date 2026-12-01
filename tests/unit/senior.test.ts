@@ -52,7 +52,7 @@ test("four independent open Academy ranks, one Senior tutorial and six unique co
   assert.equal(CRAFTER_ENCOUNTERS.length, 7);
   assert.equal(APPRENTICE_ENCOUNTERS.length, 7);
   assert.equal(SENIOR_ENCOUNTERS.length, 7);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 42);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 49);
   assert.deepEqual(SENIOR_ENCOUNTERS.map(x => x.id), [
     "senior-tutorial", "senior-1", "senior-2", "senior-3",
     "senior-4", "senior-5", "senior-6",
@@ -345,7 +345,7 @@ test("Pip's different three-tool analogy has no target answer until explicit fif
 
 test("four ranks have isolated in-memory mastery, assisted retry, idempotent exact credit", () => {
   let progress=newAcademyProgress();
-  assert.equal(progress.records.length,42);
+  assert.equal(progress.records.length,49);
   const independent=serve("senior-2",SENIOR_WITNESSES[2]!.actions);
   progress=value(recordAcademyResult(progress,independent));
   assert.equal(academyRecord(progress,"senior-2")?.independentlyMastered,true);

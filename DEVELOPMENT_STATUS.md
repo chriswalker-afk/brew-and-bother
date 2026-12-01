@@ -1,45 +1,40 @@
 # Brew & Bother — persistent development status
 
-## PR09 — Senior Potion Worker advanced three-part adjustments (acceptance pending)
+## PR10 — Potionologist whole-bottle premix combination (acceptance PENDING)
 
-**Verified starting PR08 main:** `ffab9655a39d0281cf5b2ef0f23e7286c952ea76`,
-accepted tree `79efe80a2dea8624499e07e9fc03b93413b7b33f`.
-Prior [PR08 final handover 7273368886](https://github.com/chriswalker-afk/brew-and-bother/pull/9#issuecomment-7273368886)
-and [PR08 original graphical/CI acceptance 7273356550](https://github.com/chriswalker-afk/brew-and-bother/pull/9#issuecomment-7273356550).
+Starting from verified PR09 merged main `f7e339d76301894afaaaa2c4ba7b9a3fb11be897`,
+tree `8764c3e7cbd536f59557d861da104e0b71d72261`.
+Read [PR09 final handover 7298822763](https://github.com/chriswalker-afk/brew-and-bother/pull/10#issuecomment-7298822763)
+and [PR09 acceptance 7298811746](https://github.com/chriswalker-afk/brew-and-bother/pull/10#issuecomment-7298811746).
 
-**Branch**: `pr09-senior-potion-worker-three-part-additions`.
-This stage is **acceptance pending** until the PR has exact-head
-six-job CI proof, full screenshot manifest verification and actual
-visual signoff. Do not imply a merge, production HTTPS or resolved
-graphic issues from source-only tests. Record the final SHA, tree,
-job IDs, PNG artifact IDs, inspected 844×390 and 390×844 original
-screenshots, any defects/fixes, merge verification and follow-on
-prompt in persistent PR comments.
+Branch `pr10-potionologist-whole-bottle-premixes`. This record is
+**acceptance pending**, not a claim of green CI, merged main or live HTTPS.
+Update PR conversation with exact proposed head, six-job CI, all
+original PNG/manifest hashes, real graphical inspection per viewport,
+outstanding defects, expected-head merge and final verified main tree.
 
-Scope: sixth fully isolated Academy rank = one tutorial, six
-independently reachable **three-part** prefilled adjustments.
-All old components conserved, one task has initially **zero**
-Starfall and an explicit named cauldron reading, six tasks need
-a changed starting ratio, reversed unreduced notation, 7mL Echo
-made from 3+2+2, 6mL Starfall made from 4+2, and 30mL maximum
-target. Reuse only existing original equipment, PR02 exact
-`requiredAdditions`, strictly validated immutable preloading,
-ingredient-specific `planToolUses` and real physical pours.
-Test-only witnesses: 7 initial plus 7 legal alternate physical paths.
-No runtime authored target amounts/intended actions, subtraction,
-rounding, persistence, accounts, economy or campaign.
-Keep fading optional Pip support and independently recorded mastery
-for all 6×7=42 Academy encounters.
+Seventh independent Academy rank **Potionologist**: guided tutorial
+and six two-part exact full-premix-bottle challenges; six labelled
+sealed sources per order, two distinct legally successful whole-pair
+choices, known-effect distractor and right-ratio/wrong-volume source.
+No raw tools, partial/duplicate poured bottle or silent inventory
+change. Strict mathematical authoring/proofs, PR02 atomic
+`transferWholeBottle` and `addMixtures`, 20mL ingredient and 30mL
+cauldron limit, independent consumed-bottle conservation audit.
+Original illustrated vial and real inspection-to-commit controls,
+seven-rank Academy selector, isolated six medal mastery, fading Pip,
+confirmed assisted solution, keyboard/touch/reduced motion and
+no early answer leakage.
 
-**Inherited mandatory gates:** 137 unit tests, 130 browser journeys,
-540 original-resolution screenshot PNGs and every PR00–PR08
-invariant/art/viewport. New goal: 4 browser journeys per viewport,
-24 Senior Worker screenshot states per viewport; **150 browser
-journeys, 660 full-resolution PNGs** across 1440×900, 1280×720,
-1024×768, 844×390 and 390×844. All exact-head screenshot source
-SHA, original PNG, dimensions and individual SHA-256 must pass
-and priority compact/portrait visuals must be reviewed.
+Inherited mandatory gates: all **157 unit tests, 150 browser
+journeys, 660 PNGs** across five accepted viewports. New goals:
+all seven exact legal witness paths and seven alternate sets,
+negative/atomic tests, four new browser journeys per viewport
+and 25 new screenshot states per viewport (including the actual mid-pour illustration): expected **170 browser
+journeys, 785 original-resolution PNGs** after passing CI.
+Prioritise 844×390 and 390×844 actual original graphical inspection.
+Do not merge until six exact-head CI jobs, byte-verified PNG hashes
+and human graphical acceptance all pass.
 
-**Next stage:** docs/PR10.md — Potionologist two-part sealed full
-premix bottle combination, **plan only**. Do not implement PR10
-inside PR09.
+**Next phase plan only:** docs/PR11.md — Senior Potionologist
+three-part whole sealed premix combinations. Do NOT implement in PR10.

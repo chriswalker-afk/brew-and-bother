@@ -5,7 +5,7 @@
  */
 import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
 import type { Catalogue, Order, OrderVerdict } from "../domain/catalogue.ts";
-import { exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
+import { addMixtures, exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
 import { addWithTool, newWorkbench, preloadStartingMixture, planToolUses, transferWholeBottle } from "../domain/equipment.ts";
 import type { Bottle, StockEntry, ToolSpec, Workbench } from "../domain/equipment.ts";
@@ -58,6 +58,8 @@ export interface BrewConfig {
   readonly bottles: readonly Bottle[];
   /** PR08 pre-existing potion, with raw stock charged exactly once on setup. */
   readonly startingMixture?: Mixture;
+  /** PR10: sealed full premixes are the ONLY measuring apparatus. */
+  readonly premixOnly?: boolean;
 }
 export type BrewPhase = "measuring" | "bottled" | "resolved";
 export interface BrewSession {
@@ -72,6 +74,7 @@ export interface BrewSession {
   readonly workbench: Workbench;
   readonly selectedIngredientId: string | null;
   readonly selectedToolId: string | null;
+  readonly selectedBottleId: string | null;
   readonly toolUses: number;
   readonly bottled: Mixture | null;
   readonly verdict: OrderVerdict | null;
@@ -104,6 +107,29 @@ export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): Brew
   required(validateOrder(config.catalogue, config.order));
   const empty = required(newWorkbench("ml", config.tools, config.stock, config.bottles));
   let workbench = empty;
+  if (config.premixOnly) {
+    if(config.mode!=="academy" || config.startingMixture ||
+       config.tools.length!==0 || config.stock.length!==0 ||
+       workbench.bottles.length!==6) {
+      throw new Error("Potionologist scroll must have six sealed premixes and no raw measurement tools.");
+    }
+    const recipe=config.catalogue.recipes.find(x=>x.id===config.order.recipeId);
+    if(!recipe) throw new Error("Potionologist target recipe is missing.");
+    const target=required(exactShare(recipe.ratio,config.order.requestedTotalTicks));
+    if(target.totalTicks>30 || target.components.some(x=>x.ticks>20))
+      throw new Error("Potionologist target exceeds cauldron capacity.");
+    let combinations=0;
+    for(let i=0;i<workbench.bottles.length;i++){
+      const first=workbench.bottles[i]!;
+      if(!first.available) throw new Error("Potionologist premixes must begin sealed.");
+      if(first.mixture.totalTicks>30)throw new Error("Bottle exceeds cauldron capacity.");
+      for(let j=i+1;j<workbench.bottles.length;j++){
+        const sum=addMixtures(first.mixture,workbench.bottles[j]!.mixture);
+        if(sum.ok && sameMixture(sum.value,target))combinations++;
+      }
+    }
+    if(combinations<2)throw new Error("Potionologist authoring requires two legal whole-bottle solutions.");
+  }
   if (config.startingMixture) {
     const recipe = config.catalogue.recipes.find((item) =>
       item.id === config.order.recipeId);
@@ -121,7 +147,7 @@ export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): Brew
   }
   return Object.freeze({
     config, attemptNumber, phase: "measuring", workbench,
-    selectedIngredientId: null, selectedToolId: null, toolUses: 1,
+    selectedIngredientId: null, selectedToolId: null, selectedBottleId: null, toolUses: 1,
     bottled: null, verdict: null, servedCount: 0,
     resetPending: false, reactionSkipped: false,
     hintStep: 0, assisted: false, solutionPending: false,
@@ -152,6 +178,7 @@ function allowed(session: BrewSession, phase: BrewPhase = "measuring"): Result<t
 export function selectIngredient(state: BrewSession, ingredientId: string): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
+  if (state.config.premixOnly) return failure("INVALID_PHASE", "Use only sealed whole bottles in Potionologist.");
   if (!state.config.catalogue.ingredients.some((item) => item.id === ingredientId)) {
     return failure("UNKNOWN_REFERENCE", "Choose a labelled jar.");
   }
@@ -162,6 +189,7 @@ export function selectIngredient(state: BrewSession, ingredientId: string): Resu
 export function selectTool(state: BrewSession, toolId: string): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
+  if (state.config.premixOnly) return failure("INVALID_PHASE", "Use only sealed whole bottles in Potionologist.");
   if (!state.selectedIngredientId) return failure("INVALID_TOOL", "Choose a jar before measuring.");
   const tool = state.workbench.tools.find((item) => item.id === toolId);
   if (!tool || (tool.allowedIngredientIds.length > 0 &&
@@ -173,6 +201,7 @@ export function selectTool(state: BrewSession, toolId: string): Result<BrewSessi
 export function selectUses(state: BrewSession, uses: number): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
+  if (state.config.premixOnly) return failure("INVALID_PHASE", "Use only sealed whole bottles in Potionologist.");
   if (!state.selectedToolId || !Number.isSafeInteger(uses) ||
       uses < 1 || uses > PRACTICE_MAX_USES) {
     return failure("INVALID_QUANTITY", "Choose between one and five complete measures.");
@@ -188,6 +217,7 @@ export function preparedTicks(state: BrewSession): number {
 export function pourMeasure(state: BrewSession): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
+  if (state.config.premixOnly) return failure("INVALID_PHASE", "Use only sealed whole bottles in Potionologist.");
   if (!state.selectedIngredientId || !state.selectedToolId) {
     return failure("INVALID_TOOL", "Select a jar and prepare a tool before pouring.");
   }
@@ -202,19 +232,47 @@ export function pourMeasure(state: BrewSession): Result<BrewSession> {
     ...state, workbench: added.value, selectedToolId: null, toolUses: 1,
   }));
 }
+/** Selecting a labelled bottle does not commit its contents.
+ * The student can inspect the source and deliberately pour it whole. */
+export function selectPremixBottle(state:BrewSession,bottleId:string):Result<BrewSession>{
+  const gate=allowed(state);
+  if(!gate.ok)return gate;
+  if(!state.config.premixOnly)return failure("INVALID_PHASE","This Academy scroll has no sealed bottle rack.");
+  const source=state.workbench.bottles.find(x=>x.id===bottleId);
+  if(!source)return failure("UNKNOWN_BOTTLE","This bottle is not on the shelf.");
+  if(!source.available)return failure("BOTTLE_CONSUMED","This sealed bottle has already been poured.");
+  return success(Object.freeze({...state,selectedBottleId:bottleId}));
+}
+export function pourSelectedPremix(state:BrewSession):Result<BrewSession>{
+  if(!state.config.premixOnly || !state.selectedBottleId)
+    return failure("INVALID_PHASE","Select a complete labelled bottle before pouring.");
+  return pourWholePremix(state,state.selectedBottleId);
+}
 /** PR02 only supports the full sealed bottle. No inferred fractional pouring. */
 export function pourWholePremix(state: BrewSession, bottleId: string): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
+  if(state.config.premixOnly && state.selectedBottleId!==bottleId)
+    return failure("INVALID_PHASE","Choose the sealed bottle before the complete transfer.");
   const added = transferWholeBottle(state.workbench, bottleId);
   if (!added.ok) return added;
-  return success(Object.freeze({ ...state, workbench: added.value, selectedToolId: null, toolUses: 1 }));
+  if(state.config.premixOnly &&
+     (added.value.mixture.totalTicks>30 ||
+      added.value.mixture.components.some(x=>x.ticks>20))){
+    return failure("UNATTAINABLE","The cauldron can hold only 30 mL total and 20 mL of each ingredient.");
+  }
+  return success(Object.freeze({
+    ...state,workbench:added.value,selectedBottleId:null,selectedToolId:null,toolUses:1,
+  }));
 }
 export function bottleBrew(state: BrewSession): Result<BrewSession> {
   const gate = allowed(state);
   if (!gate.ok) return gate;
   if (state.workbench.mixture.totalTicks === 0) {
     return failure("EMPTY_MIXTURE", "Measure something before sealing the bottle.");
+  }
+  if(state.config.premixOnly && !state.workbench.bottles.some(b=>!b.available)){
+    return failure("INVALID_PHASE","Pour at least one whole sealed bottle first.");
   }
   if (state.config.startingMixture &&
       sameMixture(state.workbench.mixture, state.config.startingMixture)) {

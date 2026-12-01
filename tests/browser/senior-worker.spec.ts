@@ -32,7 +32,7 @@ async function selector(page: Page, touch: boolean): Promise<void> {
   await expect(page.locator(".academy-card")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Senior Apprentice · 3 restricted parts" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Potion Worker · additive adjustments" })).toBeVisible();
-  await expect(page.locator(".academy-rank-link")).toHaveCount(6);
+  await expect(page.locator(".academy-rank-link")).toHaveCount(7);
 }
 async function enter(page: Page, id: string, touch: boolean): Promise<void> {
   await act(page.locator('[data-academy-id="' + id + '"]'), touch);

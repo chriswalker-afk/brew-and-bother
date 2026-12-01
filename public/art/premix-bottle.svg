@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 190" role="img" aria-label="Sealed apothecary premix bottle with cork and glass">
+<defs>
+<linearGradient id="g" x1=".12" y1=".1" x2=".9" y2=".88">
+<stop stop-color="#fff5d1" stop-opacity=".87"/><stop offset=".32" stop-color="#b1d1c7" stop-opacity=".67"/><stop offset=".78" stop-color="#6d8390" stop-opacity=".72"/><stop offset="1" stop-color="#f8e5b1" stop-opacity=".92"/>
+</linearGradient>
+<linearGradient id="potion" x1="0" x2="1">
+<stop stop-color="#655c97"/><stop offset=".5" stop-color="#a66d9d"/><stop offset="1" stop-color="#597e9e"/>
+</linearGradient>
+<linearGradient id="cork" x1="0" x2="1">
+<stop stop-color="#a06b3b"/><stop offset=".52" stop-color="#e6bb79"/><stop offset="1" stop-color="#8a5635"/>
+</linearGradient>
+</defs>
+<ellipse cx="74" cy="180" rx="49" ry="7" fill="#342825" opacity=".18"/>
+<path d="M59 27h30v23c0 9 28 19 33 42l4 62c1 13-10 22-22 22H44c-13 0-23-9-22-22l4-62c5-23 33-33 33-42Z" fill="url(#g)" stroke="#5b4a41" stroke-width="5" stroke-linejoin="round"/>
+<path d="M32 108q-4 18-3 42c0 12 7 19 17 19h56c11 0 19-7 18-19l-4-42c-20 9-56-9-84 0Z" fill="url(#potion)" opacity=".88"/>
+<path d="M32 108q24-8 47 0t37 0" fill="none" stroke="#e9c6d1" stroke-width="3" opacity=".74"/>
+<path d="M44 83Q36 111 38 148" fill="none" stroke="#fff9e0" stroke-width="7" opacity=".62" stroke-linecap="round"/>
+<path d="M106 94q7 14 7 30" fill="none" stroke="#eefaff" stroke-width="4" opacity=".47" stroke-linecap="round"/>
+<path d="M58 19l-4-9q0-5 5-5h30q5 0 5 5l-4 9-2 26H60Z" fill="url(#cork)" stroke="#68432b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M54 25h40M56 35h36M60 11h28" stroke="#7b542f" stroke-width="2" opacity=".55"/>
+<path d="M54 47q20 8 40 0" stroke="#b38a56" stroke-width="6" stroke-linecap="round"/>
+<path d="M54 44h40l-3 7-13 7-6-7-9 7Z" fill="#5a4f83" stroke="#e8c69d" stroke-width="1.5"/>
+<path d="M39 117q35-10 70 0l1 37q-33 8-72 0Z" fill="#f1dcb5" stroke="#94683e" stroke-width="3"/>
+<path d="M47 123q27-7 54 0M47 148q25 5 54 0" fill="none" stroke="#b49572" stroke-width="1.4" stroke-dasharray="2 3"/>
+<path d="m73 129 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#a17e47" stroke="#8d673c" stroke-width="1"/>
+<circle cx="52" cy="86" r="4" fill="#fff6df" opacity=".5"/>
+<circle cx="97" cy="95" r="2.5" fill="#fff6df" opacity=".48"/>
+</svg>

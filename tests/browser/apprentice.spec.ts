@@ -175,10 +175,12 @@ test("Academy three-rank selector, seven constructive Apprentice outcomes and is
     "6 of 6 independent badges · 7 of 7 tasks completed");
   await capture(page, info.project.name, "mastered-selector");
   await act(page.getByRole("link", { name: "Junior · 2 parts" }), touch);
+  await expect(page.getByRole("region", { name: "Alchemy Academy Junior Crafter challenge selector" })).toBeVisible();
   await expect(page.getByTestId("academy-progress")).toHaveText(
     "0 of 6 independent badges · 0 of 7 tasks completed");
   await inspect(page, portrait);
   await act(page.getByRole("link", { name: "Crafter · 3 parts" }), touch);
+  await expect(page.getByRole("region", { name: "Alchemy Academy Crafter challenge selector" })).toBeVisible();
   await expect(page.getByTestId("academy-progress")).toHaveText(
     "0 of 6 independent badges · 0 of 7 tasks completed");
   await inspect(page, portrait);
