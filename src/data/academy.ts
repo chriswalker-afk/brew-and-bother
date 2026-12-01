@@ -3324,7 +3324,7 @@ export function validateSeniorPotionologistEncounter(raw:unknown):Result<SeniorP
   }
   if(!omitted||!complete||!known||!wrongVolume||wholeBottleSets(sources,target.value).length<2)
     return failure("UNATTAINABLE","Each rack needs incomplete and complete premixes, alternate effect, wrong-volume source and two distinct valid whole-bottle sets.");
-  return success(Object.freeze({rank:"senior-potionologist",id:raw.id,index:raw.index as number,kind:raw.kind,
+  return success(Object.freeze({rank:"senior-potionologist",id:raw.id,index:raw.index as number,kind:raw.index===0?"tutorial" as const:"challenge" as const,
     title:raw.title,customer:raw.customer,prompt:raw.prompt,targetTicks:raw.targetTicks,starterLevel:raw.starterLevel as number,
     starterLine:raw.starterLine,parts:Object.freeze(raw.parts.map((p:RatioPart)=>Object.freeze({ingredientId:p.ingredientId,parts:p.parts}))),premixBottles:Object.freeze(bottles)}));
 }
