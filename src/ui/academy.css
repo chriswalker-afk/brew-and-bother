@@ -911,8 +911,14 @@
   .academy-scene .rank-long { display:none; }
   .academy-scene .rank-short { display:inline; }
   .academy-scene .academy-heading { font-size:1.65rem; line-height:1.12; }
-  .brew-master .glass-and-tools { grid-template-columns:minmax(65px,.67fr) minmax(116px,1.33fr); }
+  .brew-master .glass-and-tools { grid-template-columns:minmax(96px,.88fr) minmax(116px,1.12fr); gap:5px; }
   .brew-master .tool-button { flex-direction:column; gap:3px; padding:4px 3px; }
   .brew-master .tool-illustration { width:44px; height:34px; flex:none; }
   .brew-master .tool-label { width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere; font-size:.75rem; line-height:1.15; }
+}
+
+/* Keep the physical glass's quantity badge inside its column, clear of actions. */
+.brew-master .prepared-amount { box-sizing:border-box; max-width:100%; white-space:normal; text-align:center; }
+@media (min-width:900px) and (max-width:1099px) and (min-height:481px) {
+  .brew-master .prepared-amount { font-size:.72rem; padding:3px 4px; }
 }

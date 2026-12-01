@@ -32,7 +32,12 @@ async function inspect(page:Page){
       const box=el.getBoundingClientRect(),r=el.closest(".academy-intro,.academy-entries")?.getBoundingClientRect();
       return r&&(box.top<r.top-1||box.bottom>r.bottom+1||box.left<r.left-1||box.right>r.right+1);
     }).map(el=>el.textContent);
-    return {width:innerWidth,height:innerHeight,scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,
+    const badge=document.querySelector<HTMLElement>(".brew-master .prepared-amount");
+    const badgeOverlap=badge&&visible(badge)?Array.from(document.querySelectorAll<HTMLElement>(".brew-master .tool-button,.brew-master .count-button,.brew-master .pour-button")).filter(visible).filter(el=>{
+      const a=badge.getBoundingClientRect(),b=el.getBoundingClientRect();
+      return Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+    }).map(el=>el.textContent):[];
+    return {badgeOverlap,width:innerWidth,height:innerHeight,scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,
       minimum:controls.reduce((min,el)=>Math.min(min,el.getBoundingClientRect().width,el.getBoundingClientRect().height),Infinity),
       offscreen:controls.filter(el=>{const r=el.getBoundingClientRect();return r.left<-1||r.right>innerWidth+1;}).map(el=>el.textContent),
       clipped,badSelector};
@@ -42,6 +47,7 @@ async function inspect(page:Page){
   expect(g.minimum).toBeGreaterThanOrEqual(44);
   expect(g.offscreen).toEqual([]);
   expect(g.clipped).toEqual([]);
+  expect(g.badgeOverlap).toEqual([]);
   expect(g.badSelector).toEqual([]);
 }
 async function selectRank(page:Page,touch:boolean){
