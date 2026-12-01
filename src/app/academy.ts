@@ -42,7 +42,8 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   return Object.freeze({
     mode: "academy", encounterId: spec.id, title: spec.title,
     catalogue, order,
-    tools: academyRankOf(spec) === "potion-worker" ?
+    tools: (academyRankOf(spec) === "senior-potion-worker" ||
+      academyRankOf(spec) === "potion-worker") ?
       workerEquipment(spec.equipment as WorkerEquipment) :
       academyRankOf(spec) === "senior-apprentice" ?
       seniorEquipment(spec.equipment as SeniorEquipment) :
@@ -103,14 +104,19 @@ export function visibleSolution(state: BrewSession): Mixture | null {
 }
 export function pipHint(spec: AcademyEncounter, step: number): string {
   switch (step) {
-    case 1: return (academyRankOf(spec) === "potion-worker" ?
+    case 1: return (academyRankOf(spec) === "potion-worker" ||
+      academyRankOf(spec) === "senior-potion-worker" ?
       "The liquid already in your cauldron is conserved. Add only; do not try to pour any out. " :
       "") + "Remember the order: brew " + spec.title + " at exactly " +
       spec.targetTicks + " mL. No guesswork from the colour of the cauldron.";
     case 2: return "Read the names from left to right: " + ratioLabel(spec) +
       " at " + ratioNumbers(spec) + ". The order matters.";
     case 3:
-      return academyRankOf(spec) === "potion-worker" ?
+      return academyRankOf(spec) === "senior-potion-worker" ?
+        "Use the three named final parts, even if the order is reversed or unsimplified. " +
+        "Find exact final shares, inspect every amount ALREADY in the cauldron, " +
+        "then add only positive differences. Test each against that jar's whole equipment increments." :
+        academyRankOf(spec) === "potion-worker" ?
         "Share the FINAL total into the named ratio parts. Look at the liquid already present " +
         "in your cauldron, then work out only the nonnegative additions. Check every proposed " +
         "addition against the tools actually available for that ingredient." :
@@ -129,7 +135,12 @@ export function pipHint(spec: AcademyEncounter, step: number): string {
         "Add the ratio parts, divide the required total by that sum, " +
         "then scale each part before choosing the measuring tools.";
     case 4:
-      return academyRankOf(spec) === "potion-worker" ?
+      return academyRankOf(spec) === "senior-potion-worker" ?
+        "DIFFERENT three-ingredient example: to finish 20 mL at 2:3:5, final shares " +
+        "are 4, 6 and 10 mL. If the cauldron already holds 2 and 3 mL of the " +
+        "first two ingredients but NONE of the third, add 2, 3 and 10 mL " +
+        "with the permitted whole measures. That is NOT this customer's order." :
+        academyRankOf(spec) === "potion-worker" ?
         "Different add-only example: for 18 mL at 1:5, the final liquid would be " +
         "3 and 15 mL. If a cauldron ALREADY held 1 and 7 mL, add 2 and 8 mL " +
         "without removing anything. That is NOT this customer's potion." :

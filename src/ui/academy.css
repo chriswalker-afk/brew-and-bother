@@ -519,3 +519,34 @@
   }
 }
 
+/* PR09: six equally sized carved ranks in THREE compact 2-column rows;
+   unlike the five-rank layout no last child should span an entire row. */
+.academy-rank-switch .academy-rank-link:last-child { grid-column: auto; }
+.academy-rank-senior-potion-worker .academy-heading { color: #ddf2dd; }
+.academy-rank-senior-potion-worker .academy-seal {
+  border-color: #8b8ca0; background: linear-gradient(150deg, #587e82, #4d486f);
+}
+.academy-rank-senior-potion-worker .academy-card-status { background: #d7e6e2; }
+.academy-rank-senior-potion-worker .academy-mastered .academy-seal {
+  background: linear-gradient(150deg, #487c73, #294f4e);
+}
+.brew-senior-worker .seed-label { border-color: #6e8b82; background: #e6efd7; color: #384b42; }
+.brew-senior-worker .order-starting { color: #4a505c; border-color: #6e8b82; }
+.brew-senior-worker .order-slip { border-color: #8dada6; }
+.brew-senior-worker .tool-button[aria-pressed="true"] {
+  border-color: #dcfae8; background: linear-gradient(#597b74,#3b5461);
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .academy-rank-switch { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .academy-rank-senior-potion-worker .academy-copy { clip-path: inset(50%); }
+  .academy-rank-senior-potion-worker .academy-rank-link {
+    min-height: 44px; padding: 2px 2px; font-size: .69rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew-senior-worker .seed-label,
+  .academy-rank-senior-potion-worker .academy-rank-link {
+    animation: none !important; transition: none !important;
+  }
+}
+

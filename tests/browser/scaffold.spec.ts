@@ -6,8 +6,8 @@ type Scene = "storefront" | "shop";
 async function inspect(page: Page, scene: Scene): Promise<void> {
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Brew & Bother", exact: true })).toBeVisible();
-  await expect(page.getByText("Development preview · PR08", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Practice brewing and five Academy ranks are open/)).toBeVisible();
+  await expect(page.getByText("Development preview · PR09", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Practice brewing and six Academy ranks are open/)).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("link", { name: scene === "shop" ? "← Back outside" : "Peek inside the shop" })).toBeVisible();

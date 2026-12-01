@@ -120,11 +120,13 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const scene = node("section", "scene brew-scene");
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
-  const isSenior = getSession().config.encounterId.startsWith("senior-");
+  const isSeniorWorker = getSession().config.encounterId.startsWith("senior-worker-");
+  const isSenior = getSession().config.encounterId.startsWith("senior-") && !isSeniorWorker;
   const isWorker = Boolean(getSession().config.startingMixture);
   if (isApprentice || isSenior || isWorker) scene.classList.add("brew-apprentice");
   if (isSenior || isWorker) scene.classList.add("brew-senior");
   if (isWorker) scene.classList.add("brew-worker");
+  if (isSeniorWorker) scene.classList.add("brew-senior-worker");
   scene.setAttribute("aria-label", "Physical brewing workbench");
   const stage = node("div", "brew-stage");
   // Retain the same decoded SVG image through all measure and serve redraws.
