@@ -198,6 +198,23 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       feedback.textContent = confirmation;
     }
     repaint(focusId);
+    if (result.ok && action === pourSelectedPremix &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // The domain transfer has already committed atomically. This temporary,
+      // pointer-transparent illustration is never a second transfer or gate.
+      const drawing = stage.querySelector<HTMLElement>(".kettle-drawing");
+      if (drawing) {
+        const motion = node("div", "premix-pour-motion");
+        motion.dataset.testid = "premix-pour-motion";
+        motion.setAttribute("aria-hidden", "true");
+        motion.append(image("premix-bottle-open", "premix-pour-vial"),
+          node("span", "premix-pour-stream"));
+        motion.addEventListener("animationend", (event) => {
+          if (event.target === motion) motion.remove();
+        });
+        drawing.append(motion);
+      }
+    }
     // On a tall, scrollable portrait workbench, serving happens down at
     // the cauldron while its reaction lives above the ingredient shelf.
     // Bring only a *new* Academy result into sight and announce it, without

@@ -423,3 +423,11 @@ test("scored racks vary the positions and names of qualifying whole-bottle pairs
   assert.equal(layouts.size,6);
   assert.equal(labels.size,36);
 });
+
+
+test("a legal three-source alternative is accepted without restricting success to a chosen pair",()=>{
+  const accepted=serve("potionologist-2",["vial-2-f","vial-2-e","vial-2-a"]);
+  assert.equal(accepted.verdict?.reason,"success");
+  assert.equal(val(recheckAcademyOutcome(accepted)),true);
+  assert.equal(accepted.workbench.bottles.filter(b=>!b.available).length,3);
+});

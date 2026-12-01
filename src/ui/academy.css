@@ -724,3 +724,38 @@
   }
 }
 
+
+/* PR10: a brief non-blocking, purely illustrative whole-vial pour over the
+   cauldron. The committed exact amounts and focus never depend on motion. */
+.brew-potionologist .premix-pour-motion {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  z-index:2; animation:premix-pour-lifetime 850ms linear both;
+}
+.brew-potionologist .premix-pour-vial {
+  position:absolute; width:36%; max-width:74px; height:auto;
+  left:29%; top:8%; transform-origin:50% 14%;
+  filter:drop-shadow(0 2px 1px #33283b70);
+  animation:premix-vial-tip 850ms ease-in-out both;
+}
+.brew-potionologist .premix-pour-stream {
+  position:absolute; left:45%; top:17%; width:5%;
+  height:27%; border-radius:45% 45% 50% 50%;
+  background:linear-gradient(90deg,#8461a7,#dad0e8,#7986b4);
+  box-shadow:0 0 3px #ddd0f2;
+  transform-origin:top center; animation:premix-stream 850ms ease-in-out both;
+}
+@keyframes premix-pour-lifetime {
+  0%,100% { opacity:0; } 12%,85% { opacity:1; }
+}
+@keyframes premix-vial-tip {
+  0% { transform:rotate(0deg); }
+  30%,72% { transform:rotate(-113deg); }
+  100% { transform:rotate(-20deg); }
+}
+@keyframes premix-stream {
+  0%,22%,85%,100% { transform:scaleY(0); opacity:0; }
+  35%,72% { transform:scaleY(1); opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .brew-potionologist .premix-pour-motion { display:none; }
+}

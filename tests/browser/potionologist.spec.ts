@@ -14,12 +14,12 @@ async function key(page: Page, id: string): Promise<void> {
   await btn.focus();
   await page.keyboard.press("Enter");
 }
-async function capture(page: Page, viewport: string, state: string): Promise<void> {
+async function capture(page: Page, viewport: string, state: string, motion = false): Promise<void> {
   await page.waitForFunction(() => Array.from(document.images).every((img) =>
     img.complete && img.naturalWidth > 0));
   await page.screenshot({
     path: "artifacts/screenshots/" + viewport + "-potionologist-" + state + ".png",
-    scale: "css", animations: "disabled",
+    scale: "css", animations: motion ? "allow" : "disabled",
   });
 }
 async function selector(page: Page, touch: boolean): Promise<void> {
@@ -188,6 +188,21 @@ test("seven illustrated full-bottle scrolls, alternate correct pair and six othe
       await act(control(page,"pour-premix"),touch);
       await expect(page.getByTestId("cauldron-total")).toHaveText("3 mL");
       await expect(control(page,"bottle-"+first)).toBeDisabled();
+      const motion=page.getByTestId("premix-pour-motion");
+      await expect(motion).toHaveCount(1);
+      await expect(motion).toHaveAttribute("aria-hidden","true");
+      await motion.evaluate(el=>{
+        for(const animation of el.getAnimations({subtree:true})){
+          animation.pause();
+          animation.currentTime=400;
+        }
+      });
+      await capture(page,info.project.name,"pouring",true);
+      await motion.evaluate(el=>{
+        for(const animation of el.getAnimations({subtree:true}))animation.play();
+      });
+      await expect(motion).toHaveCount(0);
+      await expect(page.getByTestId("cauldron-total")).toHaveText("3 mL");
       await capture(page,info.project.name,"poured-bottle");
       await transfer(page,touch,witness.primary[1]!);
     }else{
@@ -338,6 +353,7 @@ test("keyboard and touch selection, atomic overfill, reused-vial disabled, histo
   await key(page,"bottle-vial-6-f");
   await key(page,"pour-premix");
   await expect(page.getByTestId("cauldron-total")).toHaveText("25 mL");
+  await expect(page.getByTestId("premix-pour-motion")).toHaveCount(0);
   await expect(control(page,"bottle-vial-6-f")).toBeEnabled();
   await expect(page.getByTestId("brew-feedback")).toContainText("30 mL");
   await capture(page,info.project.name,"overfull-rejected");
@@ -347,7 +363,13 @@ test("keyboard and touch selection, atomic overfill, reused-vial disabled, histo
   await expect(page.getByTestId("cauldron-total")).toHaveText("0 mL");
   await expect(page.locator(".premix-bottle:not(:disabled)")).toHaveCount(6);
   await page.emulateMedia({reducedMotion:"reduce"});
-  await serve(page,false,POTIONOLOGIST_WITNESSES[6]!.primary);
+  for(const id of POTIONOLOGIST_WITNESSES[6]!.primary){
+    await transfer(page,false,id);
+    await expect(page.getByTestId("premix-pour-motion")).toHaveCount(0);
+  }
+  await act(control(page,"seal"),false);
+  await act(control(page,"serve"),false);
+  await expect(page.getByTestId("outcome")).toBeInViewport();
   await expect(page.getByTestId("outcome")).toHaveAttribute("data-reason","success");
   await inspect(page,info.project.name==="390x844");
   await page.getByRole("link",{name:"← Academy scrolls"}).click();

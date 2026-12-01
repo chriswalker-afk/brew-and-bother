@@ -30,8 +30,8 @@ Inherited mandatory gates: all **157 unit tests, 150 browser
 journeys, 660 PNGs** across five accepted viewports. New goals:
 all seven exact legal witness paths and seven alternate sets,
 negative/atomic tests, four new browser journeys per viewport
-and 24 new screenshot states per viewport: expected **170 browser
-journeys, 780 original-resolution PNGs** after passing CI.
+and 25 new screenshot states per viewport (including the actual mid-pour illustration): expected **170 browser
+journeys, 785 original-resolution PNGs** after passing CI.
 Prioritise 844×390 and 390×844 actual original graphical inspection.
 Do not merge until six exact-head CI jobs, byte-verified PNG hashes
 and human graphical acceptance all pass.
