@@ -65,6 +65,7 @@ async function transfer(page:Page,touch:boolean,id:string):Promise<void>{
   expect(label).toContain("millilitres");
   await expect(page.getByTestId("premix-inspector")).toContainText("Selected");
   await expect(control(page,"pour-premix")).toBeEnabled();
+  await inspect(page,page.viewportSize()?.width===390);
   await act(control(page,"pour-premix"),touch);
   await expect(vial).toBeDisabled();
   await expect(vial).toContainText("Poured");
@@ -194,6 +195,7 @@ test("seven three-part sealed racks, pair and triple combinations, eight isolate
       await expect(page.getByTestId("premix-inspector")).toContainText("Elephant's Breath · 1 mL");
       await expect(page.getByTestId("premix-inspector")).toContainText("Echo Jelly · 0 mL (absent)");
       await expect(page.getByTestId("premix-inspector")).toContainText("Starfall Syrup · 1 mL");
+      await inspect(page,portrait);
       await capture(page,info.project.name,"missing-component");
       await capture(page,info.project.name,"selected-bottle");
       await act(control(page,"pour-premix"),touch);
