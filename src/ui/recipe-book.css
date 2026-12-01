@@ -135,3 +135,25 @@
 @media(min-width:600px) and (max-height:480px) {
   .recipe-ingredient-list { grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5px; }
 }
+
+/* PR13 acceptance: keep the whole folio and both navigation areas inside
+   medium-height and compact landscape viewports. Preserve 44px actions. */
+@media(min-width:600px) and (min-height:481px) and (max-height:780px) {
+  .recipe-book-scene { padding:11px;gap:7px; }
+  .recipe-tome { padding:8px;gap:6px; }
+  .recipe-leaf { padding:12px 18px;gap:6px; }
+  .recipe-ingredient { grid-template-columns:38px minmax(0,1fr) auto;padding:2px 7px; }
+  .recipe-ingredient-art { width:36px;height:36px; }
+  .recipe-effect-illustration { max-height:205px; }
+}
+@media(min-width:600px) and (max-height:480px) {
+  .recipe-book-scene { padding:4px;gap:3px; }
+  .recipe-tome-art { width:40px;height:31px; }
+  .recipe-tome { padding:4px;gap:3px; }
+  .recipe-leaf { padding:4px 7px;gap:2px; }
+  .recipe-effect-illustration { max-height:91px; }
+  .recipe-effect-description { line-height:1.1; }
+  .recipe-book-footer { margin-top:2px;line-height:1.1; }
+  .recipe-practice-slip { padding:1px 2px; }
+  .recipe-ingredient { padding:0 3px; }
+}
