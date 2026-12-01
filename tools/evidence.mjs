@@ -39,6 +39,12 @@ const states = [
   "worker-prepared-20",   "worker-lesson-independent",   "worker-hint-1",   "worker-hint-4",   "worker-answer-confirm",
   "worker-revealed",   "worker-assisted",   "worker-mastered-selector",   "worker-unknown",   "worker-alternate",
   "worker-wrong-volume",   "worker-retry",   "worker-overflow",   "worker-star-spoon",
+  "senior-worker-selector", "senior-worker-selector-focus", "senior-worker-tutorial", "senior-worker-seeded",
+  "senior-worker-book-start", "senior-worker-tutorial-pip", "senior-worker-paired-tool", "senior-worker-press-tool",
+  "senior-worker-missing-starfall", "senior-worker-lesson-independent", "senior-worker-mastered-selector", "senior-worker-hint-1",
+  "senior-worker-hint-4", "senior-worker-answer-confirm", "senior-worker-revealed", "senior-worker-assisted",
+  "senior-worker-retry", "senior-worker-unknown", "senior-worker-alternate", "senior-worker-wrong-volume",
+  "senior-worker-mixed-tools", "senior-worker-prepared-20", "senior-worker-overflow", "senior-worker-star-spoon",
 ];
 const build = JSON.parse(readFileSync("dist/build-manifest.json", "utf8"));
 const browser = await chromium.launch();

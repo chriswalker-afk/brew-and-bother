@@ -11,7 +11,7 @@ import type { ToolSpec } from "../domain/equipment.ts";
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker";
 export type WorkerEquipment = "fine" | "paired" | "press" | "mixed";
 export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
@@ -1126,15 +1126,384 @@ const validatedWorker = validateWorkerCollection(WORKER_INPUT);
 if (!validatedWorker.ok) throw new Error("Invalid PR08 Potion Worker data: " + validatedWorker.error.message);
 export const WORKER_ENCOUNTERS = validatedWorker.value;
 
+
+/**
+ * PR09: advanced three-part ADD-ONLY authored source data.
+ * Starting volumes are information already on the physical cauldron,
+ * not an answer key. All intended increments, paths and solutions
+ * exist ONLY as independent test witnesses.
+ */
+const SENIOR_WORKER_INPUT: readonly unknown[] = [
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "press",
+    "id": "senior-worker-tutorial",
+    "index": 0,
+    "kind": "tutorial",
+    "title": "Pip's Three-Jar Rescue",
+    "customer": "A sleepy griffin guarding a half-finished rainbow potion",
+    "prompt": "Three ingredients are already bubbling. Keep every drop, calculate three final shares, then add legal whole measures.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      }
+    ],
+    "targetTicks": 18,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 4
+      }
+    ],
+    "starterLevel": 4,
+    "starterLine": "Pip: The old potion stays. Find three final shares, compare with the labelled cauldron, then add only positive missing measures."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "mixed",
+    "id": "senior-worker-1",
+    "index": 1,
+    "kind": "challenge",
+    "title": "The Bronze-Footed Basilisk",
+    "customer": "A theatrical basilisk who mistakenly added too much Echo first",
+    "prompt": "This mixture begins at a different ratio. Rebalance all three parts without removing any old liquid.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 21,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 4
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 2
+      }
+    ],
+    "starterLevel": 3,
+    "starterLine": "Pip: Compare the existing and final amounts by ingredient; complete measures can combine."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "mixed",
+    "id": "senior-worker-2",
+    "index": 2,
+    "kind": "challenge",
+    "title": "The Clockwork Phoenix",
+    "customer": "A clockwork phoenix whose Starfall press is too large on its own",
+    "prompt": "The third ingredient needs a combination of two legal Starfall tools. Keep the already mixed liquid untouched.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 18,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 1
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 3
+      }
+    ],
+    "starterLevel": 2,
+    "starterLine": "Pip: Whole 4 mL presses and 2 mL spoons can be combined; don't change the old cauldron."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "press",
+    "id": "senior-worker-3",
+    "index": 3,
+    "kind": "challenge",
+    "title": "The Three-Measure Labyrinth",
+    "customer": "A brass beetle whose first quantities are in the wrong proportions",
+    "prompt": "Three exact additions with pair racks, deep scoops and full 4 mL presses only.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 1
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 24,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 1
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 4
+      }
+    ],
+    "starterLevel": 1,
+    "starterLine": "Pip: Work with final shares, not a guessed rule for adding equal amounts."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "mixed",
+    "id": "senior-worker-4",
+    "index": 4,
+    "kind": "challenge",
+    "title": "The Absent Starfall",
+    "customer": "A tiny astronomer who forgot to add any Starfall Syrup at all",
+    "prompt": "There is no Starfall in the starting cauldron. Add what is needed while preserving Elephant and Echo.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 4
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 5
+      }
+    ],
+    "targetTicks": 24,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "mixed",
+    "id": "senior-worker-5",
+    "index": 5,
+    "kind": "challenge",
+    "title": "The Seven-Millilitre Riddle",
+    "customer": "A moon owl who claims seven millilitres cannot be measured",
+    "prompt": "A strange-sized Echo addition is possible with complete mixed scoops. Reach exactly 30 mL.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 5
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 6
+      }
+    ],
+    "targetTicks": 30,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 8
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  },
+  {
+    "rank": "senior-potion-worker",
+    "equipment": "mixed",
+    "id": "senior-worker-6",
+    "index": 6,
+    "kind": "challenge",
+    "title": "The Phoenix's Reversed Scroll",
+    "customer": "An ancient phoenix who writes Starfall first and never simplifies ratios",
+    "prompt": "Read the three reversed labels and unsimplified parts carefully; the starting potion can only be increased.",
+    "parts": [
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 6
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 8
+      }
+    ],
+    "targetTicks": 18,
+    "startingParts": [
+      {
+        "ingredientId": "elephant-breath",
+        "ticks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "ticks": 1
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "ticks": 2
+      }
+    ],
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help."
+  }
+];
+
+export interface SeniorWorkerEncounter extends AcademyEncounter {
+  readonly rank: "senior-potion-worker";
+  readonly equipment: "press" | "mixed";
+  readonly startingParts: readonly Component[];
+}
+/** Build on the accepted PR08 exact, strict, constructive validator. */
+export function validateSeniorWorkerEncounter(raw: unknown): Result<SeniorWorkerEncounter> {
+  if (!isRecord(raw) || !hasFields(raw, [
+    "rank","equipment","id","index","kind","title","customer","prompt",
+    "parts","targetTicks","startingParts","starterLevel","starterLine",
+  ]) || raw.rank !== "senior-potion-worker" || !isId(raw.id) ||
+      !raw.id.startsWith("senior-worker-") ||
+      (raw.equipment !== "press" && raw.equipment !== "mixed") ||
+      !Array.isArray(raw.parts) || raw.parts.length !== 3) {
+    return failure("MALFORMED", "Senior Potion Worker requires exactly three known named parts and a restricted equipment profile.");
+  }
+  // Do not relax PR08's strict authoring, source conservation, capacity,
+  // no-op, canonical-ratio, positive exact-delta or tool reachability gates.
+  const checked = validateWorkerEncounter({
+    ...raw, rank: "potion-worker", id: "worker-" + raw.id,
+  });
+  if (!checked.ok) return checked;
+  return success(Object.freeze({
+    ...checked.value, rank: "senior-potion-worker", id: raw.id,
+    equipment: raw.equipment,
+  }));
+}
+export function validateSeniorWorkerCollection(raw: unknown): Result<readonly SeniorWorkerEncounter[]> {
+  if (!Array.isArray(raw) || raw.length !== 7) {
+    return failure("MALFORMED", "Senior Potion Worker needs a tutorial and six independent scrolls.");
+  }
+  const seenIds = new Set<string>();
+  const seenRatios = new Set<string>();
+  const items: SeniorWorkerEncounter[] = [];
+  for (let index=0; index<raw.length; index++) {
+    const checked = validateSeniorWorkerEncounter(raw[index]);
+    if (!checked.ok) return checked;
+    const item = checked.value;
+    if (item.index !== index ||
+        item.kind !== (index === 0 ? "tutorial" : "challenge")) {
+      return failure("MALFORMED", "Senior Potion Worker lesson indexes and kinds must be sequential.");
+    }
+    if (seenIds.has(item.id)) return failure("DUPLICATE_ID", "Repeated Senior Potion Worker scroll ID.");
+    seenIds.add(item.id);
+    const canonical = canonicalRatio("ml", item.parts);
+    if (!canonical.ok) return canonical;
+    if (seenRatios.has(canonical.value.key)) return failure("AMBIGUOUS_RECIPE", "Duplicate equivalent Senior Potion Worker target.");
+    seenRatios.add(canonical.value.key);
+    items.push(item);
+  }
+  if (items.map(x=>x.starterLevel).join(",") !== "4,3,2,1,0,0,0" ||
+      !items.some(x=>x.startingParts.length===2) ||
+      !items.some(x=>x.equipment==="press") || !items.some(x=>x.equipment==="mixed")) {
+    return failure("MALFORMED", "Senior Potion Worker needs fading guidance, a missing component and distinct restricted equipment.");
+  }
+  let changedRatio=0;
+  for(const item of items) {
+    const initial=canonicalRatio("ml",item.startingParts.map(p=>({
+      ingredientId:p.ingredientId,parts:p.ticks,
+    })));
+    const target=canonicalRatio("ml",item.parts);
+    if(!initial.ok) return initial;
+    if(!target.ok) return target;
+    if(initial.value.key !== target.value.key) changedRatio++;
+  }
+  if (changedRatio < 5) return failure("MALFORMED", "Most Senior Potion Worker lessons must change the starting ratio.");
+  return success(Object.freeze(items));
+}
+const checkedSeniorWorker = validateSeniorWorkerCollection(SENIOR_WORKER_INPUT);
+if (!checkedSeniorWorker.ok) {
+  throw new Error("Invalid PR09 Senior Potion Worker data: " + checkedSeniorWorker.error.message);
+}
+export const SENIOR_WORKER_ENCOUNTERS = checkedSeniorWorker.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "potion-worker" ? "potion-worker" :
+  return spec.rank === "senior-potion-worker" ? "senior-potion-worker" :
+    spec.rank === "potion-worker" ? "potion-worker" :
     spec.rank === "senior-apprentice" ? "senior-apprentice" :
     spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "potion-worker" ? WORKER_ENCOUNTERS :
+  return rank === "senior-potion-worker" ? SENIOR_WORKER_ENCOUNTERS :
+    rank === "potion-worker" ? WORKER_ENCOUNTERS :
     rank === "senior-apprentice" ? SENIOR_ENCOUNTERS :
     rank === "apprentice" ? APPRENTICE_ENCOUNTERS :
     rank === "crafter" ? CRAFTER_ENCOUNTERS : ACADEMY_ENCOUNTERS;
