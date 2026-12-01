@@ -9,10 +9,10 @@ test("preview preserves the proposed title and tagline", () => {
 });
 
 test("preview identifies the open Academy and deferred campaign", () => {
-  assert.match(preview.status, /Development preview.*PR11/);
-  assert.match(preview.message, /Practice brewing and eight Academy ranks are open/);
+  assert.match(preview.status, /Development preview.*PR12/);
+  assert.match(preview.message, /Practice brewing and nine Academy ranks are open/);
   assert.match(preview.message, /campaign coming later/);
-  assert.match(preview.next, /Master Alchemist mixed raw ingredients and sealed premixes/);
+  assert.match(preview.next, /shared recipe catalogue and discovery foundation/);
   assert.ok(Object.isFrozen(preview));
 });
 
@@ -30,6 +30,8 @@ test("only the explicit shop route shows the interior", () => {
   assert.equal(sceneFromHash("#academy/senior-potion-worker"), "academy");
   assert.equal(sceneFromHash("#academy/potionologist"), "academy");
   assert.equal(sceneFromHash("#academy/senior-potionologist"), "academy");
+  assert.equal(sceneFromHash("#academy/master-alchemist"), "academy");
+  assert.equal(sceneFromHash("#lesson/master-alchemist-6"), "lesson");
   assert.equal(sceneFromHash("#lesson/senior-potionologist-6"), "lesson");
   assert.equal(sceneFromHash("#lesson/potionologist-tutorial"), "lesson");
   assert.equal(sceneFromHash("#lesson/potionologist-6"), "lesson");

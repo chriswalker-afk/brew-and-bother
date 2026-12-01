@@ -33,8 +33,8 @@ const ids=[ACADEMY_A,ACADEMY_B,ACADEMY_C];
 
 test("eighth independent rank has seven strict authored scrolls, 56 total, distinct ratios and faded guidance",()=>{
   const rank=SENIOR_POTIONOLOGIST_ENCOUNTERS;
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,56);
-  assert.equal(newAcademyProgress().records.length,56);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,63);
+  assert.equal(newAcademyProgress().records.length,63);
   assert.equal(rank.length,7);
   assert.equal(academyRankEncounters("senior-potionologist"),rank);
   assert.equal(academyRankOf(rank[0]!),"senior-potionologist");

@@ -822,3 +822,83 @@
   .brew-senior-potionologist .premix-station { grid-template-columns:33% minmax(0,1fr); }
   .brew-senior-potionologist .premix-inspection-ticket { font-size:.78rem; }
 }
+
+/* PR12: the two physical shelves share the same cauldron and order. */
+.academy-rank-master-alchemist .academy-heading { color:#ffdea1; }
+.academy-rank-master-alchemist .academy-seal { border-color:#d8ab64; background:linear-gradient(145deg,#ac773b,#614b3a); }
+.academy-rank-master-alchemist .academy-card-status { background:#f1e2bd; }
+.academy-rank-master-alchemist .academy-mastered .academy-seal { background:linear-gradient(140deg,#3b8271,#2d5461); }
+@media (min-height:481px) {
+  .academy-scene .academy-rank-switch .academy-rank-link:last-child { grid-column:1/-1; }
+}
+.brew-master .brew-jars { background:linear-gradient(155deg,#55433a,#39313b); }
+.brew-master .master-shelves { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; flex:none; margin-bottom:5px; }
+.brew-master .master-shelf { min-width:0; padding:3px; font-size:.78rem; }
+.brew-master .master-shelf[aria-pressed="true"] { background:linear-gradient(#92734d,#715332); border-color:#ffe4a1; box-shadow:inset 0 0 0 1px #ffe4a1; }
+.brew-master .premix-rack { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+.brew-master .premix-bottle { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto auto; justify-items:center; gap:2px; padding:3px; }
+.brew-master .premix-bottle-art { grid-column:1; grid-row:1; width:min(65%,82px); height:100%; max-height:90px; }
+.brew-master .premix-bottle-name { grid-column:1; grid-row:2; font-size:.85rem; text-align:center; }
+.brew-master .premix-bottle-quantity { grid-column:1; grid-row:3; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; max-width:100%; font-size:.72rem; text-align:center; }
+.brew-master .premix-bottle-total { font-weight:900; }
+.brew-master .premix-bottle-parts { font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:normal; }
+.brew-master .premix-bottle-status { grid-column:1; grid-row:4; text-align:center; font-size:.68rem; }
+.brew-master .premix-rack-help { color:#ffecc9; font-size:.71rem; }
+.brew-master .premix-station { grid-template-columns:34% minmax(0,1fr); }
+.brew-master .premix-inspection-ticket { font-size:.78rem; }
+.brew-master .jar-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:5px; }
+.brew-master .ingredient-jar { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; gap:3px; min-height:44px; padding:4px; }
+.brew-master .jar-body { grid-column:1; grid-row:1; width:48px; min-height:42px; max-height:72px; align-self:center; }
+.brew-master .jar-name { grid-column:1; grid-row:2; text-align:center; font-size:.78rem; }
+.brew-master .jar-amount { grid-column:1; grid-row:3; font-size:.7rem; text-align:center; }
+.brew-master .moondew .jar-body { color:#fff8d4; background:linear-gradient(115deg,#fff5bf90,#d5ab54 45%,#65564b); border-color:#edcf88; }
+.brew-master .starfall-art { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.brew-master .tool-button { display:flex; align-items:center; gap:4px; min-width:44px; }
+.brew-master .tool-illustration { width:42px; height:38px; object-fit:contain; pointer-events:none; }
+.brew-master .tool-label { min-width:0; font-size:.75rem; }
+.brew-master .actual-line { white-space:normal; }
+.brew-master .order-slip { border-color:#d4ac66; }
+.brew-master .brew-middle { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); }
+@media (min-width:600px) and (max-height:480px) {
+  .brew-master .brew-board { grid-template-columns:minmax(210px,1.08fr) minmax(365px,1.97fr) minmax(185px,1fr); }
+  .brew-master .master-shelves { gap:3px; margin-bottom:2px; }
+  .brew-master .master-shelf { font-size:.72rem; }
+  .brew-master .brew-jars .zone-heading { font-size:.79rem; }
+  .brew-master .premix-rack { gap:3px; }
+  .brew-master .premix-bottle { grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; justify-items:stretch; gap:0 2px; padding:2px; }
+  .brew-master .premix-bottle-art { grid-column:1; grid-row:1; width:100%; height:100%; max-height:25px; align-self:center; }
+  .brew-master .premix-bottle-name { grid-column:2; grid-row:1; font-size:.72rem; line-height:1.04; }
+  .brew-master .premix-bottle-quantity { grid-column:1/-1; grid-row:2; gap:0; font-size:.67rem; line-height:1.04; }
+  .brew-master .premix-bottle-status { grid-column:1/-1; grid-row:3; font-size:.65rem; line-height:1.04; }
+  .brew-master .premix-rack-help { font-size:.64rem; line-height:1.1; }
+  .brew-master .premix-station { grid-template-columns:24% minmax(0,1fr); }
+  .brew-master .premix-inspection-ticket { font-size:.65rem; gap:1px; }
+  .brew-master .premix-inspection-heading { font-size:.73rem; }
+  .brew-master .jar-row { gap:3px; }
+  .brew-master .ingredient-jar { grid-template-columns:30px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:1px 2px; padding:3px; min-height:44px; }
+  .brew-master .jar-body { grid-column:1; grid-row:1/-1; width:25px; min-height:28px; max-height:36px; font-size:1.02rem; border-width:2px; border-radius:7px; }
+  .brew-master .jar-body::before { width:17px; height:4px; left:2px; top:-6px; border-width:1px; }
+  .brew-master .jar-name { grid-column:2; grid-row:1; font-size:.67rem; line-height:1.06; }
+  .brew-master .jar-amount { grid-column:2; grid-row:2; font-size:.64rem; line-height:1.05; }
+  .brew-master .glass-and-tools { grid-template-columns:minmax(43px,.56fr) minmax(110px,1.44fr); gap:1px; }
+  .brew-master .brewing-glass { height:112px; width:100%; }
+  .brew-master .prepared-amount { font-size:.62rem; padding:1px 2px; }
+  .brew-master .tool-button { padding:2px; gap:2px; }
+  .brew-master .tool-illustration { width:26px; height:29px; }
+  .brew-master .tool-label { font-size:.66rem; }
+  .brew-master .count-output { font-size:.7rem; }
+  .brew-master .kettle-art { max-height:98px; }
+  .brew-master .actual-line { font-size:.68rem; line-height:1.09; }
+  .brew-master .order-ingredients { font-size:.65rem; }
+  .brew-master .order-title { font-size:.81rem; }
+}
+@media (max-width:599px) {
+  .brew-master .premix-bottle { min-height:126px; }
+  .brew-master .premix-bottle-art { max-height:64px; }
+  .brew-master .jar-row { grid-template-rows:auto; }
+  .brew-master .ingredient-jar { min-height:126px; }
+  .brew-master.master-raw-shelf .brew-middle { grid-template-columns:1fr; }
+  .brew-master.master-raw-shelf .glass-and-tools { grid-template-columns:minmax(85px,.9fr) minmax(0,1.1fr); }
+  .brew-master .premix-station { grid-template-columns:28% minmax(0,1fr); }
+  .brew-master .premix-inspection-ticket { font-size:.74rem; }
+}

@@ -5,14 +5,16 @@
  */
 import { addMixtures, canonicalRatio, createMixture, exactShare, failure, isId, isRecord, isTicks, requiredAdditions, sameMixture, success } from "../domain/exact.ts";
 import type { Component, Mixture, RatioPart, Result } from "../domain/exact.ts";
-import { planToolUses } from "../domain/equipment.ts";
-import type { ToolSpec } from "../domain/equipment.ts";
+import { newWorkbench, planToolUses } from "../domain/equipment.ts";
+import { mixedPlans } from "../domain/mixed.ts";
+import type { ToolSpec, StockEntry } from "../domain/equipment.ts";
 import { wholeBottleSets } from "../domain/premix.ts";
 
 export const ACADEMY_A = "elephant-breath";
 export const ACADEMY_B = "echo-jelly";
 export const ACADEMY_C = "starfall-syrup";
-export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker" | "potionologist" | "senior-potionologist";
+export const ACADEMY_D = "moondew-nectar";
+export type AcademyRank = "junior" | "crafter" | "apprentice" | "senior-apprentice" | "potion-worker" | "senior-potion-worker" | "potionologist" | "senior-potionologist" | "master-alchemist";
 export type WorkerEquipment = "fine" | "paired" | "press" | "mixed";
 export type SeniorEquipment = "triple-press" | "triple-echo" | "triple-mixed";
 export type ApprenticeEquipment = "paired-three" | "paired-mixed";
@@ -20,11 +22,13 @@ export const INGREDIENT_NAMES = Object.freeze({
   [ACADEMY_A]: "Elephant's Breath",
   [ACADEMY_B]: "Echo Jelly",
   [ACADEMY_C]: "Starfall Syrup",
+  [ACADEMY_D]: "Moondew Nectar",
 });
 export type AcademyKind = "tutorial" | "challenge";
 export interface AcademyEncounter {
   readonly rank?: AcademyRank; // Omitted on accepted PR04 Junior records.
   readonly equipment?: ApprenticeEquipment | SeniorEquipment | WorkerEquipment; // Absent on Junior/Crafter.
+  readonly rawStock?: readonly StockEntry[]; // PR12 bounded raw ingredients.
   readonly startingParts?: readonly Component[]; // PR08 conserved pre-existing liquid.
   readonly premixBottles?: readonly PremixBottleDefinition[]; // PR10 sealed bottle source data, no witness paths.
   readonly id: string;
@@ -3359,10 +3363,934 @@ const validatedSeniorPremix=validateSeniorPotionologistCollection(SENIOR_PREMIX_
 if(!validatedSeniorPremix.ok)throw Error("Invalid PR11 authoring: "+validatedSeniorPremix.error.message);
 export const SENIOR_POTIONOLOGIST_ENCOUNTERS=validatedSeniorPremix.value;
 
+/** PR12 source materials only: no embedded answer paths or target amounts. */
+const MASTER_INPUT:readonly unknown[]=[
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-tutorial",
+    "index": 0,
+    "kind": "tutorial",
+    "title": "Pip's Mixed Workshop",
+    "customer": "Pip introduces two kinds of sources",
+    "prompt": "Choose a sealed bottle set and finish the order using whole raw measures.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      }
+    ],
+    "targetTicks": 10,
+    "starterLevel": 4,
+    "starterLine": "Pip: Calculate the final shares. Inspect whole bottles, then check the remaining amounts against stock and tool increments.",
+    "premixBottles": [
+      {
+        "id": "master-vial-0-amber",
+        "label": "Amber",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "master-vial-0-birch",
+        "label": "Birch",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "master-vial-0-cedar",
+        "label": "Cedar",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "master-vial-0-dusk",
+        "label": "Dusk",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 3
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-1",
+    "index": 1,
+    "kind": "challenge",
+    "title": "The Copper Fox",
+    "customer": "A fox in search of a gleaming coat",
+    "prompt": "Check the named shares and limited raw stock.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 10,
+    "starterLevel": 3,
+    "starterLine": "Pip: A whole bottle may reduce the raw amounts you need. Check every component.",
+    "premixBottles": [
+      {
+        "id": "master-vial-1-elm",
+        "label": "Elm",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "master-vial-1-fern",
+        "label": "Fern",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "master-vial-1-gleam",
+        "label": "Gleam",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "master-vial-1-hazel",
+        "label": "Hazel",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 3
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-2",
+    "index": 2,
+    "kind": "challenge",
+    "title": "The Lantern Wren",
+    "customer": "A wren with a flickering lantern",
+    "prompt": "Choose whole bottles and account for missing ingredients.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      }
+    ],
+    "targetTicks": 18,
+    "starterLevel": 2,
+    "starterLine": "Pip: Some exact residuals are impossible with the available whole measures.",
+    "premixBottles": [
+      {
+        "id": "master-vial-2-indigo",
+        "label": "Indigo",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "master-vial-2-jade",
+        "label": "Jade",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 6
+          }
+        ]
+      },
+      {
+        "id": "master-vial-2-kite",
+        "label": "Kite",
+        "parts": [
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "master-vial-2-larch",
+        "label": "Larch",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-3",
+    "index": 3,
+    "kind": "challenge",
+    "title": "The Velvet Comet",
+    "customer": "A tiny comet with a velvet tail",
+    "prompt": "Try different whole-bottle subsets and check the exact raw remainder.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 4
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 18,
+    "starterLevel": 1,
+    "starterLine": "Pip: Compare different sealed bottle sets before choosing raw additions.",
+    "premixBottles": [
+      {
+        "id": "master-vial-3-mint",
+        "label": "Mint",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 8
+          }
+        ]
+      },
+      {
+        "id": "master-vial-3-nacre",
+        "label": "Nacre",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 7
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "master-vial-3-opal",
+        "label": "Opal",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "master-vial-3-pearl",
+        "label": "Pearl",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 6
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-4",
+    "index": 4,
+    "kind": "challenge",
+    "title": "The Moonlit Hare",
+    "customer": "A hare who collects moonbeams",
+    "prompt": "Four named ingredients. Read every amount and permitted tool.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 1
+      },
+      {
+        "ingredientId": "moondew-nectar",
+        "parts": 4
+      }
+    ],
+    "targetTicks": 20,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "master-vial-4-quartz",
+        "label": "Quartz",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "master-vial-4-reed",
+        "label": "Reed",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "master-vial-4-silk",
+        "label": "Silk",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "master-vial-4-topaz",
+        "label": "Topaz",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 4
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 2
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "moondew-nectar",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-5",
+    "index": 5,
+    "kind": "challenge",
+    "title": "The Clockwork Owl",
+    "customer": "An owl with a broken clockwork hat",
+    "prompt": "The correct recipe requires several bottles as well as raw measures.",
+    "parts": [
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 3
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 2
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      },
+      {
+        "ingredientId": "moondew-nectar",
+        "parts": 2
+      }
+    ],
+    "targetTicks": 22,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "master-vial-5-umber",
+        "label": "Umber",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "master-vial-5-vale",
+        "label": "Vale",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "master-vial-5-willow",
+        "label": "Willow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "master-vial-5-yarrow",
+        "label": "Yarrow",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 3
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 3
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "moondew-nectar",
+        "dimensionId": "ml",
+        "availableTicks": 2
+      }
+    ]
+  },
+  {
+    "rank": "master-alchemist",
+    "id": "master-alchemist-6",
+    "index": 6,
+    "kind": "challenge",
+    "title": "The Grand Constellation",
+    "customer": "A goblin astronomer with a spectacular telescope",
+    "prompt": "Reversed unsimplified parts; select a legal mixed-source route independently.",
+    "parts": [
+      {
+        "ingredientId": "moondew-nectar",
+        "parts": 10
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "parts": 4
+      },
+      {
+        "ingredientId": "elephant-breath",
+        "parts": 6
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "parts": 8
+      }
+    ],
+    "targetTicks": 28,
+    "starterLevel": 0,
+    "starterLine": "Pip is available if you need help.",
+    "premixBottles": [
+      {
+        "id": "master-vial-6-zinc",
+        "label": "Zinc",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 5
+          }
+        ]
+      },
+      {
+        "id": "master-vial-6-aster",
+        "label": "Aster",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 1
+          }
+        ]
+      },
+      {
+        "id": "master-vial-6-beryl",
+        "label": "Beryl",
+        "parts": [
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "master-vial-6-coral",
+        "label": "Coral",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "starfall-syrup",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "moondew-nectar",
+            "ticks": 5
+          }
+        ]
+      }
+    ],
+    "rawStock": [
+      {
+        "ingredientId": "elephant-breath",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "echo-jelly",
+        "dimensionId": "ml",
+        "availableTicks": 6
+      },
+      {
+        "ingredientId": "starfall-syrup",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      },
+      {
+        "ingredientId": "moondew-nectar",
+        "dimensionId": "ml",
+        "availableTicks": 4
+      }
+    ]
+  }
+];
+export interface MasterEncounter extends AcademyEncounter {
+  readonly rank:"master-alchemist";
+  readonly rawStock:readonly StockEntry[];
+  readonly premixBottles:readonly PremixBottleDefinition[];
+}
+const masterIngredients:readonly string[]=Object.freeze([ACADEMY_A,ACADEMY_B,ACADEMY_C,ACADEMY_D]);
+export function masterEquipment(parts:readonly RatioPart[]):readonly ToolSpec[]{
+  return Object.freeze([
+    {id:"pair",incrementTicks:2,ingredientId:ACADEMY_A},
+    {id:"scoop3",incrementTicks:3,ingredientId:ACADEMY_B},
+    {id:"press4",incrementTicks:4,ingredientId:ACADEMY_C},
+    {id:"moon-spoon",incrementTicks:2,ingredientId:ACADEMY_D},
+  ].filter(t=>parts.some(p=>p.ingredientId===t.ingredientId)).map(t=>Object.freeze({
+    id:t.id,dimensionId:"ml",incrementTicks:t.incrementTicks,allowedIngredientIds:Object.freeze([t.ingredientId]),
+  })));
+}
+export function validateMasterEncounter(raw:unknown):Result<MasterEncounter>{
+  if(!isRecord(raw)||!hasFields(raw,["rank","id","index","kind","title","customer","prompt","parts","targetTicks","starterLevel","starterLine","premixBottles","rawStock"])||
+     raw.rank!=="master-alchemist"||!isId(raw.id)||!Number.isSafeInteger(raw.index)||(raw.index as number)<0||(raw.index as number)>6||
+     raw.id!=="master-alchemist-"+(raw.index===0?"tutorial":raw.index)||raw.kind!==(raw.index===0?"tutorial":"challenge")||
+     !shortLabel(raw.title)||!shortLabel(raw.customer)||!shortLabel(raw.prompt)||!shortLabel(raw.starterLine)||
+     !Number.isSafeInteger(raw.starterLevel)||(raw.starterLevel as number)<0||(raw.starterLevel as number)>4||!isTicks(raw.targetTicks,false))
+    return failure("MALFORMED","Invalid Master Alchemist scroll.");
+  if(!Array.isArray(raw.parts)||raw.parts.length<2||raw.parts.length>4||
+     raw.parts.some((p:unknown)=>!isRecord(p)||!hasFields(p,["ingredientId","parts"])||typeof p.ingredientId!=="string"||
+       !masterIngredients.includes(p.ingredientId)||!isTicks(p.parts,false)||p.parts>20)||
+     new Set(raw.parts.map((p:RatioPart)=>p.ingredientId)).size!==raw.parts.length)
+    return failure("MALFORMED","Two to four distinct positive named recipe parts required.");
+  const parts:readonly RatioPart[]=Object.freeze(raw.parts.map((p:RatioPart)=>Object.freeze({ingredientId:p.ingredientId,parts:p.parts})));
+  const ratio=canonicalRatio("ml",parts);if(!ratio.ok)return ratio;
+  const target=exactShare(ratio.value,raw.targetTicks);if(!target.ok)return target;
+  if(target.value.totalTicks>30||target.value.components.some(c=>c.ticks>20))return failure("UNATTAINABLE","Physical cauldron capacity exceeded.");
+  if(target.value.components.every(c=>c.ticks===target.value.components[0]!.ticks))return failure("AMBIGUOUS_RECIPE","Equal shares reserved for alternative effect.");
+  if(!Array.isArray(raw.premixBottles)||raw.premixBottles.length!==4||!Array.isArray(raw.rawStock)||raw.rawStock.length!==parts.length)
+    return failure("MALFORMED","Four labelled bottles and one raw stock entry per ingredient required.");
+  const bottles:PremixBottleDefinition[]=[];
+  const sources:{id:string;mixture:Mixture;available:boolean}[]=[];
+  let known=false,wrong=false;
+  for(const item of raw.premixBottles){
+    if(!isRecord(item)||!hasFields(item,["id","label","parts"])||!isId(item.id)||!shortLabel(item.label)||
+       !/^[A-Z][a-z]{1,14}$/.test(item.label)||item.id!=="master-vial-"+raw.index+"-"+item.label.toLowerCase()||
+       !Array.isArray(item.parts)||item.parts.length<2||item.parts.length>parts.length||
+       item.parts.some((p:unknown)=>!isRecord(p)||!hasFields(p,["ingredientId","ticks"])||
+         !parts.some(t=>t.ingredientId===p.ingredientId)||!isTicks(p.ticks,false)||p.ticks>20)||
+       new Set(item.parts.map((p:Component)=>p.ingredientId)).size!==item.parts.length)
+      return failure("MALFORMED","Invalid sealed source contents or printed label.");
+    if(bottles.some(b=>b.id===item.id||b.label===item.label))return failure("DUPLICATE_ID","Repeated source bottle.");
+    const mixture=createMixture("ml",item.parts);if(!mixture.ok)return mixture;
+    if(mixture.value.totalTicks>30||sources.some(s=>sameMixture(s.mixture,mixture.value)))return failure("MALFORMED","Duplicate or oversized source composition.");
+    const key=canonicalRatio("ml",mixture.value.components.map(c=>({ingredientId:c.ingredientId,parts:c.ticks})));
+    known||=mixture.value.components.length===parts.length&&mixture.value.components.every(c=>c.ticks===mixture.value.components[0]!.ticks);
+    wrong||=key.ok&&key.value.key===ratio.value.key&&mixture.value.totalTicks!==target.value.totalTicks;
+    bottles.push(Object.freeze({id:item.id,label:item.label,parts:mixture.value.components}));
+    sources.push({id:item.id,mixture:mixture.value,available:true});
+  }
+  const bench=newWorkbench("ml",masterEquipment(parts),raw.rawStock,sources);if(!bench.ok)return bench;
+  if(bench.value.stock.some(s=>s.availableTicks<=0||s.availableTicks>20))return failure("MALFORMED","Positive bounded raw stock required.");
+  const plans=mixedPlans(bench.value,target.value);if(!plans.ok)return plans;
+  if(!known||!wrong||plans.value.length<2||plans.value.some(p=>!p.bottles.length||!p.raw.length))
+    return failure("UNATTAINABLE","Every rack needs two distinct truly mixed-source solutions, a known alternate and wrong-volume bottle.");
+  return success(Object.freeze({rank:"master-alchemist",id:raw.id,index:raw.index as number,kind:raw.index===0?"tutorial" as const:"challenge" as const,
+    title:raw.title,customer:raw.customer,prompt:raw.prompt,parts,targetTicks:raw.targetTicks,starterLevel:raw.starterLevel as number,
+    starterLine:raw.starterLine,premixBottles:Object.freeze(bottles),rawStock:bench.value.stock}));
+}
+export function validateMasterCollection(raw:unknown):Result<readonly MasterEncounter[]>{
+  if(!Array.isArray(raw)||raw.length!==7)return failure("MALFORMED","One tutorial and six independent Master Alchemist scrolls required.");
+  const result:MasterEncounter[]=[],ratios=new Set<string>(),labels=new Set<string>(),layouts=new Set<string>();
+  let multiOnly=0;
+  for(let i=0;i<raw.length;i++){
+    const checked=validateMasterEncounter(raw[i]);if(!checked.ok)return checked;
+    const spec=checked.value;
+    if(spec.index!==i)return failure("MALFORMED","Master Alchemist scroll order invalid.");
+    const ratio=canonicalRatio("ml",spec.parts);if(!ratio.ok)return ratio;
+    if(ratios.has(ratio.value.key))return failure("AMBIGUOUS_RECIPE","Repeated canonical recipe.");ratios.add(ratio.value.key);
+    const target=exactShare(ratio.value,spec.targetTicks);if(!target.ok)return target;
+    const sources:{id:string;mixture:Mixture;available:boolean}[]=[];
+    for(const bottle of spec.premixBottles){
+      if(labels.has(bottle.label))return failure("DUPLICATE_ID","Repeated printed rack name.");labels.add(bottle.label);
+      const mixture=createMixture("ml",bottle.parts);if(!mixture.ok)return mixture;
+      sources.push({id:bottle.id,mixture:mixture.value,available:true});
+    }
+    const bench=newWorkbench("ml",masterEquipment(spec.parts),spec.rawStock,sources);if(!bench.ok)return bench;
+    const plans=mixedPlans(bench.value,target.value);if(!plans.ok)return plans;
+    if(plans.value.every(p=>p.bottles.length>=2))multiOnly++;
+    const signature=spec.parts.length+":"+plans.value.map(p=>p.bottles.map(id=>sources.findIndex(s=>s.id===id)).join(",")).sort().join("|");
+    if(layouts.has(signature))return failure("MALFORMED","Repeated qualifying rack layout.");layouts.add(signature);
+    result.push(spec);
+  }
+  if(multiOnly<2||result.map(s=>s.parts.length).join(",")!=="2,2,3,3,4,4,4"||result.map(s=>s.starterLevel).join(",")!=="4,3,2,1,0,0,0")
+    return failure("MALFORMED","Require two-to-four parts, multi-bottle puzzles and fading support.");
+  return success(Object.freeze(result));
+}
+const validatedMaster=validateMasterCollection(MASTER_INPUT);
+if(!validatedMaster.ok)throw Error("Invalid PR12 authoring: "+validatedMaster.error.message);
+export const MASTER_ENCOUNTERS=validatedMaster.value;
+
 export const ALL_ACADEMY_ENCOUNTERS: readonly AcademyEncounter[] =
-  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS, ...POTIONOLOGIST_ENCOUNTERS, ...SENIOR_POTIONOLOGIST_ENCOUNTERS]);
+  Object.freeze([...ACADEMY_ENCOUNTERS, ...CRAFTER_ENCOUNTERS, ...APPRENTICE_ENCOUNTERS, ...SENIOR_ENCOUNTERS, ...WORKER_ENCOUNTERS, ...SENIOR_WORKER_ENCOUNTERS, ...POTIONOLOGIST_ENCOUNTERS, ...SENIOR_POTIONOLOGIST_ENCOUNTERS, ...MASTER_ENCOUNTERS]);
 export function academyRankOf(spec: AcademyEncounter): AcademyRank {
-  return spec.rank === "senior-potionologist" ? "senior-potionologist" :
+  return spec.rank === "master-alchemist" ? "master-alchemist" :
+    spec.rank === "senior-potionologist" ? "senior-potionologist" :
     spec.rank === "potionologist" ? "potionologist" :
     spec.rank === "senior-potion-worker" ? "senior-potion-worker" :
     spec.rank === "potion-worker" ? "potion-worker" :
@@ -3370,7 +4298,8 @@ export function academyRankOf(spec: AcademyEncounter): AcademyRank {
     spec.rank === "apprentice" ? "apprentice" : spec.rank === "crafter" ? "crafter" : "junior";
 }
 export function academyRankEncounters(rank: AcademyRank): readonly AcademyEncounter[] {
-  return rank === "senior-potionologist" ? SENIOR_POTIONOLOGIST_ENCOUNTERS :
+  return rank === "master-alchemist" ? MASTER_ENCOUNTERS :
+    rank === "senior-potionologist" ? SENIOR_POTIONOLOGIST_ENCOUNTERS :
     rank === "potionologist" ? POTIONOLOGIST_ENCOUNTERS :
     rank === "senior-potion-worker" ? SENIOR_WORKER_ENCOUNTERS :
     rank === "potion-worker" ? WORKER_ENCOUNTERS :

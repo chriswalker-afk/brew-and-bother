@@ -57,7 +57,7 @@ test("fifth Academy rank: seven new immutable open scrolls with fading, distinct
   assert.deepEqual(
     [ACADEMY_ENCOUNTERS,CRAFTER_ENCOUNTERS,APPRENTICE_ENCOUNTERS,SENIOR_ENCOUNTERS,WORKER_ENCOUNTERS]
       .map(items=>items.length),[7,7,7,7,7]);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,56);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length,63);
   assert.deepEqual(WORKER_ENCOUNTERS.map(x=>x.id),[
     "worker-tutorial","worker-1","worker-2","worker-3","worker-4","worker-5","worker-6"]);
   assert.deepEqual(WORKER_ENCOUNTERS.map(x=>x.starterLevel),[4,3,2,1,0,0,0]);
@@ -370,7 +370,7 @@ test("Pip has four optional non-answer hints and explicit confirmed fifth-step a
 
 test("five rank progress isolates the starting mixture, assisted replay and exactly-once credit",()=>{
   let progress=newAcademyProgress();
-  assert.equal(progress.records.length,56);
+  assert.equal(progress.records.length,63);
   const independent=serve("worker-2",WORKER_WITNESSES[2]!.actions);
   progress=value(recordAcademyResult(progress,independent));
   assert.equal(academyRecord(progress,"worker-2")?.independentlyMastered,true);

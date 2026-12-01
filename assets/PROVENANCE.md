@@ -11,3 +11,7 @@
 | Conversation concept illustration | AI-generated design reference, 2026-11-30 | Reference only; not imported or represented as implemented artwork | PR01 design input |
 
 Before adding any art, audio or font, record path, creator/source, date, license/permission, attribution requirements, modifications and intended use. Keep third-party license notices as required. Do not import external game artwork or assume all online images are reusable. Use local, revision-controlled assets; no runtime remote image/font requests.
+
+## PR12 — Master Alchemist
+
+- `public/art/moondew-spoon.svg`: original hand-authored SVG created for the two-millilitre Moondew Nectar tool; no third-party assets or fonts. CSS Moondew jar and mixed shelf styling reuse the established handcrafted palette. All earlier illustrated sealed vials, raw jar/tool art and pour motion are reused unchanged.

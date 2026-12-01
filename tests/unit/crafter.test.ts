@@ -45,7 +45,7 @@ function serve(id: string, actions: readonly CrafterAction[], attemptNumber = 1)
 test("two inherited ranks preserved independently with a third Apprentice rank", () => {
   assert.equal(ACADEMY_ENCOUNTERS.length, 7);
   assert.equal(CRAFTER_ENCOUNTERS.length, 7);
-  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 56);
+  assert.equal(ALL_ACADEMY_ENCOUNTERS.length, 63);
   assert.deepEqual(CRAFTER_ENCOUNTERS.map((x) => x.id), [
     "crafter-tutorial", "crafter-1", "crafter-2", "crafter-3",
     "crafter-4", "crafter-5", "crafter-6",
@@ -228,7 +228,7 @@ test("Crafter Pip guidance fades, gives a different three-part example, and requ
 
 test("rank-specific credit, assisted completion, reset and idempotent results", () => {
   let progress = newAcademyProgress();
-  assert.equal(progress.records.length, 56);
+  assert.equal(progress.records.length, 63);
   const witness = CRAFTER_WITNESSES[2]!;
   const independent = serve(witness.id, witness.actions);
   progress = value(recordAcademyResult(progress, independent));

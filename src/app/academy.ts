@@ -5,10 +5,12 @@
 import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
 import { addMixtures, createMixture, emptyMixture, exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
-import { createWorkbench } from "../domain/equipment.ts";
+import { createWorkbench, newWorkbench } from "../domain/equipment.ts";
+import { auditMixedWorkbench, mixedPlans } from "../domain/mixed.ts";
+import type { MixedPlan } from "../domain/mixed.ts";
 import { wholeBottleSets } from "../domain/premix.ts";
 import type { BrewConfig, BrewSession } from "./brew-session.ts";
-import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, workerEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
+import { ALL_ACADEMY_ENCOUNTERS, ACADEMY_A, ACADEMY_B, ACADEMY_C, ACADEMY_D, masterEquipment, INGREDIENT_NAMES, academyRankOf, academyRankEncounters, apprenticeEquipment, seniorEquipment, workerEquipment, getAcademyEncounter, ratioLabel, ratioNumbers } from "../data/academy.ts";
 import type { AcademyEncounter, ApprenticeEquipment, SeniorEquipment, WorkerEquipment } from "../data/academy.ts";
 
 function required<T>(result: Result<T>): T {
@@ -17,10 +19,11 @@ function required<T>(result: Result<T>): T {
 }
 export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   const target = "recipe-" + spec.id;
+  const mixed=academyRankOf(spec)==="master-alchemist";
   const premix=academyRankOf(spec)==="potionologist"||academyRankOf(spec)==="senior-potionologist";
   const catalogue = required(validateCatalogue({
     dimensions: [{ id: "ml", label: "Liquid essence", baseUnit: "mL" }],
-    ingredients: [ACADEMY_A, ACADEMY_B, ACADEMY_C].filter((id) =>
+    ingredients: [ACADEMY_A, ACADEMY_B, ACADEMY_C, ACADEMY_D].filter((id) =>
       spec.parts.some((p) => p.ingredientId === id)).map((id) =>
       ({ id, label: INGREDIENT_NAMES[id as keyof typeof INGREDIENT_NAMES], dimensionId: "ml" })),
     effects: [
@@ -31,7 +34,7 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
       { id: target, effectId: "spell-" + spec.id, dimensionId: "ml", parts: spec.parts },
       {
         id: "alternative", effectId: "twisty-ears", dimensionId: "ml",
-        parts: [ACADEMY_A, ACADEMY_B, ACADEMY_C]
+        parts: [ACADEMY_A, ACADEMY_B, ACADEMY_C, ACADEMY_D]
           .filter((id) => spec.parts.some((part) => part.ingredientId === id))
           .map((ingredientId) => ({ ingredientId, parts: 1 })),
       },
@@ -45,7 +48,7 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
   return Object.freeze({
     mode: "academy", encounterId: spec.id, title: spec.title,
     catalogue, order,
-    tools: premix ? Object.freeze([]) :
+    tools: mixed ? masterEquipment(spec.parts) : premix ? Object.freeze([]) :
       (academyRankOf(spec) === "senior-potion-worker" ||
       academyRankOf(spec) === "potion-worker") ?
       workerEquipment(spec.equipment as WorkerEquipment) :
@@ -56,8 +59,8 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
         Object.freeze({ id: "dropper", dimensionId: "ml", incrementTicks: 1, allowedIngredientIds: Object.freeze([]) }),
         Object.freeze({ id: "scoop", dimensionId: "ml", incrementTicks: 2, allowedIngredientIds: Object.freeze([]) }),
       ]),
-    stock: premix ? Object.freeze([]) :
-      Object.freeze([ACADEMY_A, ACADEMY_B, ACADEMY_C]
+    stock: mixed ? spec.rawStock! : premix ? Object.freeze([]) :
+      Object.freeze([ACADEMY_A, ACADEMY_B, ACADEMY_C, ACADEMY_D]
       .filter((id) => spec.parts.some((part) => part.ingredientId === id))
       .map((ingredientId) =>
         Object.freeze({ ingredientId, dimensionId: "ml", availableTicks: 20 }))),
@@ -65,6 +68,7 @@ export function academyBrewConfig(spec: AcademyEncounter): BrewConfig {
       id:b.id,mixture:required(createMixture("ml",b.parts)),available:true,
     }))),
     ...(premix ? {premixOnly:true} : {}),
+    ...(mixed ? {mixedSources:true} : {}),
     ...(spec.startingParts ? {
       startingMixture: required(createMixture("ml", spec.startingParts)),
     } : {}),
@@ -111,6 +115,14 @@ export function visibleSolution(state: BrewSession): Mixture | null {
   return required(exactShare(recipe.ratio, state.config.order.requestedTotalTicks));
 }
 export function pipHint(spec: AcademyEncounter, step: number): string {
+  if(academyRankOf(spec)==="master-alchemist"){
+    switch(step){
+      case 1:return "Calculate the exact final amount of each named ingredient. Both sealed bottles and raw jars are available.";
+      case 2:return "For any candidate set, add the complete bottle contents by name. Reject a set that exceeds any final amount.";
+      case 3:return "Subtract the premix amounts from the final shares on paper. Each nonnegative remainder must fit the raw stock AND be reachable with permitted whole tool increments.";
+      case 4:return "DIFFERENT example: 15 mL at 2:3 needs 6 and 9 mL. A sealed bottle (2, 3) leaves 4 and 6 mL. Use two 2 mL pairs and two 3 mL scoops. This is not your rack.";
+    }
+  }
   if(academyRankOf(spec)==="senior-potionologist"){
     switch(step){
       case 1:return "Read all three named ingredients on every sealed bottle. Zero means absent; never divide a bottle.";
@@ -212,6 +224,15 @@ export function visiblePremixCombination(state:BrewSession):readonly string[] | 
   }
   return null;
 }
+/** Reveal a computed legal fresh-rack plan only after separate confirmation. */
+export function visibleMixedPlan(state:BrewSession):MixedPlan|null{
+  if(!state.config.mixedSources||!state.solutionRevealed)return null;
+  const target=visibleSolution(state);if(!target)return null;
+  const bench=newWorkbench("ml",state.config.tools,state.config.stock,state.config.bottles);
+  if(!bench.ok)return null;
+  const plans=mixedPlans(bench.value,target);
+  return plans.ok?plans.value.find(p=>p.bottles.length&&p.raw.length)??null:null;
+}
 export interface AcademyRecord {
   readonly id: string;
   readonly attempts: number;
@@ -278,6 +299,25 @@ export function recheckAcademyOutcome(session: BrewSession): Result<boolean> {
     return failure("INVALID_PHASE", "No Academy bottle has been served.");
   }
   const spec=getAcademyEncounter(session.config.encounterId);
+  if(spec&&academyRankOf(spec)==="master-alchemist"){
+    const trusted=academyBrewConfig(spec);
+    if(!session.config.mixedSources||session.config.premixOnly||session.config.startingMixture||
+       session.config.order.id!==trusted.order.id||session.config.order.recipeId!==trusted.order.recipeId||
+       session.config.order.requestedTotalTicks!==trusted.order.requestedTotalTicks)
+      return failure("MALFORMED","Master Alchemist requires the original authored order and mixed sources.");
+    const original=newWorkbench("ml",trusted.tools,trusted.stock,trusted.bottles);
+    if(!original.ok)return original;
+    const claimed=newWorkbench("ml",session.config.tools,session.config.stock,session.config.bottles);
+    if(!claimed.ok)return claimed;
+    const checkedConfig=auditMixedWorkbench(original.value,claimed.value);
+    if(!checkedConfig.ok)return checkedConfig;
+    const actual=auditMixedWorkbench(original.value,session.workbench);
+    if(!actual.ok)return actual;
+    if(!sameMixture(actual.value,session.bottled))return failure("MALFORMED","Served mixture differs from conserved sources.");
+    const verdict=evaluateOrder(trusted.catalogue,trusted.order,session.bottled);
+    if(!verdict.ok)return verdict;
+    return success(verdict.value.orderAccepted);
+  }
   const trusted=spec&&academyRankOf(spec)==="senior-potionologist"?academyBrewConfig(spec):null;
   if(trusted && (!session.config.premixOnly || session.config.tools.length || session.config.stock.length || session.config.startingMixture ||
     session.workbench.tools.length || session.workbench.stock.length || session.config.order.requestedTotalTicks!==trusted.order.requestedTotalTicks || session.config.order.recipeId!==trusted.order.recipeId ||

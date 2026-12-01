@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures; PR10 Potionologist two-part sealed whole-bottle combinations. PR11 adds the eighth independently mastered Academy rank **Senior Potionologist**: three named parts, six physical sealed premixes per scroll, missing components, genuinely different pair/triple solutions and exact ratio AND total. Master Alchemist and the campaign remain future phases. See [development status](DEVELOPMENT_STATUS.md), [PR11 implementation](docs/PR11.md), [PR12 plan](docs/PR12.md) and [acceptance](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures; PR10–PR11 Potionologist/Senior Potionologist whole sealed premixes. PR12 adds the ninth and final Academy rank **Master Alchemist**: exact mixed-source combinations of whole bottles and restricted raw tools, two to four named ingredients, 63 scrolls and 54 independent challenges across all ranks. Campaign remains future work. See [development status](DEVELOPMENT_STATUS.md), [PR12 implementation](docs/PR12.md), [PR13 plan](docs/PR13.md) and [acceptance](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 
@@ -154,15 +154,17 @@ PR labels below are logical development stages; GitHub numbers may differ. Each 
 | PR08 | **Potion Worker:** tutorial plus six add-only two-/three-part mixtures, real cauldron starting content, strict conserved volumes, exact tools and constructive legal witnesses. |
 | PR09 | **Senior Potion Worker:** tutorial + six advanced three-part conserved add-only mixtures, missing initial ingredient, reversed unreduced ratios, precise mixed tools and independent mastery. |
 | PR10 | **Potionologist:** seven exact two-part sealed-bottle combination puzzles, independent full-bottle transfers, two distinct valid solutions per scroll, original illustrated rack and isolated mastery. |
-| PR11 | Expand recipe/effect catalogue and illustrated book; stable IDs, ingredient art, accessibility, animation interruption/reduced motion; target 24 finished effects over focused sub-PRs if needed. |
-| PR12 | Campaign discovery journal and one-test-per-day Pip state, clue disclosure, unknown/alternate/incorrect-size outcome tests; Academy isolation. |
-| PR13 | Seeded customer generator, mathematically and tool-reachable orders, known/clued quota feasibility and fallback; deterministic corpus simulation. |
-| PR14 | 12-day campaign loop, day progression, success/failure/closing/replay, difficulty schedule, persistent Pip effects and campaign rewards. |
-| PR15 | Versioned local saves, Continue/replacement/abandonment, cross-tab and corruption/quota/unavailable recovery, direct reload and back coverage. |
-| PR16 | Home, recipe book, Academy and campaign navigation polish; animations/sound/settings, tutorial access, compact viewport and keyboard/touch accessibility pass. |
-| PR17 | Full release acceptance: complete content and journeys, graphical inspection, performance, deployment checksums/HTTPS and classroom pilot readiness. |
+| PR11 | **Senior Potionologist:** seven exact three-part sealed-bottle combination puzzles, pair/triple subsets, missing components and isolated mastery. |
+| PR12 | **Master Alchemist:** seven mixed whole-premix and raw-tool puzzles across two to four named ingredients, bounded stock and constructive legal paths; final Academy rank. |
+| PR13 | Expand shared recipe/effect catalogue and illustrated book; stable IDs, ingredient art, accessibility, interruption/reduced motion; target 24 finished effects over focused sub-PRs if needed. |
+| PR14 | Campaign discovery journal and one-test-per-day Pip state, clue disclosure, unknown/alternate/incorrect-size outcome tests; Academy isolation. |
+| PR15 | Seeded customer generator, mathematically and tool-reachable orders, known/clued quota feasibility and fallback; deterministic corpus simulation. |
+| PR16 | 12-day campaign loop, day progression, success/failure/closing/replay, difficulty schedule, persistent Pip effects and campaign rewards. |
+| PR17 | Versioned local saves, Continue/replacement/abandonment, cross-tab and corruption/quota/unavailable recovery, direct reload and back coverage. |
+| PR18 | Home, recipe book, Academy and campaign navigation polish; animations/sound/settings, tutorial access, compact viewport and keyboard/touch accessibility pass. |
+| PR19 | Full release acceptance: complete content and journeys, graphical inspection, performance, deployment checksums/HTTPS and classroom pilot readiness. |
 
-Milestones: vertical slice PR04; fully playable Academy PR10; content complete PR11; discovery/campaign PR14; robust release PR17. Stop and review art at PR01, vertical slice at PR04, and before campaign implementation. Split a stage rather than compress testing or art review. Later optional projects: economy/stock management, endless seeded campaign, custom challenge workshop, teacher-facing challenge links, additional effects/characters, translations and offline caching. These are not v1 commitments.
+Milestones: vertical slice PR04; fully playable nine-rank Academy PR12; catalogue PR13; discovery/campaign PR16; robust release PR19. Stop and review art at PR01, vertical slice at PR04, and before campaign implementation. Split a stage rather than compress testing or art review. Later optional projects: economy/stock management, endless seeded campaign, custom challenge workshop, teacher-facing challenge links, additional effects/characters, translations and offline caching. These are not v1 commitments.
 
 ## 12. Open design choices for review
 
