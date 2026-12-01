@@ -229,7 +229,7 @@ test("domain validates malformed, duplicated, mismatched and incompatible bottle
     {ingredientId:ACADEMY_A,ticks:2},{ingredientId:ACADEMY_B,ticks:2},
   ]));
   reject(newWorkbench("ml",[],[],[{id:"wrong",mixture:wrongDim,available:true}]),"DIMENSION_MISMATCH");
-  reject(newWorkbench("ml",[],[],[{id:"bad",mixture:{dimensionId:"ml",components:[],totalTicks:7},available:true}]),"MALFORMED");
+  reject(newWorkbench("ml",[],[],[{id:"bad",mixture:{dimensionId:"ml",components:[],totalTicks:7},available:true}]),"EMPTY_MIXTURE");
   reject(newWorkbench("ml",[],[],[{id:"bad",mixture:val(createMixture("ml",[
     {ingredientId:ACADEMY_A,ticks:2},{ingredientId:ACADEMY_B,ticks:2},
   ])),available:"yes" as unknown as boolean}]),"MALFORMED");

@@ -46,6 +46,7 @@ export function buildAcademyScene(progress: AcademyProgress, rank: AcademyRank =
     ["potionologist", "Potionologist · premix bottles"]] as const) {
     const tab = element("a", "academy-rank-link", label);
     tab.href = academyRankHref(id);
+    tab.setAttribute("aria-label", label); // Stable accessible name when compact visual abbreviations show.
     if (id === "senior-apprentice") tab.setAttribute("aria-label", "Senior Apprentice · 3 restricted parts");
     if (id === "potion-worker") tab.setAttribute("aria-label", "Potion Worker · additive adjustments");
     if (id === "senior-potion-worker") tab.setAttribute("aria-label", "Senior Potion Worker · three-part adjustments");
