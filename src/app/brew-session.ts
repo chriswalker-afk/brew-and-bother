@@ -3,7 +3,7 @@
  * scoring, campaign state, animations or hidden witness-answer data.
  * All ingredient arithmetic delegates to the PR02 domain.
  */
-import { evaluateOrder, validateCatalogue, validateOrder } from "../domain/catalogue.ts";
+import { evaluateOrder, validateOrder } from "../domain/catalogue.ts";
 import type { Catalogue, Order, OrderVerdict } from "../domain/catalogue.ts";
 import { addMixtures, exactShare, requiredAdditions, sameMixture, failure, success } from "../domain/exact.ts";
 import type { Mixture, Result } from "../domain/exact.ts";
@@ -11,38 +11,13 @@ import { addWithTool, newWorkbench, preloadStartingMixture, planToolUses, transf
 import type { Bottle, StockEntry, ToolSpec, Workbench } from "../domain/equipment.ts";
 import { wholeBottleSets } from "../domain/premix.ts";
 import { mixedPlans } from "../domain/mixed.ts";
+import { knownPracticeRecipe, practiceCatalogue, LIBRARY_TOOLS } from "../data/recipe-library.ts";
 
 function required<T>(result: Result<T>): T {
   if (!result.ok) throw new Error("Invalid PR03 authored practice data: " + result.error.message);
   return result.value;
 }
-export const PRACTICE_CATALOGUE: Catalogue = required(validateCatalogue({
-  dimensions: [{ id: "ml", label: "Liquid essence", baseUnit: "mL" }],
-  ingredients: [
-    { id: "elephant-breath", label: "Elephant's Breath", dimensionId: "ml" },
-    { id: "echo-jelly", label: "Echo Jelly", dimensionId: "ml" },
-  ],
-  effects: [
-    { id: "keen-hearing", label: "Keen Hearing" },
-    { id: "silly-ears", label: "Twisty Ears" },
-  ],
-  recipes: [
-    {
-      id: "hearing", dimensionId: "ml", effectId: "keen-hearing",
-      parts: [
-        { ingredientId: "elephant-breath", parts: 2 },
-        { ingredientId: "echo-jelly", parts: 3 },
-      ],
-    },
-    {
-      id: "twisty", dimensionId: "ml", effectId: "silly-ears",
-      parts: [
-        { ingredientId: "elephant-breath", parts: 1 },
-        { ingredientId: "echo-jelly", parts: 1 },
-      ],
-    },
-  ],
-}));
+export const PRACTICE_CATALOGUE: Catalogue = required(practiceCatalogue("hearing"));
 export const PRACTICE_ORDER: Order = required(validateOrder(PRACTICE_CATALOGUE, {
   id: "practice-hearing", recipeId: "hearing", requestedTotalTicks: 10,
 }));
@@ -173,6 +148,20 @@ export function startConfiguredBrew(config: BrewConfig, attemptNumber = 1): Brew
 export function startPractice(): BrewSession {
   return startConfiguredBrew(PRACTICE_CONFIG);
 }
+/** Explicit practice order selection, entirely separate from Academy and
+ * future campaign visibility. Classic PR03 remains the same two-recipe bench. */
+export function startRecipePractice(id:string):BrewSession{
+  if(id==="hearing")return startPractice();
+  const spec=knownPracticeRecipe(id);
+  if(!spec)throw Error("Choose a known practice recipe.");
+  const catalogue=required(practiceCatalogue(id));
+  const order=required(validateOrder(catalogue,{id:"practice-"+id,recipeId:id,requestedTotalTicks:spec.practiceTotal}));
+  return startConfiguredBrew(Object.freeze({
+    mode:"practice",encounterId:"practice-"+id,title:spec.label,catalogue,order,tools:LIBRARY_TOOLS,
+    stock:Object.freeze(catalogue.ingredients.map(i=>Object.freeze({ingredientId:i.id,dimensionId:i.dimensionId,availableTicks:20}))),
+    bottles:id==="twisty"?PRACTICE_CONFIG.bottles:Object.freeze([]),
+  }));
+}
 function requiredMix(): Mixture {
   const ratio = PRACTICE_CATALOGUE.recipes.find((item) => item.id === "twisty");
   if (!ratio) throw new Error("Missing premix recipe");
@@ -247,7 +236,7 @@ export function pourMeasure(state: BrewSession): Result<BrewSession> {
   const added = addWithTool(state.workbench, state.selectedIngredientId,
     preparedTicks(state), state.selectedToolId);
   if (!added.ok) return added;
-  if(state.config.mixedSources&&(added.value.mixture.totalTicks>30||added.value.mixture.components.some(c=>c.ticks>20)))
+  if((state.config.mixedSources||state.config.encounterId.startsWith("practice-"))&&(added.value.mixture.totalTicks>30||added.value.mixture.components.some(c=>c.ticks>20)))
     return failure("UNATTAINABLE","The cauldron holds only 30 mL total and 20 mL of each ingredient.");
   return success(Object.freeze({
     ...state, workbench: added.value, selectedToolId: null, toolUses: 1,

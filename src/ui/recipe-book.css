@@ -1,0 +1,159 @@
+/* PR13 — leather-bound illustrated practice folios. No hidden or locked
+   recipe markup: each spread contains only the currently visible page. */
+.preview-book { width:min(100%,1120px); }
+.preview-book .title { font-size:clamp(1.4rem,3vw,2rem); }
+.recipe-book-scene { height:auto; min-height:0; padding:14px; display:grid; gap:10px; overflow:visible; color:#402c24;
+  background:radial-gradient(ellipse at 40% 10%,#d6ad7555,transparent 60%),repeating-linear-gradient(90deg,#422c231f 0 3px,transparent 3px 96px),linear-gradient(140deg,#9b764f,#50382e); }
+.recipe-book-mast { display:flex; align-items:center; gap:12px; color:#fff1d3; min-width:0; }
+.recipe-tome-art { width:68px; height:58px; flex:none; object-fit:contain; }
+.recipe-book-title { min-width:0; flex:1; }
+.recipe-book-kicker { font-size:.7rem; font-weight:850; letter-spacing:.12em; color:#ffe0a2; }
+.recipe-book-heading { font:700 clamp(1.4rem,3vw,2.15rem)/1.1 Georgia,serif; margin:2px 0; color:#ffe5ab; }
+.recipe-book-subtitle { max-width:185px; font-size:.78rem; text-align:right; line-height:1.25; }
+.recipe-tome { min-width:0; display:grid; gap:7px; padding:10px; border:3px solid #a67a49; border-radius:16px 12px 14px 16px;
+ background:linear-gradient(155deg,#704d39,#48332c); box-shadow:inset 0 0 0 2px #37271f,0 6px 0 #3e2c25,0 11px 14px #39251e70; }
+.recipe-navigation { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:9px; align-items:end; }
+.recipe-field { display:grid; min-width:0; gap:2px; }
+.recipe-filter-label { color:#fff0c9; font-weight:800; font-size:.78rem; line-height:1.1; }
+.recipe-select { appearance:auto; width:100%; min-width:44px; min-height:44px; font:700 .88rem/1.2 system-ui,sans-serif; padding:6px 7px; color:#402d23; background:#f5e3bd; border:2px solid #cda46d; border-radius:6px; cursor:pointer; color-scheme:light; }
+.recipe-paging { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.recipe-paging .wood-button { padding:5px; }
+.recipe-spread { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); min-width:0; gap:0; border:1px solid #8e6748; border-radius:8px; box-shadow:0 4px 0 #b98e5c,0 7px 0 #e4c294; }
+.recipe-leaf { min-width:0; padding:16px 20px; display:flex; flex-direction:column; align-items:center; gap:8px; background:#f7e7bf; }
+.recipe-illustrated-leaf { border-radius:7px 0 0 7px; background:linear-gradient(90deg,#f9edcb 0%,#f5e4bc 85%,#d5b082 100%); border-right:1px solid #ab8258; }
+.recipe-ingredient-leaf { border-radius:0 7px 7px 0; background:linear-gradient(90deg,#dcb98b 0%,#f5e4bf 12%,#faedcb 100%); }
+.recipe-leaf-kicker { font-size:.71rem; font-weight:850; color:#765333; letter-spacing:.10em; }
+.recipe-name { font:700 clamp(1.5rem,3vw,2.2rem)/1.1 Georgia,serif; color:#493026; margin:0; text-align:center; }
+.recipe-effect-illustration { width:min(100%,300px); height:auto; max-height:244px; object-fit:contain; }
+.recipe-effect-description { max-width:330px; text-align:center; font:1rem/1.4 Georgia,serif; color:#5b4132; }
+.recipe-ratio { font:700 clamp(1.4rem,3vw,2rem)/1.1 Georgia,serif; color:#4b3428; font-variant-numeric:tabular-nums; }
+.recipe-ingredient-list { width:100%; min-width:0; margin:0; padding:0; list-style:none; display:grid; gap:4px; }
+.recipe-ingredient { min-width:0; display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:8px; align-items:center; padding:3px 8px; border-bottom:1px solid #c3a579; }
+.recipe-ingredient-art { width:44px; height:44px; object-fit:contain; }
+.recipe-ingredient-name { font-weight:800; font-size:.95rem; line-height:1.2; color:#483226; }
+.recipe-part-number { font-weight:850; color:#68452d; font-size:.9rem; white-space:nowrap; }
+.recipe-unit-note { font-size:.77rem; text-align:center; color:#5a4636; line-height:1.25; }
+.recipe-practice-slip { display:grid; width:100%; gap:5px; margin-top:auto; padding:8px; background:#fdf0d1; border:1px dashed #a67b50; border-radius:5px; }
+.recipe-practice-total { font-size:.86rem; font-weight:850; text-align:center; color:#52362c; }
+.recipe-practice-link { width:100%; font-size:.88rem; }
+.recipe-book-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; color:#ffeac4; }
+.recipe-page-status { font-size:.85rem; font-weight:850; }
+.recipe-book-scope { font-size:.75rem; text-align:right; line-height:1.2; color:#f2d7b1; }
+.recipe-book-scene :is(button,select,a):focus-visible { outline:3px solid #ffed9d; outline-offset:2px; box-shadow:0 0 0 5px #523a2a; }
+.recipe-book-heading:focus-visible { outline:2px solid #ffe9b0; outline-offset:3px; }
+.recipe-entry::after { content:"Open the book"; }
+.book-browse { text-decoration:none; margin-top:5px; }
+.library-jar-body,.brew-library-practice .ingredient-jar .library-jar-body { background:none; border:none; box-shadow:none; width:60px; height:64px; min-height:48px; }
+.library-jar-body::before { display:none; }
+.library-jar-art { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.brew-library-four .jar-row { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:5px; }
+.brew-library-four .ingredient-jar { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; padding:4px; gap:2px; min-height:44px; }
+.brew-library-four .jar-body { grid-column:1; grid-row:1; align-self:center; width:55px; height:60px; }
+.brew-library-four .jar-name,.brew-library-four .jar-amount { grid-column:1; font-size:.78rem; }
+.brew-library-four .jar-name { grid-row:2; }.brew-library-four .jar-amount { grid-row:3; }
+.library-reaction-art { width:min(100%,160px); height:auto; max-height:118px; min-height:0; object-fit:contain; justify-self:center; align-self:center; display:block; }
+.library-reaction:not(.reaction-still) .library-reaction-art { animation:folio-reaction .65s ease-out both; }
+.library-reaction:not(.reaction-still)[data-effect="silly-ears"] .library-reaction-art { animation:twisty-reaction .8s ease-out both; }
+.library-reaction:not(.reaction-still)[data-effect="gentle-flight"] .library-reaction-art { animation:flight-reaction .8s ease-out both; }
+.library-reaction:not(.reaction-still)[data-effect="moon-halo"] .library-reaction-art { animation:halo-reaction .8s ease-out both; }
+.library-reaction:not(.reaction-still)[data-effect="ribbon-words"] .library-reaction-art { animation:ribbon-reaction .75s ease-out both; }
+.library-reaction:not(.reaction-still)[data-effect="aurora-cape"] .library-reaction-art { animation:aurora-reaction .8s ease-out both; }
+@keyframes folio-reaction { from { opacity:.55;transform:scale(.88); } to { opacity:1;transform:scale(1); } }
+@keyframes twisty-reaction { 0%,100% { transform:rotate(0); } 30% { transform:rotate(-5deg); } 70% { transform:rotate(5deg); } }
+@keyframes flight-reaction { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes halo-reaction { from { opacity:.65;filter:brightness(1.25); } to { opacity:1;filter:brightness(1); } }
+@keyframes ribbon-reaction { from { opacity:.5;transform:translateX(-5px); } to { opacity:1;transform:translateX(0); } }
+@keyframes aurora-reaction { from { opacity:.55;filter:saturate(.65); } to { opacity:1;filter:saturate(1); } }
+@media(prefers-reduced-motion:reduce) { .library-reaction .library-reaction-art { animation:none!important; } }
+@media(min-width:600px) and (max-height:480px) {
+  .recipe-book-scene { padding:6px; gap:4px; border-radius:11px; }
+  .recipe-book-mast { gap:6px; }
+  .recipe-tome-art { width:44px;height:38px; }
+  .recipe-book-kicker { font-size:.58rem; }
+  .recipe-book-heading { font-size:1.25rem; }
+  .recipe-book-subtitle { font-size:.66rem;max-width:145px; }
+  .recipe-tome { padding:5px;gap:4px; }
+  .recipe-navigation { gap:5px; }
+  .recipe-filter-label { font-size:.65rem; }
+  .recipe-select { padding:3px 5px; font-size:.77rem; }
+  .recipe-leaf { padding:5px 9px; gap:3px; }
+  .recipe-leaf-kicker { font-size:.61rem; line-height:1.05; }
+  .recipe-name { font-size:1.16rem; }
+  .recipe-effect-illustration { max-height:115px; }
+  .recipe-effect-description { font-size:.75rem;line-height:1.15; }
+  .recipe-ratio { font-size:1.24rem; }
+  .recipe-ingredient-list { gap:0; }
+  .recipe-ingredient { grid-template-columns:23px minmax(0,1fr) auto;gap:5px;padding:1px 4px; }
+  .recipe-ingredient-art { width:23px;height:24px; }
+  .recipe-ingredient-name,.recipe-part-number { font-size:.72rem;line-height:1.13; }
+  .recipe-unit-note { font-size:.63rem;line-height:1.08; }
+  .recipe-practice-slip { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:center; padding:2px;gap:3px; }
+  .recipe-practice-total { font-size:.68rem;line-height:1.1; }
+  .recipe-practice-link { font-size:.73rem;padding:3px; }
+  .recipe-book-footer { margin-top:3px; }
+  .recipe-page-status,.recipe-book-scope { font-size:.66rem; }
+  .brew-library-practice .ingredient-jar .library-jar-body { width:39px;height:42px;min-height:0; }
+  .brew-library-four .ingredient-jar { gap:1px; }
+  .brew-library-four .jar-name,.brew-library-four .jar-amount { font-size:.68rem;line-height:1.08; }
+  .brew-library-four .order-ingredients { font-size:.66rem; }
+  .brew-library-four .actual-line { font-size:.68rem;line-height:1.1; }
+  .brew-library-four .zone-help { display:none; }
+  .library-reaction-art { max-height:73px; width:min(100%,105px); }
+  .library-reaction .reaction-description { font-size:.72rem;line-height:1.12; }
+}
+@media(max-width:599px) {
+  .preview-book .topline { justify-content:space-between; }
+  .preview-book .status { flex-basis:100%; }
+  .recipe-book-scene { padding:8px; gap:8px; min-height:0; height:auto; }
+  .recipe-book-mast { gap:7px; flex-wrap:wrap; }
+  .recipe-tome-art { width:50px; height:45px; }
+  .recipe-book-heading { font-size:1.3rem; }
+  .recipe-book-kicker { font-size:.58rem; }
+  .recipe-book-subtitle { text-align:left;max-width:none; flex-basis:100%;font-size:.74rem; }
+  .recipe-tome { padding:6px; gap:7px; }
+  .recipe-navigation { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px; }
+  .recipe-paging { grid-column:1/-1; }
+  .recipe-select { font-size:.78rem; }
+  .recipe-spread { grid-template-columns:1fr; }
+  .recipe-leaf { padding:10px; gap:5px; }
+  .recipe-illustrated-leaf { border-right:0; border-bottom:1px solid #a78053; border-radius:7px 7px 0 0; background:linear-gradient(#faedcb,#f1dcb0); }
+  .recipe-ingredient-leaf { border-radius:0 0 7px 7px; background:linear-gradient(#e9cda3,#f9ecc9 13%); }
+  .recipe-name { font-size:1.5rem; }
+  .recipe-effect-illustration { max-height:160px; }
+  .recipe-effect-description { font-size:.88rem; line-height:1.25; }
+  .recipe-ingredient-art { width:34px;height:34px; }
+  .recipe-ingredient { grid-template-columns:36px minmax(0,1fr) auto; gap:5px; padding:2px 4px; }
+  .recipe-ingredient-name,.recipe-part-number { font-size:.82rem; }
+  .recipe-book-footer { display:grid; }
+  .recipe-book-scope { text-align:left; }
+  .brew-library-four .jar-row { grid-template-rows:auto; }
+  .brew-library-four .ingredient-jar { min-height:110px; }
+  .library-reaction-art { max-height:135px; }
+}
+
+/* A short landscape spread reads two ordered ingredient rows across each leaf. */
+@media(min-width:600px) and (max-height:480px) {
+  .recipe-ingredient-list { grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5px; }
+}
+
+/* PR13 acceptance: keep the whole folio and both navigation areas inside
+   medium-height and compact landscape viewports. Preserve 44px actions. */
+@media(min-width:600px) and (min-height:481px) and (max-height:780px) {
+  .recipe-book-scene { padding:11px;gap:7px; }
+  .recipe-tome { padding:8px;gap:6px; }
+  .recipe-leaf { padding:12px 18px;gap:6px; }
+  .recipe-ingredient { grid-template-columns:38px minmax(0,1fr) auto;padding:2px 7px; }
+  .recipe-ingredient-art { width:36px;height:36px; }
+  .recipe-effect-illustration { max-height:205px; }
+}
+@media(min-width:600px) and (max-height:480px) {
+  .recipe-book-scene { padding:4px;gap:3px; }
+  .recipe-tome-art { width:40px;height:31px; }
+  .recipe-tome { padding:4px;gap:3px; }
+  .recipe-leaf { padding:4px 7px;gap:2px; }
+  .recipe-effect-illustration { max-height:91px; }
+  .recipe-effect-description { line-height:1.1; }
+  .recipe-book-footer { margin-top:2px;line-height:1.1; }
+  .recipe-practice-slip { padding:1px 2px; }
+  .recipe-ingredient { padding:0 3px; }
+}

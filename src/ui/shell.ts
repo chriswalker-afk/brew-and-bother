@@ -1,13 +1,15 @@
 import "./brewing.css";
 import "./academy.css";
-import { preview, sceneFromHash, sceneHref, academyEncounterFromHash, academyRankFromHash, academyRankHref } from "../app/preview.ts";
+import "./recipe-book.css";
+import { preview, sceneFromHash, sceneHref, academyEncounterFromHash, academyRankFromHash, academyRankHref, practiceRecipeFromHash, practiceRecipeHref } from "../app/preview.ts";
 import { getAcademyEncounter, academyRankOf } from "../data/academy.ts";
 import { academyBrewConfig, newAcademyProgress, recordAcademyResult } from "../app/academy.ts";
 import type { AcademyProgress } from "../app/academy.ts";
 import { startConfiguredBrew } from "../app/brew-session.ts";
 import { buildAcademyScene } from "./academy.ts";
 import type { Scene } from "../app/preview.ts";
-import { startPractice } from "../app/brew-session.ts";
+import { startRecipePractice } from "../app/brew-session.ts";
+import { buildRecipeBookScene } from "./recipe-book.ts";
 import type { BrewSession } from "../app/brew-session.ts";
 import { buildBrewScene } from "./brew.ts";
 
@@ -35,12 +37,6 @@ function title(): HTMLHeadingElement {
   heading.id = "game-title";
   return heading;
 }
-function futureSign(label: string, extra: string): HTMLElement {
-  const sign = document.createElement("div");
-  sign.className = "future-sign " + extra;
-  sign.append(text("strong", "", label), text("span", "", "Coming later"));
-  return sign;
-}
 function storefront(): HTMLElement {
   const scene = document.createElement("section");
   scene.className = "scene storefront";
@@ -55,7 +51,10 @@ function storefront(): HTMLElement {
   const academySign = link("academy", "", "future-sign academy-sign academy-sign-link");
   academySign.setAttribute("aria-label", "Alchemy Academy — Junior Crafter, Crafter, Apprentice, Senior Apprentice, Potion Worker, Senior Potion Worker, Potionologist, Senior Potionologist and Master Alchemist; 63 scrolls");
   academySign.append(text("strong", "", "Alchemy Academy"), text("span", "", "9 ranks · 63 scrolls"));
-  scene.append(facade, academySign, futureSign("Recipe book", "recipe-sign"));
+  const recipeSign=link("book","","future-sign recipe-sign academy-sign-link");
+  recipeSign.setAttribute("aria-label","Recipe book — known practice recipes");
+  recipeSign.append(text("strong","","Recipe book"),text("span","","Six illustrated recipes"));
+  scene.append(facade, academySign, recipeSign);
   return scene;
 }
 function prop(asset: string, label: string, className: string): HTMLElement {
@@ -70,7 +69,10 @@ function shop(): HTMLElement {
   scene.setAttribute("aria-label", "Illustrated shop interior");
   const wall = document.createElement("div");
   wall.className = "wall";
-  wall.append(prop("shelves", "Ingredient shelves", "shelves"), prop("window", "Customer window", "window"), prop("pip-lectern", "Pip & recipe book", "pip"));
+  const bookEntry=link("book","","prop-entry recipe-entry pip");
+  bookEntry.setAttribute("aria-label","Pip’s lectern — open the recipe book");
+  bookEntry.append(prop("pip-lectern","Pip & recipe book",""));
+  wall.append(prop("shelves", "Ingredient shelves", "shelves"), prop("window", "Customer window", "window"),bookEntry);
   const counter = document.createElement("div");
   counter.className = "counter";
   const cauldronEntry = link("brew", "", "prop-entry");
@@ -83,7 +85,13 @@ function shop(): HTMLElement {
 
 /** Navigation remembers an unfinished in-memory practice brew (no save system). */
 export function renderShell(root: HTMLElement): void {
-  let session: BrewSession = startPractice();
+  const practiceSessions=new Map<string,BrewSession>();
+  let previousHash=window.location.hash;
+  let bookOrigin="#storefront";
+  function practiceSession(id:string):BrewSession{
+    const old=practiceSessions.get(id);if(old)return old;
+    const fresh=startRecipePractice(id);practiceSessions.set(id,fresh);return fresh;
+  }
   let academyProgress: AcademyProgress = newAcademyProgress();
   const academySessions = new Map<string, BrewSession>();
   let lastAcademyId: string | null = null;
@@ -106,7 +114,10 @@ export function renderShell(root: HTMLElement): void {
     academySessions.set(id, next);
   }
   function render(restoreFocus: boolean): void {
-    const scene = sceneFromHash(window.location.hash);
+    const hash=window.location.hash;
+    const scene = sceneFromHash(hash);
+    const prior=sceneFromHash(previousHash);
+    if(scene==="book"&&prior!=="book")bookOrigin=prior==="shop"?"#shop":prior==="brew"?previousHash:"#storefront";
     const panel = document.createElement("article");
     panel.className = "preview preview-" + scene;
     panel.setAttribute("aria-labelledby", "game-title");
@@ -116,7 +127,10 @@ export function renderShell(root: HTMLElement): void {
     if (scene === "shop") {
       header.append(title(), link("storefront", "← Back outside", "scene-link exit-link"));
     } else if (scene === "brew") {
-      header.append(title(), link("shop", "← Shop interior", "scene-link exit-link"));
+      header.append(title(), practiceRecipeFromHash(hash)==="hearing"?link("shop", "← Shop interior", "scene-link exit-link"):link("book","← Recipe book","scene-link exit-link"));
+    } else if(scene==="book"){
+      const back=link("storefront",bookOrigin==="#shop"?"← Shop interior":sceneFromHash(bookOrigin)==="brew"?"← Return to brew":"← Back outside","scene-link exit-link");
+      back.href=bookOrigin;header.append(title(),back);
     } else if (scene === "academy") {
       header.append(title(), link("storefront", "← Outside the Academy", "scene-link exit-link"));
     } else if (scene === "lesson") {
@@ -129,8 +143,12 @@ export function renderShell(root: HTMLElement): void {
       header.append(text("p", "tagline", preview.tagline));
     }
     if (scene === "brew") {
-      const bench = buildBrewScene(() => session, (next) => { session = next; });
+      const id=practiceRecipeFromHash(hash)??"hearing";
+      const bench = buildBrewScene(() => practiceSession(id), (next) => { practiceSessions.set(id,next); });
       panel.append(header, bench);
+    }else if(scene==="book"){
+      const active=practiceRecipeFromHash(bookOrigin);
+      panel.append(header,buildRecipeBookScene(active??undefined,id=>practiceRecipeHref(id)));
     } else if (scene === "academy") {
       panel.append(header, buildAcademyScene(academyProgress, academyRankFromHash(window.location.hash)));
     } else if (scene === "lesson") {
@@ -146,13 +164,17 @@ export function renderShell(root: HTMLElement): void {
     }
     root.replaceChildren(panel);
     if (restoreFocus) {
-      const target = scene === "academy" ?
+      const target = prior==="book"&&scene==="brew"&&hash===bookOrigin ? root.querySelector<HTMLElement>('[data-brew-id="book"]') :
+        prior==="book"&&scene==="shop" ? root.querySelector<HTMLElement>(".recipe-entry") :
+        prior==="book"&&scene==="storefront" ? root.querySelector<HTMLElement>(".recipe-sign") :
+        scene==="book" ? root.querySelector<HTMLElement>(".recipe-book-heading") : scene === "academy" ?
         (lastAcademyId ? root.querySelector<HTMLAnchorElement>(
           '.academy-card[data-academy-id="' + lastAcademyId + '"]') : null) ??
           root.querySelector<HTMLAnchorElement>(".academy-card") :
         root.querySelector<HTMLAnchorElement>(".scene-link");
       target?.focus({ preventScroll: true });
     }
+    previousHash=hash;
   }
   render(false);
   window.addEventListener("hashchange", () => render(true));

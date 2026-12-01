@@ -26,3 +26,14 @@ for (const [, path] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   assert.ok(actual.includes(path.slice(2)), "Missing target: " + path);
 }
 console.log("Build manifest and relative asset references verified: " + actual.length + " files.");
+
+// PR13: reserved authoring data and art must not ship in the practice preview.
+const bundle = actual.filter(path=>path.endsWith(".js")).map(path=>readFileSync(join("dist",path),"utf8")).join("\n");
+for (const reserved of ["effect-night-vision","effect-great-memory","effect-rainmaker","effect-luck","lantern-eyes","floating-notes","pocket-rain","clover-shower"]) {
+  assert.ok(!bundle.includes(reserved),"Reserved recipe leaked into the public bundle: "+reserved);
+  assert.ok(!actual.includes("art/"+reserved+".svg"),"Reserved art shipped: "+reserved);
+}
+for (const art of ["recipe-tome","ingredient-elephant","ingredient-echo","ingredient-starfall","ingredient-moondew","ingredient-cloud","ingredient-sneeze","effect-hearing","effect-twisty","effect-lightness","effect-moonlight","effect-clear-speech","effect-aurora","effect-unknown"]) {
+  assert.ok(actual.includes("art/"+art+".svg"),"Missing public illustration: "+art);
+}
+console.log("Public illustrated recipe assets and reserved-content isolation verified.");

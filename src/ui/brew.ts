@@ -12,6 +12,7 @@ import { ACADEMY_C, ACADEMY_D, academyRankOf, getAcademyEncounter, ratioLabel, r
 import { cancelPipSolution, confirmPipSolution, visibleAdditions, visiblePremixCombination, visibleMixedPlan, nextPipHint, pipHint,
   requestPipSolution, visibleSolution, nextAcademyEncounter } from "../app/academy.ts";
 import { academyRankHref, lessonHref } from "../app/preview.ts";
+import { knownPracticeRecipe, publicIngredient, PUBLIC_LIBRARY } from "../data/recipe-library.ts";
 
 const BASE = import.meta.env.BASE_URL;
 type Update = (value: BrewSession) => void;
@@ -83,6 +84,8 @@ const INGREDIENTS = [
   { id: "echo-jelly", title: "Echo Jelly", symbol: "◈", className: "mint" },
   { id: ACADEMY_C, title: "Starfall Syrup", symbol: "✧", className: "starfall" },
   { id: ACADEMY_D, title: "Moondew Nectar", symbol: "☾", className: "moondew" },
+  { id: "cloud-fluff", title: "Cloud Fluff", symbol: "☁", className: "cloud" },
+  { id: "bottled-sneeze", title: "Bottled Sneeze", symbol: "↝", className: "sneeze" },
 ] as const;
 
 function outcomeText(session: BrewSession): string {
@@ -99,6 +102,17 @@ function outcomeText(session: BrewSession): string {
       case "unknown-effect": return "An entirely new shower of harmless star-shaped freckles! This is not a known recipe.";
       case "wrong-recipe": return "A familiar effect, but this is not the requested recipe.";
       case "wrong-dimension": return "These units do not match the order.";
+    }
+  }
+  if(session.config.encounterId.startsWith("practice-")){
+    const effect=PUBLIC_LIBRARY.recipes.find(r=>r.effectId===verdict.effectId);
+    switch(verdict.reason){
+      case "success":return (effect?.description??session.config.title)+" Perfect potion and exact "+verdict.expectedTotalTicks+" mL order.";
+      case "wrong-volume":return (effect?.label??session.config.title)+" worked, but the order requested "+verdict.expectedTotalTicks+" mL. You bottled "+verdict.actualTotalTicks+" mL.";
+      case "alternate-effect":return (effect?.description??"A different known effect!")+" This was not the requested potion.";
+      case "unknown-effect":return "Harmless emerald freckles! The mixture does not match a known potion.";
+      case "wrong-recipe":return "A familiar effect, but not the requested recipe.";
+      case "wrong-dimension":return "The cauldron and the request use incompatible units.";
     }
   }
   switch (verdict.reason) {
@@ -120,6 +134,9 @@ function outcomeText(session: BrewSession): string {
 
 export function buildBrewScene(getSession: () => BrewSession, update: Update): HTMLElement {
   const scene = node("section", "scene brew-scene");
+  const isExtendedPractice=getSession().config.encounterId.startsWith("practice-");
+  if(isExtendedPractice)scene.classList.add("brew-library-practice");
+  if(isExtendedPractice&&getSession().config.catalogue.ingredients.length===4)scene.classList.add("brew-library-four");
   if (getSession().config.catalogue.ingredients.length === 3) scene.classList.add("brew-three");
   const isApprentice = getSession().config.encounterId.startsWith("apprentice-");
   const isPremix = Boolean(getSession().config.premixOnly);
@@ -166,8 +183,9 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   const current = getSession();
   const academySpec = current.config.mode === "academy" ?
     getAcademyEncounter(current.config.encounterId) : undefined;
-  const labelOrder = academySpec ? ratioLabel(academySpec) : "Elephant's Breath : Echo Jelly";
-  const ratioOrder = academySpec ? ratioNumbers(academySpec) : "2 : 3";
+  const practiceSpec=current.config.mode==="practice"?knownPracticeRecipe(current.config.order.recipeId):undefined;
+  const labelOrder = academySpec ? ratioLabel(academySpec) : practiceSpec?.parts.map(p=>publicIngredient(p.ingredientId)?.label??p.ingredientId).join(" : ")??"Elephant's Breath : Echo Jelly";
+  const ratioOrder = academySpec ? ratioNumbers(academySpec) : practiceSpec?.parts.map(p=>p.parts).join(" : ")??"2 : 3";
   const dialog = node("dialog", "recipe-dialog");
   dialog.setAttribute("aria-labelledby", "book-title");
   dialog.append(
@@ -188,6 +206,11 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
   );
   dialog.querySelector("h2")!.id = "book-title";
   const closeBook = button("Close the book", "wood-button book-close", "close-book");
+  if(practiceSpec){
+    const browse=node("a","wood-button book-browse","Browse known practice recipes");
+    browse.href="#book";
+    dialog.append(browse);
+  }
   dialog.append(closeBook);
   closeBook.addEventListener("click", () => dialog.close());
   let bookTrigger: HTMLButtonElement | null = null;
@@ -228,10 +251,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
     }
     // On a tall, scrollable portrait workbench, serving happens down at
     // the cauldron while its reaction lives above the ingredient shelf.
-    // Bring only a *new* Academy result into sight and announce it, without
+    // Bring only a *new* served result into sight and announce it, without
     // moving the user on reset cancellation, measurement or animation skip.
     if (!wasResolved && result.ok && result.value.phase === "resolved" &&
-        result.value.config.mode === "academy" && window.innerWidth < 600) {
+        window.innerWidth < 600) {
       const outcome = stage.querySelector<HTMLElement>('[data-testid="outcome"]');
       outcome?.focus({ preventScroll: true });
       outcome?.scrollIntoView({ block: "center", behavior: "auto" });
@@ -417,7 +440,10 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       jar.setAttribute("aria-pressed", String(session.selectedIngredientId === ingredient.id));
       jar.disabled = session.phase !== "measuring" || session.resetPending;
       const jarBody = node("span", "jar-body", ingredient.symbol);
-      if (ingredient.id === ACADEMY_C && starfallArt) {
+      if(isExtendedPractice){
+        const source=publicIngredient(ingredient.id);
+        if(source){jarBody.classList.add("library-jar-body");jarBody.replaceChildren(image(source.illustration,"library-jar-art"));}
+      }else if (ingredient.id === ACADEMY_C && starfallArt) {
         jarBody.replaceChildren(starfallArt);
       }
       jar.append(
@@ -608,7 +634,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         pipDialog.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
       });
       extras.append(ask);
-    } else {
+    } else if(session.workbench.bottles.some(b=>b.id===PRACTICE_BOTTLE_ID)) {
       const sample = session.workbench.bottles.find((item) => item.id === PRACTICE_BOTTLE_ID);
       const sampleButton = button(
         sample?.available ? "Pour whole sample · 4 mL" : "Sample bottle empty",
@@ -655,6 +681,15 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
         reaction.append(node("p", "reaction-heading", academySpec.kind === "tutorial" ?
           "Tutorial complete" : session.assisted ? "Assisted completion" : "Independent mastery!"));
       }
+      if(session.config.mode==="practice"){
+        const actual=PUBLIC_LIBRARY.recipes.find(r=>r.effectId===session.verdict?.effectId);
+        const illustration=image(actual?.illustration??"effect-unknown","library-reaction-art");
+        illustration.alt=actual?actual.label+": "+actual.description:"Unknown potion: harmless green freckles.";
+        illustration.dataset.testid="practice-effect-art";
+        reaction.classList.add("library-reaction");
+        reaction.dataset.effect=session.verdict?.effectId??"unknown";
+        reaction.append(illustration);
+      }
       reaction.append(node("p", "reaction-description", outcomeText(session)));
       const skip = button(session.reactionSkipped ? "Reaction settled" : "Skip reaction",
         "wood-button skip-button", "skip");
@@ -698,7 +733,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
       attach(clear, confirmReset,
         isMixed ? "All four sealed bottles and raw stock restored." : isPremix ? "Six sealed bottles restored; a fresh attempt begins." :
           "Fresh practice brew; the jars have been refilled.",
-        hasRack ? "rack-heading" : "jar-elephant-breath");
+        hasRack ? "rack-heading" : "jar-"+(session.config.catalogue.ingredients[0]?.id??"elephant-breath"));
       shade.append(keep, clear);
       // Alertdialog-style keyboard trap: Escape cancels, Tab wraps, and focus
       // returns to the reset control after a cancellation.
