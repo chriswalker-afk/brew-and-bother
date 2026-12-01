@@ -40,6 +40,8 @@ async function enter(page:Page,id:string,touch:boolean,fresh=true):Promise<void>
   await expect(page.locator(".brew-scene")).toHaveClass(/brew-potionologist/);
   await expect(page.getByRole("region",{name:"Physical brewing workbench"})).toBeVisible();
   await expect(page.locator(".premix-bottle")).toHaveCount(6);
+  await expect(page.locator(".premix-rack-help")).toBeVisible();
+  await expect(page.locator(".premix-rack-help")).toHaveText("E = Elephant’s Breath · J = Echo Jelly");
   if(fresh){
     await expect(page.getByTestId("cauldron-total")).toHaveText("0 mL");
     await expect(control(page,"seal")).toBeDisabled();
@@ -83,6 +85,7 @@ async function inspect(page: Page, portrait: boolean): Promise<void> {
     const critical = Array.from(document.querySelectorAll<HTMLElement>(
       ".brew-potionologist .premix-bottle, .brew-potionologist .premix-bottle-name," +
       ".brew-potionologist .premix-bottle-quantity, .brew-potionologist .premix-pour," +
+      ".brew-potionologist .premix-rack-help," +
       ".brew-potionologist .premix-inspection-component, .brew-potionologist .actual-line," +
       ".brew-potionologist .seal-button, .brew-potionologist .tool-button," +
       ".brew-potionologist .seed-label, .brew-potionologist .order-starting," +

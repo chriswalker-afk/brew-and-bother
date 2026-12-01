@@ -346,7 +346,7 @@ export function buildBrewScene(getSession: () => BrewSession, update: Update): H
           "bottle-"+source.id);
         rack.append(bottle);
       }
-      left.append(rack,note("E = Elephant’s Breath · J = Echo Jelly. Every bottle has TWO exact parts; no half bottles.",
+      left.append(rack,note("E = Elephant’s Breath · J = Echo Jelly",
         "premix-rack-help"));
     }else{
     left.append(node("h2", "zone-heading", "The ingredient shelf"));

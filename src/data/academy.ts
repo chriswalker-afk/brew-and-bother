@@ -1638,7 +1638,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "premixBottles": [
       {
         "id": "vial-1-a",
-        "label": "Cedar",
+        "label": "Amber",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1651,8 +1651,50 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
+        "id": "vial-1-e",
+        "label": "Ivy",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-1-c",
+        "label": "Garnet",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-1-f",
+        "label": "Frost",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
         "id": "vial-1-b",
-        "label": "Copper",
+        "label": "Pearl",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1665,22 +1707,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-1-c",
-        "label": "Saffron",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 2
-          }
-        ]
-      },
-      {
         "id": "vial-1-d",
-        "label": "Moonstone",
+        "label": "Flint",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1689,34 +1717,6 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
           {
             "ingredientId": "echo-jelly",
             "ticks": 6
-          }
-        ]
-      },
-      {
-        "id": "vial-1-e",
-        "label": "Willow",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 3
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 3
-          }
-        ]
-      },
-      {
-        "id": "vial-1-f",
-        "label": "Glasswing",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 1
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 2
           }
         ]
       }
@@ -1745,50 +1745,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: The height of a bottle is not its ratio. Read its ingredient amounts.",
     "premixBottles": [
       {
-        "id": "vial-2-a",
-        "label": "Cedar",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 4
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 2
-          }
-        ]
-      },
-      {
-        "id": "vial-2-b",
-        "label": "Copper",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 5
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 4
-          }
-        ]
-      },
-      {
-        "id": "vial-2-c",
-        "label": "Saffron",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 3
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 3
-          }
-        ]
-      },
-      {
         "id": "vial-2-d",
-        "label": "Moonstone",
+        "label": "Moss",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1801,8 +1759,36 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
+        "id": "vial-2-b",
+        "label": "Opal",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 5
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-2-f",
+        "label": "Reed",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
         "id": "vial-2-e",
-        "label": "Willow",
+        "label": "Quartz",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1815,8 +1801,22 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-2-f",
-        "label": "Glasswing",
+        "id": "vial-2-a",
+        "label": "Tansy",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
+        "id": "vial-2-c",
+        "label": "Coral",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1824,7 +1824,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
           },
           {
             "ingredientId": "echo-jelly",
-            "ticks": 2
+            "ticks": 3
           }
         ]
       }
@@ -1853,22 +1853,22 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip: Start from the final ratio and total; compare it against complete bottle sums.",
     "premixBottles": [
       {
-        "id": "vial-3-a",
-        "label": "Cedar",
+        "id": "vial-3-e",
+        "label": "Hazel",
         "parts": [
           {
             "ingredientId": "elephant-breath",
-            "ticks": 1
+            "ticks": 2
           },
           {
             "ingredientId": "echo-jelly",
-            "ticks": 4
+            "ticks": 2
           }
         ]
       },
       {
         "id": "vial-3-b",
-        "label": "Copper",
+        "label": "Birch",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1881,22 +1881,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-c",
-        "label": "Saffron",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 3
-          }
-        ]
-      },
-      {
         "id": "vial-3-d",
-        "label": "Moonstone",
+        "label": "Topaz",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -1909,26 +1895,40 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-3-e",
-        "label": "Willow",
+        "id": "vial-3-a",
+        "label": "Fern",
         "parts": [
           {
             "ingredientId": "elephant-breath",
-            "ticks": 2
+            "ticks": 1
           },
           {
             "ingredientId": "echo-jelly",
-            "ticks": 2
+            "ticks": 4
           }
         ]
       },
       {
         "id": "vial-3-f",
-        "label": "Glasswing",
+        "label": "Dew",
         "parts": [
           {
             "ingredientId": "elephant-breath",
             "ticks": 1
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-3-c",
+        "label": "Slate",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
           },
           {
             "ingredientId": "echo-jelly",
@@ -1961,36 +1961,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-4-a",
-        "label": "Cedar",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 4
-          }
-        ]
-      },
-      {
-        "id": "vial-4-b",
-        "label": "Copper",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 4
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 4
-          }
-        ]
-      },
-      {
         "id": "vial-4-c",
-        "label": "Saffron",
+        "label": "Aster",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2003,8 +1975,50 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
+        "id": "vial-4-a",
+        "label": "Jade",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-4-f",
+        "label": "Ash",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 3
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 4
+          }
+        ]
+      },
+      {
+        "id": "vial-4-e",
+        "label": "Clove",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 2
+          }
+        ]
+      },
+      {
         "id": "vial-4-d",
-        "label": "Moonstone",
+        "label": "Onyx",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2017,26 +2031,12 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-4-e",
-        "label": "Willow",
+        "id": "vial-4-b",
+        "label": "Sage",
         "parts": [
           {
             "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 2
-          }
-        ]
-      },
-      {
-        "id": "vial-4-f",
-        "label": "Glasswing",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 3
+            "ticks": 4
           },
           {
             "ingredientId": "echo-jelly",
@@ -2069,36 +2069,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-5-a",
-        "label": "Cedar",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 4
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 3
-          }
-        ]
-      },
-      {
-        "id": "vial-5-b",
-        "label": "Copper",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 6
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 3
-          }
-        ]
-      },
-      {
-        "id": "vial-5-c",
-        "label": "Saffron",
+        "id": "vial-5-f",
+        "label": "Lark",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2106,13 +2078,13 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
           },
           {
             "ingredientId": "echo-jelly",
-            "ticks": 2
+            "ticks": 3
           }
         ]
       },
       {
         "id": "vial-5-d",
-        "label": "Moonstone",
+        "label": "Elm",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2126,7 +2098,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
       },
       {
         "id": "vial-5-e",
-        "label": "Willow",
+        "label": "Ruby",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2139,8 +2111,36 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
-        "id": "vial-5-f",
-        "label": "Glasswing",
+        "id": "vial-5-b",
+        "label": "Dusk",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 6
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-5-a",
+        "label": "Mint",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 4
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 3
+          }
+        ]
+      },
+      {
+        "id": "vial-5-c",
+        "label": "Beryl",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2148,7 +2148,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
           },
           {
             "ingredientId": "echo-jelly",
-            "ticks": 3
+            "ticks": 2
           }
         ]
       }
@@ -2177,22 +2177,8 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
     "starterLine": "Pip is available if you need help.",
     "premixBottles": [
       {
-        "id": "vial-6-a",
-        "label": "Cedar",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 7
-          }
-        ]
-      },
-      {
         "id": "vial-6-b",
-        "label": "Copper",
+        "label": "Thyme",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2206,7 +2192,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
       },
       {
         "id": "vial-6-c",
-        "label": "Saffron",
+        "label": "Silver",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2219,8 +2205,36 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
         ]
       },
       {
+        "id": "vial-6-a",
+        "label": "Clover",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 7
+          }
+        ]
+      },
+      {
+        "id": "vial-6-f",
+        "label": "Jet",
+        "parts": [
+          {
+            "ingredientId": "elephant-breath",
+            "ticks": 2
+          },
+          {
+            "ingredientId": "echo-jelly",
+            "ticks": 5
+          }
+        ]
+      },
+      {
         "id": "vial-6-d",
-        "label": "Moonstone",
+        "label": "Citrine",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2234,7 +2248,7 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
       },
       {
         "id": "vial-6-e",
-        "label": "Willow",
+        "label": "Briar",
         "parts": [
           {
             "ingredientId": "elephant-breath",
@@ -2243,20 +2257,6 @@ const POTIONOLOGIST_INPUT: readonly unknown[] = [
           {
             "ingredientId": "echo-jelly",
             "ticks": 2
-          }
-        ]
-      },
-      {
-        "id": "vial-6-f",
-        "label": "Glasswing",
-        "parts": [
-          {
-            "ingredientId": "elephant-breath",
-            "ticks": 2
-          },
-          {
-            "ingredientId": "echo-jelly",
-            "ticks": 5
           }
         ]
       }

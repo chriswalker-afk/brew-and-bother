@@ -666,12 +666,15 @@
   .academy-heading { font-size:1.23rem; line-height:1.04; }
   .academy-count { font-size:.7rem; line-height:1.09; padding:2px 2px; }
   .brew-potionologist .premix-rack { gap:2px; }
-  .brew-potionologist .premix-bottle { padding:1px; gap:0 1px; border-width:1px; }
+  .brew-potionologist .premix-bottle { padding:1px; gap:0 2px; border-width:1px; grid-template-columns:28% minmax(0,1fr); }
   .brew-potionologist .premix-bottle-art { max-height:55px; }
   .brew-potionologist .premix-bottle-name { font-size:.65rem; }
-  .brew-potionologist .premix-bottle-quantity { font-size:.57rem; }
-  .brew-potionologist .premix-bottle-status { font-size:.57rem; }
-  .brew-potionologist .premix-rack-help { display:none; }
+  .brew-potionologist .premix-bottle-quantity { font-size:.65rem; }
+  .brew-potionologist .premix-bottle-status { font-size:.62rem; }
+  .brew-potionologist .premix-rack-help {
+    display:block; flex:none; margin:2px 0 0!important;
+    font-size:.65rem; line-height:1.05;
+  }
   .brew-potionologist .premix-selected-art { max-height:115px; }
   .brew-potionologist .premix-station { gap:2px; }
   .brew-potionologist .premix-inspection-ticket { padding:2px; gap:1px; font-size:.65rem; }
@@ -679,20 +682,21 @@
   .brew-potionologist .premix-pour { min-height:44px; font-size:.74rem; padding:2px; }
   /* Full 44px Book and Ask Pip must fit under even the longest scroll title. */
   .brew-potionologist .brew-right { gap:2px; }
-  .brew-potionologist .brew-extras { gap:2px; }
+  .brew-potionologist .brew-extras {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px;
+  }
   .brew-potionologist .order-slip { padding:2px 3px; }
   .brew-potionologist .order-kicker { font-size:.55rem; line-height:1.03; }
   .brew-potionologist .order-title {
     font-size:.81rem; line-height:1.02; margin:1px 0!important;
   }
   .brew-potionologist .book-button, .brew-potionologist .pip-button {
-    min-height:44px;
+    min-width:0; min-height:44px; padding:3px 2px; line-height:1.08;
   }
   .brew-potionologist .order-ingredients { font-size:.64rem; line-height:1.05; }
   .brew-potionologist .order-ratio { font-size:.95rem; }
   .brew-potionologist .order-starting { font-size:.64rem; padding:1px; margin:1px 0 0; }
   .brew-potionologist .kettle-art { max-height:111px; }
-  .brew-potionologist .brew-extras { gap:2px; }
 }
 @media (max-width:599px) {
   .academy-rank-switch .academy-rank-link:last-child { grid-column:1/-1; }

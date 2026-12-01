@@ -401,3 +401,25 @@ test("reverse order and unreduced ingredient ratio remain named, not inferred fr
   assert.equal(target(final.id).components.find(x=>x.ingredientId===ACADEMY_A)?.ticks,6);
   assert.equal(target(final.id).components.find(x=>x.ingredientId===ACADEMY_B)?.ticks,15);
 });
+
+
+test("scored racks vary the positions and names of qualifying whole-bottle pairs rather than revealing a fixed physical pattern",()=>{
+  const layouts=new Set<string>();
+  const labels=new Set<string>();
+  for(const witness of POTIONOLOGIST_WITNESSES.slice(1)){
+    const spec=getAcademyEncounter(witness.id)!;
+    const bottles=spec.premixBottles!;
+    const positions=(ids:readonly string[])=>ids.map(id=>bottles.findIndex(b=>b.id===id)).sort((a,b)=>a-b).join(",");
+    const layout=[positions(witness.primary),positions(witness.alternate)].sort().join("|");
+    assert.equal(layouts.has(layout),false,"Repeated qualifying physical positions");
+    layouts.add(layout);
+    for(const bottle of bottles){
+      assert.equal(labels.has(bottle.label),false,"Repeated scored bottle label");
+      labels.add(bottle.label);
+    }
+    assert.equal(serve(witness.id,witness.primary).verdict?.reason,"success");
+    assert.equal(serve(witness.id,witness.alternate).verdict?.reason,"success");
+  }
+  assert.equal(layouts.size,6);
+  assert.equal(labels.size,36);
+});
