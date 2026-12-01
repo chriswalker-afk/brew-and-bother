@@ -9,10 +9,10 @@ test("preview preserves the proposed title and tagline", () => {
 });
 
 test("preview identifies the open Academy and deferred campaign", () => {
-  assert.match(preview.status, /Development preview.*PR12/);
-  assert.match(preview.message, /Practice brewing and nine Academy ranks are open/);
+  assert.match(preview.status, /Development preview.*PR13/);
+  assert.match(preview.message, /Practice brewing, nine Academy ranks and the recipe book are open/);
   assert.match(preview.message, /campaign coming later/);
-  assert.match(preview.next, /shared recipe catalogue and discovery foundation/);
+  assert.match(preview.next, /discovery journal and daily Pip test/);
   assert.ok(Object.isFrozen(preview));
 });
 
@@ -48,7 +48,7 @@ test("only the explicit shop route shows the interior", () => {
 });
 
 test("both preview routes round trip without server rewrites", () => {
-  for (const scene of ["storefront", "shop", "brew", "academy", "lesson"] as const) {
+  for (const scene of ["storefront", "shop", "brew", "academy", "lesson", "book"] as const) {
     assert.equal(sceneFromHash(sceneHref(scene)), scene);
   }
 });

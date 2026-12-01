@@ -15,3 +15,10 @@ Before adding any art, audio or font, record path, creator/source, date, license
 ## PR12 — Master Alchemist
 
 - `public/art/moondew-spoon.svg`: original hand-authored SVG created for the two-millilitre Moondew Nectar tool; no third-party assets or fonts. CSS Moondew jar and mixed shelf styling reuse the established handcrafted palette. All earlier illustrated sealed vials, raw jar/tool art and pour motion are reused unchanged.
+
+## PR13 — The Peculiar Recipe Book
+- `public/art/recipe-tome.svg`: original hand-authored open leather-bound book illustration, 2026-12-01.
+- `public/art/ingredient-{elephant,echo,starfall,moondew,cloud,sneeze}.svg`: six distinct original hand-authored liquid ingredient bottle plates, stable shapes/symbols and labels in DOM; two new distilled liquid ingredients. No remote images or fonts.
+- `public/art/effect-{hearing,twisty,lightness,moonlight,clear-speech,aurora,unknown}.svg`: six original distinct effect plates and generic green freckles, hand-authored vector character rig, original paths and gradients; no external artwork. CSS reaction motion is nonblocking, skippable and respects reduced motion. Same art for book and served effect, never used to signal correctness before serving.
+- `assets/reserved-recipes/effect-{night-vision,great-memory,rainmaker,luck}.svg`: four additional original distinct effect plates. Reserved authoring assets only, not copied to the public build. No campaign discovery UI in this PR.
+- `src/ui/recipe-book.css`: original leather binding, page paper, bookmark controls, responsive layout and reaction timing; system fonts. All assets project-authored, 2026-12-01, no third-party licensing or attribution required.

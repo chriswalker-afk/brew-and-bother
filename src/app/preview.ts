@@ -1,16 +1,17 @@
 /** Original hash navigation plus PR04 Academy; no account or persistent save. */
 import { getAcademyEncounter } from "../data/academy.ts";
 import type { AcademyRank } from "../data/academy.ts";
+import { knownPracticeRecipe } from "../data/recipe-library.ts";
 
 export const preview = Object.freeze({
   title: "Brew & Bother",
   subtitle: "A most peculiar potion shop",
-  status: "Development preview · PR12",
-  message: "Practice brewing and nine Academy ranks are open; campaign coming later.",
+  status: "Development preview · PR13",
+  message: "Practice brewing, nine Academy ranks and the recipe book are open; campaign coming later.",
   tagline: "Measure carefully. Brew boldly. Expect the unexpected.",
-  next: "Next: shared recipe catalogue and discovery foundation.",
+  next: "Next: discovery journal and daily Pip test.",
 });
-export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson";
+export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson" | "book";
 export function academyRankHref(rank: AcademyRank): string {
   return rank === "master-alchemist" ? "#academy/master-alchemist" :
     rank === "senior-potionologist" ? "#academy/senior-potionologist" :
@@ -36,9 +37,20 @@ export function academyEncounterFromHash(hash: string): string | null {
   const id = hash.slice("#lesson/".length);
   return getAcademyEncounter(id)?.id ?? null;
 }
+export function practiceRecipeFromHash(hash:string):string|null{
+  if(hash==="#brew")return "hearing";
+  if(!hash.startsWith("#practice/"))return null;
+  return knownPracticeRecipe(hash.slice("#practice/".length))?.id??null;
+}
+export function practiceRecipeHref(id:string):string{
+  if(!knownPracticeRecipe(id))throw Error("Unknown practice recipe.");
+  return id==="hearing"?"#brew":"#practice/"+id;
+}
 export function sceneFromHash(hash: string): Scene {
   if (hash === "#shop") return "shop";
-  if (hash === "#brew") return "brew";
+  if (hash === "#book") return "book";
+  if (practiceRecipeFromHash(hash)) return "brew";
+  if (hash.startsWith("#practice/")) return "book";
   if (hash === "#academy" || hash === "#academy/crafter" || hash === "#academy/apprentice" ||
       hash === "#academy/senior-apprentice" || hash === "#academy/potion-worker" ||
       hash === "#academy/senior-potion-worker" || hash === "#academy/potionologist" || hash === "#academy/senior-potionologist" || hash === "#academy/master-alchemist" ||

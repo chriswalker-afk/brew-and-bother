@@ -2,7 +2,7 @@
 
 **Measure carefully. Brew boldly. Expect the unexpected.**
 
-Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures; PR10–PR11 Potionologist/Senior Potionologist whole sealed premixes. PR12 adds the ninth and final Academy rank **Master Alchemist**: exact mixed-source combinations of whole bottles and restricted raw tools, two to four named ingredients, 63 scrolls and 54 independent challenges across all ranks. Campaign remains future work. See [development status](DEVELOPMENT_STATUS.md), [PR12 implementation](docs/PR12.md), [PR13 plan](docs/PR13.md) and [acceptance](docs/ACCEPTANCE.md).
+Design specification v0.1, 30 November 2026. PR03 physical practice; PR04–PR05 Junior/Crafter raw ratios; PR06–PR07 Apprentice/Senior Apprentice restricted tools; PR08–PR09 Potion Worker/Senior Potion Worker conserved add-only starting mixtures; PR10–PR11 Potionologist/Senior Potionologist whole sealed premixes. PR12 adds the ninth and final Academy rank **Master Alchemist**: exact mixed-source combinations of whole bottles and restricted raw tools, two to four named ingredients, 63 scrolls and 54 independent challenges across all ranks. PR13 introduces six known illustrated practice recipes, two new fictional distilled liquid ingredients, a shared validated catalogue with four additional reserved recipes, and a physical public recipe book. Campaign remains future work. See [development status](DEVELOPMENT_STATUS.md), [PR12 implementation](docs/PR12.md), [PR13 recipe catalogue and book](docs/PR13.md) and [acceptance](docs/ACCEPTANCE.md).
 
 ## 1. Vision and scope
 
@@ -156,7 +156,7 @@ PR labels below are logical development stages; GitHub numbers may differ. Each 
 | PR10 | **Potionologist:** seven exact two-part sealed-bottle combination puzzles, independent full-bottle transfers, two distinct valid solutions per scroll, original illustrated rack and isolated mastery. |
 | PR11 | **Senior Potionologist:** seven exact three-part sealed-bottle combination puzzles, pair/triple subsets, missing components and isolated mastery. |
 | PR12 | **Master Alchemist:** seven mixed whole-premix and raw-tool puzzles across two to four named ingredients, bounded stock and constructive legal paths; final Academy rank. |
-| PR13 | Expand shared recipe/effect catalogue and illustrated book; stable IDs, ingredient art, accessibility, interruption/reduced motion; target 24 finished effects over focused sub-PRs if needed. |
+| PR13 | **The Peculiar Recipe Book:** shared exact catalogue, six public playable practice folios and four reserved authored recipes, six illustrated ingredients, independent practice bench per recipe, responsive browsing, isolated Academy order leaves and reduced-motion reactions. Expand to 24 finished effects in later focused content batches. |
 | PR14 | Campaign discovery journal and one-test-per-day Pip state, clue disclosure, unknown/alternate/incorrect-size outcome tests; Academy isolation. |
 | PR15 | Seeded customer generator, mathematically and tool-reachable orders, known/clued quota feasibility and fallback; deterministic corpus simulation. |
 | PR16 | 12-day campaign loop, day progression, success/failure/closing/replay, difficulty schedule, persistent Pip effects and campaign rewards. |

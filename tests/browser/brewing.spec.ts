@@ -22,6 +22,7 @@ async function measure(page: Page, touch: boolean, ingredient: "elephant-breath"
   await activate(control(page, "pour"), touch);
 }
 async function capture(page: Page, viewport: string, state: string): Promise<void> {
+  await page.waitForFunction(()=>Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0));
   await page.screenshot({
     path: "artifacts/screenshots/" + viewport + "-brew-" + state + ".png",
     animations: "disabled", scale: "css",
