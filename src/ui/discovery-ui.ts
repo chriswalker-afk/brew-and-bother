@@ -1,4 +1,5 @@
 import "./discovery.css";
+import { buildGeneratedTrial } from "./generated-ui.ts";
 import { advanceJournal, currentTest, newJournal, restoreJournal, unseenCount, visibleJournal, JOURNAL_VERSION } from "../app/discovery.ts";
 import type { DiscoveryJournal, Observation, VisibleRecipe } from "../app/discovery.ts";
 import { LIBRARY_INGREDIENTS } from "../data/recipe-library.ts";
@@ -196,10 +197,16 @@ export function buildDiscoveryScene():HTMLElement{
     badges.dataset.testid="discovery-day";
     const b=button("Workbench","discovery-bench-tab",()=>{tab="bench";render();});
     const j=button("Discovery journal","discovery-journal-tab",()=>{tab="journal";render();});
-    b.setAttribute("aria-pressed",String(tab==="bench"));j.setAttribute("aria-pressed",String(tab==="journal"));nav.replaceChildren(b,j);
+    b.setAttribute("aria-pressed",String(tab==="bench"));j.setAttribute("aria-pressed",String(tab==="journal"));const generated=element("a","discovery-button","Generated trials");generated.href="#generated";generated.dataset.testid="generated-entry";
+    nav.replaceChildren(b,j,generated);
     status.textContent=error||notice||"Preview only · fixed orders, one daily test, no full campaign. Journal retained within this browser tab.";status.tabIndex=-1;
     content.replaceChildren(tab==="bench"?bench(pages):journal(pages));
     if(focused){const target=Array.from(scene.querySelectorAll<HTMLElement>("[data-testid]")).find(el=>el.dataset.testid===focused);if(target&&!(target instanceof HTMLButtonElement&&target.disabled))target.focus({preventScroll:true});else status.focus({preventScroll:true});}
   }
   render();return scene;
+}
+
+/** The generated preview reads a validated historical source snapshot, never mutates it. */
+export function buildGeneratedScene():HTMLElement{
+  const source=load();return buildGeneratedTrial(source.events,source.error,art);
 }

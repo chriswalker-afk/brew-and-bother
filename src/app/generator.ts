@@ -99,7 +99,7 @@ export function proveOrder(bench:Workbench,order:Order):Result<Readonly<{bench:W
   if(!c)return failure("UNATTAINABLE","No exact legal tool-and-stock route for this order.");
   let b=initial.value;
   for(const m of c.measures){const step=addWithTool(b,m.ingredientId,m.ticks,m.toolId);if(!step.ok)return step;b=step.value;}
-  const verdict=evaluateOrder(COMPLETE_LIBRARY.catalogue,order,b.mixture);
+  const verdict=evaluateOrder(COMPLETE_LIBRARY.catalogue,{id:order.id,recipeId:order.recipeId,requestedTotalTicks:order.requestedTotalTicks},b.mixture);
   if(!verdict.ok)return verdict;
   if(!verdict.value.orderAccepted||!sameMixture(b.mixture,c.target))return failure("UNATTAINABLE","Constructive witness did not match the exact order.");
   return success(Object.freeze({bench:b,measures:c.measures}));
@@ -145,7 +145,7 @@ export function generateDay(raw:unknown):Result<GeneratedDay>{
   let pool=ranked,selected=route(pool,input,p.count),fallback=false;
   if(!selected)selected=route(pool,input,p.quota);
   if(!selected){fallback=true;pool=authored;selected=route(pool,input,p.count)??route(pool,input,p.quota);}
-  if(!selected||pool.length===0)return failure("UNATTAINABLE","The known recipes, tools and shelf cannot meet this profile's unchanged quota.");
+  if(!selected||pool.length===0)return failure("UNATTAINABLE","No validated route meets this profile's unchanged quota with the known recipes, tools and shelf.");
   const chosen=[...selected];
   while(chosen.length<p.count)chosen.push(pool[chosen.length%pool.length]!);
   const patrons=shuffle(PATRONS,random);
@@ -153,7 +153,7 @@ export function generateDay(raw:unknown):Result<GeneratedDay>{
   let bench=initial.value;
   for(let i=0;i<orders.length;i++){
     const individually=proveOrder(initial.value,orders[i]!);if(!individually.ok)return individually;
-    if(i<p.quota){
+    if(i<selected.length){
       const proof=proveOrder(bench,orders[i]!);if(!proof.ok)return proof;
       const fresh=newWorkbench("ml",input.tools,proof.value.bench.stock);if(!fresh.ok)return fresh;bench=fresh.value;
     }

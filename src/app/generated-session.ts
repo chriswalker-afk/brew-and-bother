@@ -132,7 +132,7 @@ export function advanceGenerated(state:GeneratedSession,raw:unknown):Result<Gene
       if(raw.type==="test"&&state.testRecord!==null)return blocked("Pip has already tested a bottle in this trial day.");
       const mixture=state.workbench.mixture;
       const actual=identifyEffect(COMPLETE_LIBRARY.catalogue,mixture);if(!actual.ok)return actual;
-      const result=raw.type==="serve"?evaluateOrder(COMPLETE_LIBRARY.catalogue,order,mixture):null;
+      const result=raw.type==="serve"?evaluateOrder(COMPLETE_LIBRARY.catalogue,{id:order.id,recipeId:order.recipeId,requestedTotalTicks:order.requestedTotalTicks},mixture):null;
       if(result&&!result.ok)return result;
       const verdict=result?.value??null;
       const record:GeneratedObservation=Object.freeze({orderId:order.id,method:raw.type,mixture,recipeId:actual.value.recipeId,verdict});
