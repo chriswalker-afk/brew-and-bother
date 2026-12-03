@@ -1,0 +1,55 @@
+name: Verify Brew custom-domain deployment
+on:
+  push:
+    branches: [verify-custom-domain-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: scaffold-dist
+          path: accepted
+          run-id: '47009580307'
+          github-token: ${{ github.token }}
+      - name: Validate public TLS and every accepted file
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, socket, ssl, urllib.parse, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          host = "brew.mrwalkermaths.com"
+          root = "https://" + host + "/"
+          revision = "c8f4271579ce2b4af69061f7181f74eb8d02979f"
+          expected = pathlib.Path("accepted/build-manifest.json").read_bytes()
+          manifest = json.loads(expected)
+          assert manifest["revision"] == revision
+          assert manifest["algorithm"] == "sha256"
+          with socket.create_connection((host,443),timeout=15) as sock:
+              with ssl.create_default_context().wrap_socket(sock,server_hostname=host) as tls:
+                  print("Trusted TLS certificate, hostname:",host,"protocol:",tls.version())
+          def read(path):
+              url = root + urllib.parse.quote(path) + "?revision=" + revision
+              req = urllib.request.Request(url,headers={"Cache-Control":"no-cache"})
+              with urllib.request.urlopen(req,timeout=20) as response:
+                  parsed = urllib.parse.urlsplit(response.url)
+                  assert parsed.scheme == "https" and parsed.hostname == host, response.url
+                  assert response.status == 200
+                  return response.read()
+          assert read("build-manifest.json") == expected, "Public manifest differs from accepted artifact"
+          def verify(item):
+              path,digest=item
+              local=pathlib.Path("accepted") / path
+              assert hashlib.sha256(local.read_bytes()).hexdigest()==digest, path
+              if path == ".nojekyll":
+                  return
+              assert hashlib.sha256(read(path)).hexdigest()==digest,path
+              print("SHA-256 PASS",path,digest)
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              list(pool.map(verify,manifest["files"].items()))
+          assert hashlib.sha256(read("")).hexdigest()==manifest["files"]["index.html"]
+          print("VERIFIED",root,"revision",revision,"served assets",len(manifest["files"])-int(".nojekyll" in manifest["files"]),"plus manifest and landing page")
+          PY
