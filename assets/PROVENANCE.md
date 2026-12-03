@@ -22,3 +22,8 @@ Before adding any art, audio or font, record path, creator/source, date, license
 - `public/art/effect-{hearing,twisty,lightness,moonlight,clear-speech,aurora,unknown}.svg`: six original distinct effect plates and generic green freckles, hand-authored vector character rig, original paths and gradients; no external artwork. CSS reaction motion is nonblocking, skippable and respects reduced motion. Same art for book and served effect, never used to signal correctness before serving.
 - `assets/reserved-recipes/effect-{night-vision,great-memory,rainmaker,luck}.svg`: four additional original distinct effect plates. Reserved authoring assets only, not copied to the public build. No campaign discovery UI in this PR.
 - `src/ui/recipe-book.css`: original leather binding, page paper, bookmark controls, responsive layout and reaction timing; system fonts. All assets project-authored, 2026-12-01, no third-party licensing or attribution required.
+
+## PR14 — Discovery workshop
+- `public/art/discovery-journal.svg`: original project-authored hand-drawn vector journal cover, 2026-12-03; no third-party artwork or fonts. Used in the isolated experimental workshop.
+- The four staged PR13 effect plates in `assets/reserved-recipes/` are reused unchanged. Their URLs/data are reachable only through the lazy discovery chunk, and the UI renders them only after a committed observation. They are not copied into public/art or displayed by Academy or the practice book. This is a UI isolation boundary, not server-side secrecy.
+- `src/ui/discovery.css`: original timber and parchment interface, responsive scroll regions and system fonts; reuses existing ingredient and cauldron art.

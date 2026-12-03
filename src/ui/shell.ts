@@ -78,7 +78,10 @@ function shop(): HTMLElement {
   const cauldronEntry = link("brew", "", "prop-entry");
   cauldronEntry.setAttribute("aria-label", "Cauldron — start a practice brew");
   cauldronEntry.append(prop("cauldron", "Cauldron", "cauldron"));
-  counter.append(prop("measuring", "Measuring station", "measuring"), cauldronEntry, prop("bottling", "Bottles & bell", "bottling"));
+  const discoveryEntry=link("discovery","","prop-entry discovery-entry");
+  discoveryEntry.setAttribute("aria-label","Measuring station — discovery workshop");
+  discoveryEntry.append(prop("measuring","Measuring station","measuring"));
+  counter.append(discoveryEntry, cauldronEntry, prop("bottling", "Bottles & bell", "bottling"));
   scene.append(wall, counter);
   return scene;
 }
@@ -124,7 +127,9 @@ export function renderShell(root: HTMLElement): void {
     const header = document.createElement("header");
     header.className = "topline";
     header.append(text("p", "status", preview.status));
-    if (scene === "shop") {
+    if(scene==="discovery"){
+      header.append(title(),link("shop","← Shop interior","scene-link exit-link"));
+    }else if (scene === "shop") {
       header.append(title(), link("storefront", "← Back outside", "scene-link exit-link"));
     } else if (scene === "brew") {
       header.append(title(), practiceRecipeFromHash(hash)==="hearing"?link("shop", "← Shop interior", "scene-link exit-link"):link("book","← Recipe book","scene-link exit-link"));
@@ -142,7 +147,14 @@ export function renderShell(root: HTMLElement): void {
     } else {
       header.append(text("p", "tagline", preview.tagline));
     }
-    if (scene === "brew") {
+    if(scene==="discovery"){
+      const loading=text("p","message","Opening Pip’s journal…");panel.append(header,loading);
+      void import("./discovery-ui.ts").then(module=>{
+        if(window.location.hash!==hash||!root.contains(panel))return;
+        loading.replaceWith(module.buildDiscoveryScene());
+        if(restoreFocus)panel.querySelector<HTMLElement>(".discovery-heading")?.focus({preventScroll:true});
+      }).catch(()=>{loading.textContent="The discovery workshop could not open. Return to the shop and try again.";});
+    }else if (scene === "brew") {
       const id=practiceRecipeFromHash(hash)??"hearing";
       const bench = buildBrewScene(() => practiceSession(id), (next) => { practiceSessions.set(id,next); });
       panel.append(header, bench);
@@ -164,7 +176,8 @@ export function renderShell(root: HTMLElement): void {
     }
     root.replaceChildren(panel);
     if (restoreFocus) {
-      const target = prior==="book"&&scene==="brew"&&hash===bookOrigin ? root.querySelector<HTMLElement>('[data-brew-id="book"]') :
+      const target = prior==="discovery"&&scene==="shop"?root.querySelector<HTMLElement>(".discovery-entry"):
+        prior==="book"&&scene==="brew"&&hash===bookOrigin ? root.querySelector<HTMLElement>('[data-brew-id="book"]') :
         prior==="book"&&scene==="shop" ? root.querySelector<HTMLElement>(".recipe-entry") :
         prior==="book"&&scene==="storefront" ? root.querySelector<HTMLElement>(".recipe-sign") :
         scene==="book" ? root.querySelector<HTMLElement>(".recipe-book-heading") : scene === "academy" ?

@@ -27,13 +27,15 @@ for (const [, path] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
 }
 console.log("Build manifest and relative asset references verified: " + actual.length + " files.");
 
-// PR13: reserved authoring data and art must not ship in the practice preview.
-const bundle = actual.filter(path=>path.endsWith(".js")).map(path=>readFileSync(join("dist",path),"utf8")).join("\n");
+// PR14: reserved authoring data may exist only in the lazy discovery chunk, never in the practice entry bundle.
+const discovery = actual.filter(path=>/^assets\/discovery-ui-.*\.js$/.test(path));
+assert.equal(discovery.length,1,"Discovery must remain a separate lazy chunk");
+const bundle = actual.filter(path=>path.endsWith(".js")&&!discovery.includes(path)).map(path=>readFileSync(join("dist",path),"utf8")).join("\n");
 for (const reserved of ["effect-night-vision","effect-great-memory","effect-rainmaker","effect-luck","lantern-eyes","floating-notes","pocket-rain","clover-shower"]) {
   assert.ok(!bundle.includes(reserved),"Reserved recipe leaked into the public bundle: "+reserved);
   assert.ok(!actual.includes("art/"+reserved+".svg"),"Reserved art shipped: "+reserved);
 }
-for (const art of ["recipe-tome","ingredient-elephant","ingredient-echo","ingredient-starfall","ingredient-moondew","ingredient-cloud","ingredient-sneeze","effect-hearing","effect-twisty","effect-lightness","effect-moonlight","effect-clear-speech","effect-aurora","effect-unknown"]) {
+for (const art of ["recipe-tome","ingredient-elephant","ingredient-echo","ingredient-starfall","ingredient-moondew","ingredient-cloud","ingredient-sneeze","effect-hearing","effect-twisty","effect-lightness","effect-moonlight","effect-clear-speech","effect-aurora","effect-unknown","discovery-journal"]) {
   assert.ok(actual.includes("art/"+art+".svg"),"Missing public illustration: "+art);
 }
 console.log("Public illustrated recipe assets and reserved-content isolation verified.");

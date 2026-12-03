@@ -219,3 +219,14 @@ body { margin: 0; min-inline-size: 0; }
 @media (max-width: 599px) {
   .academy-sign-link { min-height: 54px; }
 }
+
+/* PR14: the measuring station is the physical discovery-workshop entry. */
+.discovery-entry::after { content: "Experiment with Pip"; white-space: normal; max-width: 95%; text-align: center; }
+
+/* Budget the entry scenes for two footer lines without shrinking text or touch targets. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .preview-storefront .scene, .preview-shop .scene { height: calc(100svh - 116px); }
+}
+@media (max-width: 599px) {
+  .preview-storefront .scene, .preview-shop .scene { height: calc(100svh - 184px); }
+}
