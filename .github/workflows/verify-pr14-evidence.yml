@@ -1,0 +1,59 @@
+name: Verify all original PR14 PNG artifact bytes
+on:
+  push:
+    branches: [verify-pr14-evidence]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: browser-*
+          path: evidence
+          run-id: '47026803604'
+          github-token: ${{ github.token }}
+      - name: Independently verify every PNG, dimensions and SHA-256
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, struct, re
+          root = pathlib.Path("evidence")
+          revision = "2422b9a1ed6d382681e3b78c25e55ee03732e0b8"
+          sizes = ["1440x900", "1280x720", "1024x768", "844x390", "390x844"]
+          total = 0
+          reference = None
+          for size in sizes:
+              folder = root / ("browser-" + size)
+              manifests = list(folder.rglob("manifest.json"))
+              assert len(manifests) == 1, (folder, manifests)
+              manifest_file = manifests[0]
+              manifest = json.loads(manifest_file.read_text())
+              assert manifest["revision"] == revision and manifest["deviceScaleFactor"] == 1
+              assert manifest["browser"] == "Chromium 141.0.7390.37"
+              rows = manifest["screenshots"]
+              assert len(rows) == 269 and len({r["path"] for r in rows}) == 269
+              states = {r["state"] for r in rows}
+              assert len(states) == 269
+              assert len([s for s in states if s.startswith("discovery-")]) == 13
+              if reference is None:
+                  reference = states
+              assert states == reference
+              w, h = map(int, size.split("x"))
+              for row in rows:
+                  path = "screenshots/" + size + "-" + row["state"] + ".png"
+                  assert row["path"] == path and row["width"] == w and row["height"] == h
+                  assert re.fullmatch(r"[a-f0-9]{64}", row["sha256"])
+                  image = (manifest_file.parent / path).read_bytes()
+                  assert image[:8] == bytes.fromhex("89504e470d0a1a0a")
+                  assert image[12:16] == b"IHDR"
+                  assert struct.unpack(">II", image[16:24]) == (w,h)
+                  assert hashlib.sha256(image).hexdigest() == row["sha256"], path
+                  total += 1
+              print("ARTIFACT VERIFIED",size,len(rows),"original PNG signatures, dimensions and SHA-256s")
+          assert total == 1345
+          print("VERIFIED ALL",total,"exact-head original PNGs",revision)
+          PY
