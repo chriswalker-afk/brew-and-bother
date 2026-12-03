@@ -27,3 +27,7 @@ Before adding any art, audio or font, record path, creator/source, date, license
 - `public/art/discovery-journal.svg`: original project-authored hand-drawn vector journal cover, 2026-12-03; no third-party artwork or fonts. Used in the isolated experimental workshop.
 - The four staged PR13 effect plates in `assets/reserved-recipes/` are reused unchanged. Their URLs/data are reachable only through the lazy discovery chunk, and the UI renders them only after a committed observation. They are not copied into public/art or displayed by Academy or the practice book. This is a UI isolation boundary, not server-side secrecy.
 - `src/ui/discovery.css`: original timber and parchment interface, responsive scroll regions and system fonts; reuses existing ingredient and cauldron art.
+
+## PR15 — Generated customer trials
+
+- Original CSS request slips, customer ledger and responsive trial work area; system fonts and previously accepted local PR01/PR13/PR14 artwork only. No new imported assets.
