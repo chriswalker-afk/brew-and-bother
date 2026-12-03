@@ -1,0 +1,139 @@
+name: Publish GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["Scaffold CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brew-and-bother-pages
+  cancel-in-progress: false
+
+env:
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  prepare:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' ||
+      github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run_id: ${{ steps.accepted.outputs.run_id }}
+    steps:
+      - name: Require successful exact-head main CI
+        id: accepted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$latest" = "$SOURCE_SHA" || { echo "::error::Refusing to publish a superseded revision."; exit 1; }
+          run_id="$(gh api "repos/$REPOSITORY/actions/workflows/scaffold.yml/runs?head_sha=$SOURCE_SHA&branch=main&status=completed&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success" and (.event == "push" or .event == "workflow_dispatch"))] | first | .id // empty')"
+          test -n "$run_id" || { echo "::error::No successful Scaffold CI run for this main revision. Run Scaffold CI first."; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v5
+        with:
+          name: scaffold-dist
+          path: dist/
+          run-id: ${{ steps.accepted.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify exact build and public asset isolation
+        run: npm run verify:dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+          include-hidden-files: true
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Refuse stale deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          test "$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$SOURCE_SHA"
+      - uses: actions/configure-pages@v5
+      - name: Publish accepted build
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: [prepare, deploy]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: scaffold-dist
+          path: dist/
+          run-id: ${{ needs.prepare.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify public HTTPS revision and assets
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, time, urllib.parse, urllib.request
+          root = os.environ["PAGE_URL"].rstrip("/") + "/"
+          revision = os.environ["SOURCE_SHA"]
+          assert urllib.parse.urlsplit(root).scheme == "https", root
+          expected = pathlib.Path("dist/build-manifest.json").read_bytes()
+          manifest = json.loads(expected)
+          assert manifest["revision"] == revision
+          def read(path):
+              url = urllib.parse.urljoin(root, path) + "?revision=" + revision
+              req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  assert urllib.parse.urlsplit(response.url).scheme == "https"
+                  return response.read()
+          for attempt in range(12):
+              try:
+                  assert read("build-manifest.json") == expected, "Wrong public manifest"
+                  assert hashlib.sha256(read("")).hexdigest() == manifest["files"]["index.html"], "Wrong landing page"
+                  for path, digest in manifest["files"].items():
+                      # .nojekyll is a packaging marker, not a required public URL.
+                      if path == ".nojekyll":
+                          continue
+                      assert hashlib.sha256(read(urllib.parse.quote(path))).hexdigest() == digest, path
+                  print("Verified public HTTPS revision", revision, "and all served build assets:", root)
+                  break
+              except Exception as error:
+                  if attempt == 11:
+                      raise
+                  print("Deployment not yet verified:", error)
+                  time.sleep(10)
+          PY
