@@ -1,0 +1,136 @@
+name: Verify PR14 custom-domain production
+on:
+  push:
+    branches: [verify-pr14-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 55de3acdfb706bc908ab33d36217f2ab82ff0e40
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/download-artifact@v5
+        with:
+          name: scaffold-dist
+          path: accepted
+          run-id: '47026803604'
+          github-token: ${{ github.token }}
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify trusted HTTPS and accepted asset bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, socket, ssl, time, urllib.parse, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          host = "brew.mrwalkermaths.com"
+          root = "https://" + host + "/"
+          revision = "55de3acdfb706bc908ab33d36217f2ab82ff0e40"
+          expected = json.loads(pathlib.Path("accepted/build-manifest.json").read_text())
+          assert expected["revision"] == "2422b9a1ed6d382681e3b78c25e55ee03732e0b8"
+          assert expected["algorithm"] == "sha256"
+          def read(path):
+              req = urllib.request.Request(root + urllib.parse.quote(path) + "?revision=" + revision, headers={"Cache-Control":"no-cache"})
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  parsed = urllib.parse.urlsplit(resp.url)
+                  assert parsed.scheme == "https" and parsed.hostname == host and resp.status == 200, resp.url
+                  return resp.read()
+          for attempt in range(60):
+              try:
+                  manifest = json.loads(read("build-manifest.json"))
+                  assert manifest["revision"] == revision, "Waiting for merged revision"
+                  assert manifest["algorithm"] == expected["algorithm"]
+                  assert manifest["files"] == expected["files"], "Public asset hashes differ from accepted PR"
+                  break
+              except Exception as error:
+                  if attempt == 59:
+                      raise
+                  print("Pending exact merged production:", error, flush=True)
+                  time.sleep(10)
+          with socket.create_connection((host,443),timeout=15) as sock:
+              with ssl.create_default_context().wrap_socket(sock,server_hostname=host) as tls:
+                  print("Trusted TLS certificate:",host,tls.version())
+          def verify(item):
+              path,digest = item
+              assert hashlib.sha256((pathlib.Path("accepted") / path).read_bytes()).hexdigest() == digest, path
+              if path == ".nojekyll":
+                  return
+              assert hashlib.sha256(read(path)).hexdigest() == digest, path
+              print("SHA-256 PASS",path,digest)
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              list(pool.map(verify,manifest["files"].items()))
+          assert hashlib.sha256(read("")).hexdigest() == manifest["files"]["index.html"]
+          print("VERIFIED",root,"revision",revision,"served assets",len(manifest["files"])-int(".nojekyll" in manifest["files"]),"plus manifest and landing page")
+          PY
+      - name: Exercise live discovery and isolation at desktop and compact landscape
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { expect } from '@playwright/test';
+          import assert from 'node:assert/strict';
+          const root='https://brew.mrwalkermaths.com/';
+          const browser=await chromium.launch();
+          try {
+            for(const [width,height,touch] of [[1440,900,false],[844,390,true]]){
+              const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:touch,reducedMotion:'reduce'});
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror',error=>errors.push(error.message));
+              page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url());});
+              const press=async id=>{const control=page.getByTestId(id);if(touch)await control.tap();else await control.click();};
+              const hidden=async()=>expect(await page.locator('main').evaluate(el=>el.outerHTML)).not.toMatch(/Night Vision|Great Memory|Pocket Rain|Lucky Clover|lantern-eyes|floating-notes|pocket-rain|clover-shower|effect-night-vision|effect-great-memory|effect-rainmaker|effect-luck/i);
+              await page.goto(root);
+              await expect(page.getByText('Development preview · PR14',{exact:true})).toBeVisible();
+              await page.getByRole('link',{name:'Peek inside the shop'}).click();
+              await page.getByRole('link',{name:'Measuring station — discovery workshop'}).click();
+              await expect(page.getByRole('heading',{name:'Pip’s Discovery Workshop'})).toBeVisible();
+              await hidden();
+              await press('discovery-journal-tab');
+              await expect(page.getByTestId('discovery-page').locator('option')).toHaveCount(3);
+              await expect(page.getByTestId('discovery-folio-art')).toHaveCount(0);
+              await press('discovery-bench-tab');
+              for(const [id,n] of [['moondew-nectar',1],['starfall-syrup',2],['elephant-breath',3]]){
+                await press('ingredient-'+id);
+                let count=n;
+                if(count>=2){await press('discovery-scoop');while(count>=2){await press('discovery-pour');count-=2;}}
+                if(count){await press('discovery-dropper');await press('discovery-pour');}
+              }
+              await expect(page.getByTestId('discovery-total')).toHaveText('6 mL / 30 mL');
+              await press('discovery-bottle');
+              await hidden();
+              await press('discovery-test');
+              await expect(page.getByRole('dialog')).toBeVisible();
+              await press('discovery-confirm');
+              await expect(page.getByTestId('discovery-reaction')).toContainText('Night Vision');
+              await expect(page.getByTestId('discovery-test')).toBeDisabled();
+              await page.reload();
+              await expect(page.getByTestId('discovery-day')).toContainText('Pip test used today');
+              await expect(page.getByTestId('discovery-reaction')).toContainText('Night Vision');
+              await press('discovery-journal-tab');
+              await page.getByTestId('discovery-page').selectOption('night-vision');
+              await expect(page.getByTestId('discovery-level')).toHaveText('Observed effect');
+              await expect(page.getByTestId('discovery-folio-art')).toBeVisible();
+              await page.goto(root+'#book');
+              await expect(page.getByTestId('recipe-page').locator('option')).toHaveCount(6);
+              await hidden();
+              await page.goto(root+'#academy/master-alchemist');
+              await hidden();
+              await page.goto(root+'#discovery');
+              await expect(page.getByTestId('discovery-day')).toContainText('Pip test used today');
+              await page.waitForFunction(()=>Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0));
+              assert.equal(new URL(page.url()).hostname,'brew.mrwalkermaths.com');
+              assert.deepEqual(errors,[]);
+              console.log('LIVE SMOKE PASS',width+'x'+height,'entry, exact test, reload, sealed/observed journal, practice and Academy isolation');
+              await context.close();
+            }
+          } finally { await browser.close(); }
+          JS
