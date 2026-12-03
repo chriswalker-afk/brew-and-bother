@@ -7,7 +7,7 @@ export const preview = Object.freeze({
   title: "Brew & Bother",
   subtitle: "A most peculiar potion shop",
   status: "Development preview · PR14",
-  message: "Practice brewing, nine Academy ranks and the recipe book are open; discover with Pip. Full campaign coming later.",
+  message: "Practice brewing, nine Academy ranks and the recipe book are open; test with Pip.",
   tagline: "Measure carefully. Brew boldly. Expect the unexpected.",
   next: "Next: seeded customer generation.",
 });

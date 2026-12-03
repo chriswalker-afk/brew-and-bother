@@ -94,7 +94,7 @@ export function advanceJournal(state:DiscoveryJournal,raw:unknown):Result<Discov
       return evolve(state,{orderId:raw.recipeId});
     case "pour":{
       if(!fields(raw,["ingredientId","toolId","ticks"])||state.phase!=="measuring"||
-        (raw.toolId!=="dropper"&&raw.toolId!=="scoop")||raw.ticks!==(raw.toolId==="dropper"?1:2))return blocked("Use one labelled whole measure.");
+        (raw.toolId!=="dropper"&&raw.toolId!=="scoop")||typeof raw.ticks!=="number"||raw.ticks!==(raw.toolId==="dropper"?1:2))return blocked("Use one labelled whole measure.");
       if(state.workbench.mixture.totalTicks+raw.ticks>30)return blocked("The cauldron holds at most 30 mL.");
       const result=addWithTool(state.workbench,raw.ingredientId,raw.ticks,raw.toolId);
       return result.ok?evolve(state,{workbench:result.value}):result;
