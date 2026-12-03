@@ -1,6 +1,6 @@
-/** PR13 reserved authored content: not imported by the production entrypoint.
- * No discovery state, tests-per-day, clues or unlocks in this phase.
- * Illustrations are staged in assets/reserved-recipes, not public/art. */
+/** PR13 reserved authored content, imported only by the lazy PR14 discovery workshop.
+ * Practice and Academy retain their independent catalogues. Reserved illustrations are staged
+ * in assets/reserved-recipes and referenced only after an authorized observation. */
 import { LIBRARY_INGREDIENTS, PUBLIC_RECIPE_DEFINITIONS, validateRecipeLibrary } from "./recipe-library.ts";
 import type { LibraryRecipe } from "./recipe-library.ts";
 export const RESERVED_RECIPE_DEFINITIONS:readonly LibraryRecipe[]=Object.freeze([

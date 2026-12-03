@@ -6,12 +6,12 @@ import { knownPracticeRecipe } from "../data/recipe-library.ts";
 export const preview = Object.freeze({
   title: "Brew & Bother",
   subtitle: "A most peculiar potion shop",
-  status: "Development preview · PR13",
-  message: "Practice brewing, nine Academy ranks and the recipe book are open; campaign coming later.",
+  status: "Development preview · PR14",
+  message: "Practice brewing, nine Academy ranks and the recipe book are open; discover with Pip. Full campaign coming later.",
   tagline: "Measure carefully. Brew boldly. Expect the unexpected.",
-  next: "Next: discovery journal and daily Pip test.",
+  next: "Next: seeded customer generation.",
 });
-export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson" | "book";
+export type Scene = "storefront" | "shop" | "brew" | "academy" | "lesson" | "book" | "discovery";
 export function academyRankHref(rank: AcademyRank): string {
   return rank === "master-alchemist" ? "#academy/master-alchemist" :
     rank === "senior-potionologist" ? "#academy/senior-potionologist" :
@@ -48,6 +48,7 @@ export function practiceRecipeHref(id:string):string{
 }
 export function sceneFromHash(hash: string): Scene {
   if (hash === "#shop") return "shop";
+  if (hash === "#discovery") return "discovery";
   if (hash === "#book") return "book";
   if (practiceRecipeFromHash(hash)) return "brew";
   if (hash.startsWith("#practice/")) return "book";
