@@ -64,7 +64,8 @@ export function validateGenerationInput(raw:unknown):Result<GenerationInput>{
   if(empty.value.tools.some(t=>t.incrementTicks>MAX_VOLUME||t.allowedIngredientIds.some(id=>!INGREDIENT_IDS.includes(id)))||
     empty.value.stock.some(s=>!INGREDIENT_IDS.includes(s.ingredientId)||s.availableTicks>240))
     return failure("MALFORMED","Unsupported ingredient, stock bound or measuring increment.");
-  const known=Object.freeze(COMPLETE_LIBRARY.recipes.filter(r=>raw.knownIds instanceof Array&&raw.knownIds.includes(r.id)).map(r=>r.id));
+  const selected=new Set(raw.knownIds as string[]);
+  const known=Object.freeze(COMPLETE_LIBRARY.recipes.filter(r=>selected.has(r.id)).map(r=>r.id));
   return success(Object.freeze({version:1,seed:raw.seed,day:raw.day,revision:raw.revision,knownIds:known,tools:empty.value.tools,stock:empty.value.stock}));
 }
 /** Mulberry32, version 1; seeded once, no rendering-time randomness. */
@@ -115,7 +116,8 @@ function route(pool:readonly Candidate[],input:GenerationInput,count:number):Can
   let visits=0;
   function search(stock:readonly number[],chosen:Candidate[]):Candidate[]|null{
     if(chosen.length===count)return chosen;
-    for(const c of pool){
+    for(let j=0;j<pool.length;j++){
+      const c=pool[(j+chosen.length)%pool.length]!;
       if(++visits>SEARCH_LIMIT)return null;
       const next=budget(c,stock);if(!next)continue;
       const found=search(next,[...chosen,c]);if(found)return found;
