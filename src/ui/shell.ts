@@ -127,7 +127,9 @@ export function renderShell(root: HTMLElement): void {
     const header = document.createElement("header");
     header.className = "topline";
     header.append(text("p", "status", preview.status));
-    if(scene==="discovery"){
+    if(scene==="generated"){
+      header.append(title(),link("discovery","← Discovery workshop","scene-link exit-link"));
+    }else if(scene==="discovery"){
       header.append(title(),link("shop","← Shop interior","scene-link exit-link"));
     }else if (scene === "shop") {
       header.append(title(), link("storefront", "← Back outside", "scene-link exit-link"));
@@ -147,12 +149,12 @@ export function renderShell(root: HTMLElement): void {
     } else {
       header.append(text("p", "tagline", preview.tagline));
     }
-    if(scene==="discovery"){
+    if(scene==="discovery"||scene==="generated"){
       const loading=text("p","message","Opening Pip’s journal…");panel.append(header,loading);
       void import("./discovery-ui.ts").then(module=>{
         if(window.location.hash!==hash||!root.contains(panel))return;
-        loading.replaceWith(module.buildDiscoveryScene());
-        if(restoreFocus)panel.querySelector<HTMLElement>(".discovery-heading")?.focus({preventScroll:true});
+        loading.replaceWith(scene==="generated"?module.buildGeneratedScene():module.buildDiscoveryScene());
+        if(restoreFocus)panel.querySelector<HTMLElement>(prior==="generated"&&scene==="discovery"?'[data-testid="generated-entry"]':".discovery-heading")?.focus({preventScroll:true});
       }).catch(()=>{loading.textContent="The discovery workshop could not open. Return to the shop and try again.";});
     }else if (scene === "brew") {
       const id=practiceRecipeFromHash(hash)??"hearing";
