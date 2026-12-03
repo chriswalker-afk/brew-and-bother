@@ -23,6 +23,16 @@ async function capture(page:Page,size:string,state:string,target?:Locator){
 }
 async function open(page:Page){await page.goto(root+"#generated");await expect(page.getByRole("heading",{name:"Generated Customer Trials"})).toBeVisible();}
 async function setup(page:Page,c:PreviewConfig,touch:boolean){
+  // All native option labels must fit their closed control, not wrap or clip.
+  for(const id of ["generated-day","generated-preset"]){
+    const control=page.getByTestId(id);
+    expect(await control.evaluate(node=>{
+      const select=node as HTMLSelectElement,style=getComputedStyle(select),ctx=document.createElement("canvas").getContext("2d")!;
+      ctx.font=style.fontWeight+" "+style.fontSize+" "+style.fontFamily;
+      const available=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-24;
+      return [...select.options].every(o=>ctx.measureText(o.textContent??"").width<=available)&&select.clientHeight>=40;
+    })).toBe(true);
+  }
   await page.getByTestId("generated-seed").fill(String(c.seed));await page.getByTestId("generated-day").selectOption(String(c.day));
   await page.getByTestId("generated-preset").selectOption(c.preset);await press(page,"start",touch);
   await expect(page.getByTestId("generated-request")).toBeVisible();
@@ -37,6 +47,8 @@ async function request(page:Page,s:GeneratedSession){
   await expect(page.getByTestId("generated-target")).toHaveText(label+" · "+o.requestedTotalTicks+" mL");
   await expect(page.getByTestId("generated-request")).toContainText(o.patron);
   await expect(page.getByTestId("generated-progress")).toContainText(acceptedCount(s)+"/"+s.generated.quota+" accepted");
+  await expect(page.getByTestId("generated-live-volume")).toHaveText("Brew "+s.workbench.mixture.totalTicks+" mL · request "+o.requestedTotalTicks+" mL");
+  await expect(page.getByTestId("generated-live-volume")).toBeInViewport({ratio:1});
 }
 async function pour(page:Page,s:GeneratedSession,touch:boolean,ingredientId:string,toolId:string,ticks:number){
   const jar=page.getByTestId("generated-ingredient-"+ingredientId),tool=page.getByTestId("generated-tool-"+toolId);
@@ -45,6 +57,8 @@ async function pour(page:Page,s:GeneratedSession,touch:boolean,ingredientId:stri
   await press(page,"pour",touch);
   const next=apply(s,"pour",{ingredientId,toolId,ticks});
   await expect(page.getByTestId("generated-total")).toHaveText(next.workbench.mixture.totalTicks+" mL / 30 mL");
+  await expect(page.getByTestId("generated-live-volume")).toHaveText("Brew "+next.workbench.mixture.totalTicks+" mL · request "+currentGeneratedOrder(next)!.requestedTotalTicks+" mL");
+  await expect(page.getByTestId("generated-live-volume")).toBeInViewport({ratio:1});
   return next;
 }
 async function brew(page:Page,s:GeneratedSession,touch:boolean,order:Order=currentGeneratedOrder(s)!){

@@ -87,17 +87,17 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
   function setup():HTMLElement{
     const panel=el("section","discovery-leaf generated-setup");
     panel.append(el("p","discovery-kicker","PIP’S CUSTOMER LEDGER"),el("h3","","Prepare a fixed trial queue"),
-      el("p","","Choose a seed and a future day profile. Only recipe ratios already known or clued in the authored discovery journal may be requested. This is a standalone trial, not a campaign save."));
+      el("p","","Choose a seed and future day. Requests use only ratios known or clued in the discovery journal. This is a standalone trial, not a campaign save."));
     const seedField=el("input","discovery-select");seedField.type="number";seedField.min="0";seedField.max="4294967295";seedField.step="1";seedField.value=seed;seedField.dataset.testid="generated-seed";
     seedField.addEventListener("input",()=>{seed=seedField.value;});seedField.disabled=!!blocked;
     const dayField=el("select","discovery-select");dayField.dataset.testid="generated-day";
-    for(let d=1;d<=12;d++)dayField.append(option(String(d),"Day "+d+" · "+profile(d).count+" requests / "+profile(d).quota+" quota"));
+    for(let d=1;d<=12;d++)dayField.append(option(String(d),"Day "+d+" · "+profile(d).count+" / "+profile(d).quota));
     dayField.value=String(day);dayField.disabled=!!blocked;dayField.addEventListener("change",()=>{day=Number(dayField.value);});
     const shelf=el("select","discovery-select");shelf.dataset.testid="generated-preset";
-    shelf.append(option("standard","Standard shelf"),option("limited","Limited shelf · fallback trial"),option("empty","Empty shelf · feasibility check"));
+    shelf.append(option("standard","Standard shelf"),option("limited","Limited · fallback"),option("empty","Empty · feasibility"));
     shelf.value=preset;shelf.disabled=!!blocked;shelf.addEventListener("change",()=>{preset=shelf.value as ShelfPreset;});
-    const fields=el("div","generated-setup-fields");fields.append(labelled("Seed (whole number)",seedField),labelled("Day profile",dayField),labelled("Stock preset",shelf));
-    panel.append(fields,el("p","discovery-small","A generated queue is fixed for this browser tab. Reload restores its exact stock, attempts and Pip test. No rerolls or next-day progression."),
+    const fields=el("div","generated-setup-fields");fields.append(labelled("Seed (whole number)",seedField),labelled("Day (requests / quota)",dayField),labelled("Stock preset",shelf));
+    panel.append(fields,el("p","discovery-small","Queue, stock, attempts and Pip test stay fixed in this tab after reload. No rerolls or next-day progression."),
       btn("Generate fixed queue","generated-start",()=>{
         if(blocked)return;
         const n=seed.trim()===""?NaN:Number(seed);
@@ -217,7 +217,11 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
       const pages=visibleGeneratedRecipes(state);
       content.replaceChildren(tab==="bench"?bench(state,pages):tab==="queue"?queue(state,pages):journal(state,pages));
     }else{badges.replaceChildren(el("strong","","No trial started"));nav.hidden=true;content.replaceChildren(setup());}
-    status.textContent=blocked||notice||(state?(state.generated.fallback?"Validated authored fallback · ":"Seeded fixed queue · ")+"Finite stock · no campaign progression.":"Select a day profile and generate once.");
+    status.replaceChildren(el("span","generated-notice",blocked||notice||(state?(state.generated.fallback?"Validated authored fallback · ":"Seeded fixed queue · ")+"Finite stock · no campaign.":"Select a day profile and generate once.")));
+    if(state&&tab==="bench"){
+      const order=currentGeneratedOrder(state);
+      if(order){const live=el("strong","generated-live","Brew "+state.workbench.mixture.totalTicks+" mL · request "+order.requestedTotalTicks+" mL");live.dataset.testid="generated-live-volume";status.append(live);}
+    }
     if(focused){const target=Array.from(scene.querySelectorAll<HTMLElement>("[data-testid]")).find(node=>node.dataset.testid===focused);if(target&&!(target instanceof HTMLButtonElement&&target.disabled))target.focus({preventScroll:true});else status.focus({preventScroll:true});}
   }
   render();return scene;
