@@ -15,19 +15,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run watch 47030777173 -R "$GITHUB_REPOSITORY" --exit-status
-          test "$(gh run view 47030777173 -R "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "11c9c35278e52db5b10b644d1ee6293f38284221"
+          gh run watch 47031786226 -R "$GITHUB_REPOSITORY" --exit-status
+          test "$(gh run view 47031786226 -R "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "7225abb3b9c6aa63556ffdf91b52da6f11ba2cca"
       - uses: actions/download-artifact@v5
         with:
           pattern: browser-*
           path: evidence
-          run-id: '47030777173'
+          run-id: '47031786226'
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v5
         with:
           pattern: browser-*
           path: previous
           run-id: '47026803604'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: browser-*
+          path: initial
+          run-id: '47030777173'
           github-token: ${{ github.token }}
       - name: Verify exact bytes and inherited state and journey names
         run: |
@@ -56,7 +62,14 @@ jobs:
           for size in sizes:
               path,m=read("evidence",size,"manifest.json")
               _,old=read("previous",size,"manifest.json")
-              assert m["revision"]=="11c9c35278e52db5b10b644d1ee6293f38284221"
+              _,initial=read("initial",size,"manifest.json")
+              assert initial["revision"]=="11c9c35278e52db5b10b644d1ee6293f38284221"
+              initial_hashes={r["state"]:r["sha256"] for r in initial["screenshots"]}
+              assert len(initial_hashes)==290
+              unchanged=[r["state"] for r in m["screenshots"] if not r["state"].startswith("generated-") and initial_hashes.get(r["state"])==r["sha256"]]
+              changed=[r["state"] for r in m["screenshots"] if not r["state"].startswith("generated-") and initial_hashes.get(r["state"])!=r["sha256"]]
+              print("INHERITED IMAGE COMPARISON",size,"byte-identical",len(unchanged),"changed",json.dumps(changed))
+              assert m["revision"]=="7225abb3b9c6aa63556ffdf91b52da6f11ba2cca"
               assert old["revision"]=="2422b9a1ed6d382681e3b78c25e55ee03732e0b8"
               assert m["deviceScaleFactor"]==1 and m["browser"]=="Chromium 141.0.7390.37"
               rows=m["screenshots"]; states={r["state"] for r in rows}
