@@ -64,8 +64,9 @@ function build(raw:unknown,sourceEvents:readonly unknown[],starting:boolean):Res
   return prepareGenerated(config,snapshot.levels);
 }
 /** Internal trusted snapshot derived by the preview or campaign reducer. */
-export function prepareGenerated(config:PreviewConfig,levels:GeneratedSession["levels"]):Result<GeneratedSession>{
-  const day=generateDay(previewInput(config.seed,config.day,config.sourceRevision,Object.keys(levels),config.preset));if(!day.ok)return day;
+export function prepareGenerated(config:PreviewConfig,levels:GeneratedSession["levels"],eligibleIds:readonly string[]=Object.keys(levels)):Result<GeneratedSession>{
+  if(eligibleIds.some(id=>!Object.hasOwn(levels,id)))return failure("MALFORMED","A generated request must use trusted recipe knowledge.");
+  const day=generateDay(previewInput(config.seed,config.day,config.sourceRevision,eligibleIds,config.preset));if(!day.ok)return day;
   const bench=newWorkbench("ml",day.value.input.tools,day.value.input.stock);if(!bench.ok)return bench;
   return success(Object.freeze({config,generated:day.value,revision:0,index:0,phase:"measuring",workbench:bench.value,
     levels:Object.freeze({...levels}),records:Object.freeze([]),skipped:Object.freeze([]),testRecord:null}));

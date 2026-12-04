@@ -81,7 +81,10 @@ function shop(): HTMLElement {
   const discoveryEntry=link("discovery","","prop-entry discovery-entry");
   discoveryEntry.setAttribute("aria-label","Measuring station — discovery workshop");
   discoveryEntry.append(prop("measuring","Measuring station","measuring"));
-  counter.append(discoveryEntry, cauldronEntry, prop("bottling", "Bottles & bell", "bottling"));
+  const campaignEntry=link("campaign","","prop-entry campaign-entry");
+  campaignEntry.setAttribute("aria-label","Bottles & bell — Open for Business campaign");
+  campaignEntry.append(prop("bottling","Bottles & bell","bottling"));
+  counter.append(discoveryEntry, cauldronEntry, campaignEntry);
   scene.append(wall, counter);
   return scene;
 }
@@ -127,7 +130,9 @@ export function renderShell(root: HTMLElement): void {
     const header = document.createElement("header");
     header.className = "topline";
     header.append(text("p", "status", preview.status));
-    if(scene==="generated"){
+    if(scene==="campaign"){
+      header.append(title(),link("shop","← Shop interior","scene-link exit-link"));
+    }else if(scene==="generated"){
       header.append(title(),link("discovery","← Discovery workshop","scene-link exit-link"));
     }else if(scene==="discovery"){
       header.append(title(),link("shop","← Shop interior","scene-link exit-link"));
@@ -149,11 +154,11 @@ export function renderShell(root: HTMLElement): void {
     } else {
       header.append(text("p", "tagline", preview.tagline));
     }
-    if(scene==="discovery"||scene==="generated"){
+    if(scene==="discovery"||scene==="generated"||scene==="campaign"){
       const loading=text("p","message","Opening Pip’s journal…");panel.append(header,loading);
       void import("./discovery-ui.ts").then(module=>{
         if(window.location.hash!==hash||!root.contains(panel))return;
-        loading.replaceWith(scene==="generated"?module.buildGeneratedScene():module.buildDiscoveryScene());
+        loading.replaceWith(scene==="campaign"?module.buildCampaignScene():scene==="generated"?module.buildGeneratedScene():module.buildDiscoveryScene());
         if(restoreFocus)panel.querySelector<HTMLElement>(prior==="generated"&&scene==="discovery"?'[data-testid="generated-entry"]':".discovery-heading")?.focus({preventScroll:true});
       }).catch(()=>{loading.textContent="The discovery workshop could not open. Return to the shop and try again.";});
     }else if (scene === "brew") {
@@ -178,7 +183,8 @@ export function renderShell(root: HTMLElement): void {
     }
     root.replaceChildren(panel);
     if (restoreFocus) {
-      const target = prior==="discovery"&&scene==="shop"?root.querySelector<HTMLElement>(".discovery-entry"):
+      const target = prior==="campaign"&&scene==="shop"?root.querySelector<HTMLElement>(".campaign-entry"):
+        prior==="discovery"&&scene==="shop"?root.querySelector<HTMLElement>(".discovery-entry"):
         prior==="book"&&scene==="brew"&&hash===bookOrigin ? root.querySelector<HTMLElement>('[data-brew-id="book"]') :
         prior==="book"&&scene==="shop" ? root.querySelector<HTMLElement>(".recipe-entry") :
         prior==="book"&&scene==="storefront" ? root.querySelector<HTMLElement>(".recipe-sign") :

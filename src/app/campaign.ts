@@ -1,4 +1,5 @@
 /** PR16 season reducer: all brewing transactions use the PR15 exact engine. */
+import { COMPLETE_LIBRARY } from "../data/reserved-recipes.ts";
 import { INITIAL_KNOWN } from "./discovery.ts";
 import type { DiscoveryLevel } from "./discovery.ts";
 import { acceptedCount, advanceGenerated, currentGeneratedTest, prepareGenerated } from "./generated-session.ts";
@@ -18,13 +19,16 @@ export interface Campaign {
   readonly attempt:number;readonly start:GeneratedSession;readonly trial:GeneratedSession;
   readonly reports:readonly DayReport[];
 }
-const CLUES:Readonly<Record<number,readonly string[]>>=Object.freeze({4:["night-vision","great-memory"],7:["rainmaker"],10:["luck"]});
+const CLUES:Readonly<Record<number,readonly string[]>>=Object.freeze({4:Object.freeze(["night-vision","great-memory","clear-speech"]),7:Object.freeze(["rainmaker"]),10:Object.freeze(["luck","aurora"])});
 export function campaignClues(day:number):readonly string[]{return CLUES[day]??[];}
 function blocked(message:string):Result<Campaign>{return failure("INVALID_PHASE",message);}
 function fresh(seed:number,day:number,known:GeneratedSession["levels"]):Result<GeneratedSession>{
   const levels:Record<string,DiscoveryLevel>={...known};
   for(const id of campaignClues(day))if(!levels[id])levels[id]="clue";
-  return prepareGenerated({seed,day,preset:"standard",sourceRevision:day-1},levels);
+  // Spotlight days introduce the new part count through reachable orders, not just optional notes.
+  const parts=day===4||day===7?3:day===10?4:0;
+  const eligible=Object.keys(levels).filter(id=>!parts||COMPLETE_LIBRARY.recipes.some(r=>r.id===id&&r.parts.length===parts));
+  return prepareGenerated({seed,day,preset:"standard",sourceRevision:day-1},levels,eligible);
 }
 export function newCampaign(seed:unknown):Result<Campaign>{
   if(typeof seed!=="number"||!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)return failure("MALFORMED","Choose a whole-number seed from 0 to 4294967295.");
@@ -47,7 +51,7 @@ function report(state:Campaign):DayReport{
 function evolve(s:Campaign,patch:Partial<Campaign>):Result<Campaign>{return success(Object.freeze({...s,...patch,revision:s.revision+1}));}
 export function advanceCampaign(s:Campaign,raw:unknown):Result<Campaign>{
   if(!isRecord(raw)||raw.revision!==s.revision||typeof raw.type!=="string"||s.revision>=CAMPAIGN_LIMIT)return blocked("Stale or invalid season action.");
-  const fields=(...keys:string[])=>Object.keys(raw).length===keys.length+2&&keys.every(k=>Object.hasOwn(raw,k));
+  const fields=(...keys:string[])=>Object.keys(raw).length===keys.length+2&&["type","revision",...keys].every(k=>Object.hasOwn(raw,k));
   if(raw.type==="brew"){
     if(!fields("action")||s.phase!=="active"||!isRecord(raw.action))return blocked("Open the shop before brewing.");
     const next=advanceGenerated(s.trial,raw.action);if(!next.ok)return next;
