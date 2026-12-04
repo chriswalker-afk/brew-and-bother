@@ -9,3 +9,5 @@ Branch `pr16-campaign-progression`. [PR16 plan](docs/PR16.md). Build full determ
 Acceptance pending; do not merge before exact-head CI, inherited gates and actual new/affected original-resolution visual inspection across all five viewports. Independently verify deployed HTTPS and checksums after merge.
 
 Implementation in progress: shared generated/campaign workbench, explicit shop-bell route, separate write-before-commit session journal, briefings, guaranteed spotlight days, exact transactions, observations/attempt ledger, day seals, retry and season completion. Full-season simulation and five-viewport journeys added; acceptance not yet established. Review exact-head CI and all new/affected actual PNGs.
+
+Expected new acceptance: 254 unit tests (249 inherited + 5), 3072 additional campaign day boundaries in 256 full legal replayed seasons, 300 browser journeys (275 + 25), 1575 original PNGs (1450 + 125). All figures are targets until verified by exact-head CI. Five new journeys and 25 campaign screenshot states per viewport.
