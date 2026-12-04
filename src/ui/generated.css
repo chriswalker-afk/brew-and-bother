@@ -52,3 +52,33 @@
   .generated-order-row{grid-template-columns:minmax(0,1fr)}
   .generated-order-status{text-align:left}
 }
+
+/* PR16: campaign presentation uses the same tested workbench geometry. */
+.preview-campaign .title{font-size:clamp(1.15rem,2.4vw,1.85rem)}
+.campaign-leaf{max-width:760px;margin:0 auto}
+.campaign-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0}
+.campaign-track li{display:grid;place-items:center;min-height:30px;border:1px solid #987144;border-radius:6px;background:#d7b984;color:#533b25;font-weight:700;font-size:.83rem}
+.campaign-track li.earned{background:#466441;color:#fff2d4;border-color:#344d31}
+.campaign-track li.current{background:#fff1c9;box-shadow:inset 0 0 0 2px #98643b}
+.campaign-note{display:grid;gap:4px;padding:7px 9px;border:1px dashed #987144;border-radius:6px;background:#fff0ca;font-size:.9rem}
+.campaign-credit{font-family:Georgia,serif;font-size:1.4rem;color:#493622}
+.campaign-summary-details,.campaign-summary-actions{display:grid;gap:8px;min-width:0}
+@media(max-width:599px){
+  .preview-campaign .topline{justify-content:space-between}
+  .preview-campaign .status{flex-basis:100%}
+  .campaign-track{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .campaign-scene>.discovery-tabs:not([hidden]){display:grid;grid-template-columns:1.25fr .85fr 1fr .9fr;gap:5px}
+  .campaign-scene .discovery-tabs .discovery-button{min-width:44px;padding:5px 4px;font-size:.81rem}
+}
+@media(max-height:480px) and (min-width:600px){
+  .campaign-scene .discovery-tabs{gap:4px}
+  .campaign-scene .discovery-tabs .discovery-button{padding:5px 7px;font-size:.79rem}
+  .campaign-scene .discovery-badges{white-space:nowrap;max-width:none}
+  .campaign-setup .generated-field{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+  .campaign-closing{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .campaign-closing>.discovery-kicker,.campaign-closing>h3,.campaign-closing>.campaign-track{grid-column:1 / -1}
+  .campaign-summary-details,.campaign-summary-actions{gap:5px}
+  .campaign-summary-details p,.campaign-summary-actions p{font-size:.85rem;line-height:1.25}
+  .campaign-scene .discovery-heading{font-size:1.03rem}
+  .campaign-note{padding:5px 7px}
+}

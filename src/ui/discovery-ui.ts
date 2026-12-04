@@ -210,3 +210,6 @@ export function buildDiscoveryScene():HTMLElement{
 export function buildGeneratedScene():HTMLElement{
   const source=load();return buildGeneratedTrial(source.events,source.error,art);
 }
+
+/** Independent campaign; never loads or modifies either standalone preview. */
+export function buildCampaignScene():HTMLElement{return buildGeneratedTrial([],"",art,true);}

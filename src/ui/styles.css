@@ -230,3 +230,7 @@ body { margin: 0; min-inline-size: 0; }
 @media (max-width: 599px) {
   .preview-storefront .scene, .preview-shop .scene { height: calc(100svh - 184px); }
 }
+
+/* PR16: the existing bell is the campaign entry even before lazy chunks load. */
+.campaign-entry::after{content:"Open for Business";white-space:normal;max-width:95%;text-align:center}
+@media(max-width:599px){.campaign-entry{grid-column:1 / -1}}

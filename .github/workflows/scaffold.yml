@@ -53,7 +53,7 @@ jobs:
       - run: npm run evidence
         env:
           VIEWPORT: ${{ matrix.viewport }}
-          EVIDENCE_LOG_PR15: "1"
+          EVIDENCE_LOG_PR16: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -6,14 +6,15 @@ type Scene = "storefront" | "shop";
 async function inspect(page: Page, scene: Scene): Promise<void> {
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Brew & Bother", exact: true })).toBeVisible();
-  await expect(page.getByText("Development preview · PR15", { exact: true })).toBeVisible();
+  await expect(page.getByText("Development preview · PR16", { exact: true })).toBeVisible();
   await expect(page.getByText(/Practice brewing, nine Academy ranks and the recipe book are open/)).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("link")).toHaveCount(scene === "shop" ? 4 : 3);
+  await expect(page.getByRole("link")).toHaveCount(scene === "shop" ? 5 : 3);
   await expect(page.getByRole("link", { name: scene === "shop" ? "← Back outside" : "Peek inside the shop" })).toBeVisible();
   if (scene === "shop") {
     await expect(page.getByRole("link", { name: /Cauldron.*practice brew/ })).toBeVisible();
     await expect(page.getByRole("link",{name:"Pip’s lectern — open the recipe book"})).toBeVisible();
+    await expect(page.getByRole("link",{name:"Bottles & bell — Open for Business campaign"})).toBeVisible();
   }
   await expect(page.getByRole("region", { name: scene === "shop" ? "Illustrated shop interior" : "Illustrated storefront" })).toBeVisible();
   if (scene === "shop") {
