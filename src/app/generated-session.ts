@@ -1,6 +1,6 @@
 /** PR15 isolated, replayable one-day preview. No campaign progression or persistent save slot. */
 import { COMPLETE_LIBRARY } from "../data/reserved-recipes.ts";
-import { advanceJournal, newJournal, restoreJournal, visibleJournal, JOURNAL_VERSION } from "./discovery.ts";
+import { advanceJournal, newJournal, restoreJournal, JOURNAL_VERSION } from "./discovery.ts";
 import type { DiscoveryLevel, VisibleRecipe } from "./discovery.ts";
 import { generateDay, previewInput, MAX_VOLUME } from "./generator.ts";
 import type { GeneratedDay, GeneratedOrder, ShelfPreset } from "./generator.ts";
@@ -61,11 +61,14 @@ function build(raw:unknown,sourceEvents:readonly unknown[],starting:boolean):Res
   for(const event of sourceEvents.slice(0,config.sourceRevision)){
     const next=advanceJournal(snapshot,event);if(!next.ok)return next;snapshot=next.value;
   }
-  const ids=visibleJournal(snapshot).map(r=>r.id);
-  const day=generateDay(previewInput(config.seed,config.day,config.sourceRevision,ids,config.preset));if(!day.ok)return day;
+  return prepareGenerated(config,snapshot.levels);
+}
+/** Internal trusted snapshot derived by the preview or campaign reducer. */
+export function prepareGenerated(config:PreviewConfig,levels:GeneratedSession["levels"]):Result<GeneratedSession>{
+  const day=generateDay(previewInput(config.seed,config.day,config.sourceRevision,Object.keys(levels),config.preset));if(!day.ok)return day;
   const bench=newWorkbench("ml",day.value.input.tools,day.value.input.stock);if(!bench.ok)return bench;
   return success(Object.freeze({config,generated:day.value,revision:0,index:0,phase:"measuring",workbench:bench.value,
-    levels:Object.freeze({...snapshot.levels}),records:Object.freeze([]),skipped:Object.freeze([]),testRecord:null}));
+    levels:Object.freeze({...levels}),records:Object.freeze([]),skipped:Object.freeze([]),testRecord:null}));
 }
 export function startGeneratedPreview(raw:unknown,sourceEvents:readonly unknown[]):Result<GeneratedSession>{
   return build(raw,sourceEvents,true);
