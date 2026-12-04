@@ -1,0 +1,91 @@
+name: Verify all original PR16 PNGs and inherited browser journeys
+on:
+  push:
+    branches: [verify-pr16-evidence]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Require exact-head successful source CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch 47233922162 -R "$GITHUB_REPOSITORY" --exit-status
+          test "$(gh run view 47233922162 -R "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "47d88c53d2f0ce7ed618156c96bd3d648f4d2741"
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: browser-*
+          path: evidence
+          run-id: '47233922162'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: browser-*
+          path: previous
+          run-id: '47031786226'
+          github-token: ${{ github.token }}
+      - name: Verify exact bytes and inherited state and journey names
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, struct, re
+          sizes = ["1440x900","1280x720","1024x768","844x390","390x844"]
+          def read(root, size, name):
+              files=list((pathlib.Path(root)/("browser-"+size)).rglob(name))
+              assert len(files)==1,(root,size,name,files)
+              return files[0],json.loads(files[0].read_text())
+          def tests(report, size, count):
+              results=[]
+              def walk(suites):
+                  for suite in suites:
+                      for spec in suite.get("specs",[]):
+                          for t in spec["tests"]:
+                              assert t["projectName"]==size and t["expectedStatus"]=="passed" and t["status"]=="expected",(spec["title"],t)
+                              assert len(t["results"])==1 and t["results"][0]["status"]=="passed",spec["title"]
+                              results.append((spec["file"],spec["title"]))
+                      walk(suite.get("suites",[]))
+              walk(report["suites"])
+              assert len(results)==count and len(set(results))==count,(size,len(results),len(set(results)))
+              assert not report.get("errors")
+              return set(results)
+          total=0; journeys=0; reference=None
+          for size in sizes:
+              path,m=read("evidence",size,"manifest.json")
+              _,old=read("previous",size,"manifest.json")
+              old_hashes={r["state"]:r["sha256"] for r in old["screenshots"]}
+              assert len(old_hashes)==290
+              unchanged=[r["state"] for r in m["screenshots"] if r["state"] in old_hashes and old_hashes[r["state"]]==r["sha256"]]
+              changed=[r["state"] for r in m["screenshots"] if r["state"] in old_hashes and old_hashes[r["state"]]!=r["sha256"]]
+              print("INHERITED IMAGE COMPARISON",size,"byte-identical",len(unchanged),"changed",json.dumps(changed))
+              assert m["revision"]=="47d88c53d2f0ce7ed618156c96bd3d648f4d2741"
+              assert old["revision"]=="7225abb3b9c6aa63556ffdf91b52da6f11ba2cca"
+              assert m["deviceScaleFactor"]==1 and m["browser"]=="Chromium 141.0.7390.37"
+              rows=m["screenshots"]; states={r["state"] for r in rows}
+              oldstates={r["state"] for r in old["screenshots"]}
+              assert len(rows)==len(states)==315 and len(oldstates)==290 and oldstates<=states
+              assert len(states-oldstates)==25 and all(s.startswith("campaign-") for s in states-oldstates)
+              assert len({r["path"] for r in rows})==315
+              if reference is None: reference=states
+              assert states==reference
+              w,h=map(int,size.split("x"))
+              for row in rows:
+                  rel="screenshots/"+size+"-"+row["state"]+".png"
+                  assert row["path"]==rel and (row["width"],row["height"])==(w,h)
+                  data=(path.parent/rel).read_bytes()
+                  assert data[:8]==bytes.fromhex("89504e470d0a1a0a") and data[12:16]==b"IHDR"
+                  assert struct.unpack(">II",data[16:24])==(w,h)
+                  assert hashlib.sha256(data).hexdigest()==row["sha256"],rel
+                  total+=1
+              _,current_report=read("evidence",size,"browser-results.json")
+              _,previous_report=read("previous",size,"browser-results.json")
+              newtests=tests(current_report,size,60); oldtests=tests(previous_report,size,55)
+              assert oldtests<=newtests and len(newtests-oldtests)==5
+              journeys+=len(newtests)
+              print("PASS",size,"315 original PNGs, 290 inherited paths, 60 journeys, 55 inherited names")
+          assert total==1575 and journeys==300
+          print("VERIFIED ALL",total,"original PNGs and",journeys,"browser journeys; all inherited names and paths preserved")
+          PY
