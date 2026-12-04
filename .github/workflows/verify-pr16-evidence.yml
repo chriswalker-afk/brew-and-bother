@@ -15,8 +15,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run watch 47236358389 -R "$GITHUB_REPOSITORY" --exit-status
-          test "$(gh run view 47236358389 -R "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "5fff3d9f0e315f5f5b21a2c81ef5d8518c2216fc"
+          for attempt in $(seq 1 120); do
+            if result=$(gh run view 47236358389 -R "$GITHUB_REPOSITORY" --json headSha,status,conclusion); then
+              test "$(jq -r .headSha <<< "$result")" = "5fff3d9f0e315f5f5b21a2c81ef5d8518c2216fc"
+              if [ "$(jq -r .status <<< "$result")" = completed ]; then
+                test "$(jq -r .conclusion <<< "$result")" = success
+                echo "Exact-head source CI succeeded"
+                exit 0
+              fi
+            else
+              echo "Transient GitHub API error; retrying bounded status check"
+            fi
+            sleep 10
+          done
+          echo "Source CI not completed within bounded verification window"
+          exit 1
       - uses: actions/download-artifact@v5
         with:
           pattern: browser-*
