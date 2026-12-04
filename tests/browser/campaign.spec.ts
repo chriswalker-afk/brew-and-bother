@@ -93,6 +93,7 @@ test("PR16 full twelve-day season uses actual exact pours, all difficulty tiers 
   const entry=page.getByRole("link",{name:"Bottles & bell — Open for Business campaign"});
   await expect(entry).toBeVisible();await capture(page,info.project.name,"entry",entry);
   await act(entry,touch);await expect(page.getByRole("heading",{name:"Open for Business"})).toBeFocused();
+  await expect(page.getByTestId("campaign-start")).toBeInViewport({ratio:1});
   await capture(page,info.project.name,"setup");
   let c=await start(page,19,touch);
   await capture(page,info.project.name,"briefing");
@@ -101,6 +102,9 @@ test("PR16 full twelve-day season uses actual exact pours, all difficulty tiers 
     if(day===4){await expect(page.getByTestId("campaign-clues")).toContainText("Night Vision");await capture(page,info.project.name,"clues",page.getByTestId("campaign-clues"));}
     c=await openDay(page,c,touch);await request(page,c);
     if(day===1){
+      const tabs=await page.locator(".campaign-scene .discovery-tabs button").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,width:r.width,height:r.height,left:r.left,right:r.right};}));
+      expect(tabs).toHaveLength(4);expect(new Set(tabs.map(t=>t.top)).size).toBe(1);
+      expect(tabs.every(t=>t.width>=44&&t.height>=44&&t.left>=0&&t.right<=Number(info.project.name.split("x")[0]))).toBe(true);
       await capture(page,info.project.name,"request",page.getByTestId("generated-request"));
       await press(page,"generated-tab-queue",touch);await expect(page.getByTestId("generated-queue").locator("li")).toHaveCount(c.trial.generated.orders.length);
       await capture(page,info.project.name,"queue",page.getByTestId("generated-queue"));await press(page,"generated-tab-bench",touch);
@@ -129,7 +133,7 @@ test("PR16 full twelve-day season uses actual exact pours, all difficulty tiers 
       await page.keyboard.press("Escape");await expect(page.getByTestId("campaign-close")).toBeFocused();
     }
     c=await closeDay(page,c,touch);
-    if(day===1)await capture(page,info.project.name,"passed",page.getByTestId("campaign-closing"));
+    if(day===1){await expect(page.getByTestId("campaign-advance")).toBeInViewport({ratio:1});await capture(page,info.project.name,"passed",page.getByTestId("campaign-closing"));}
     c=await seasonAction(page,c,"advance","advance",touch);
   }
   expect(c.phase).toBe("complete");await expect(page.getByTestId("campaign-complete")).toContainText("12 / 12 day seals");

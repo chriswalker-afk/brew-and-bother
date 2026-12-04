@@ -142,17 +142,17 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
     field.disabled=!!blocked;field.addEventListener("input",()=>{seed=field.value;});return labelled("Season seed (whole number)",field);
   }
   function campaignSetup():HTMLElement{
-    const panel=el("section","discovery-leaf generated-setup campaign-leaf");
+    const panel=el("section","discovery-leaf generated-setup campaign-leaf campaign-setup");
     panel.append(el("p","discovery-kicker","YOUR FIRST SEASON"),el("h3","","Open your potion shop"),
-      el("p","","Twelve days of exact brewing. Meet your daily quota, discover effects and unlock harder requests. No timer or money pressure."),
-      seedControl(),el("p","discovery-small","This season stays in this browser tab, including reloads. Closing the tab may lose progress. Persistent saves come later."),
+      el("p","","Twelve days of exact brewing: meet quotas, discover effects and unlock harder requests. No timer or money pressure."),
+      seedControl(),el("p","discovery-small","Reload safely in this tab. Closing it may lose progress. Persistent saves come later."),
       btn("Start season","campaign-start",beginCampaign,!!blocked));return panel;
   }
   function seasonProgress(c:Campaign):HTMLElement{
     const track=el("ol","campaign-track");track.setAttribute("aria-label","Twelve-day progress");track.dataset.testid="campaign-rewards";
     for(let d=1;d<=12;d++){
       const done=c.reports.some(r=>r.day===d&&r.success),current=d===c.trial.config.day&&c.phase!=="complete";
-      const cell=el("li",done?"earned":current?"current":"",String(d));cell.setAttribute("aria-label","Day "+d+(done?", earned seal":current?", current":", locked"));track.append(cell);
+      const cell=el("li",done?"earned":current?"current":"",String(d)+(done?" ✓":""));cell.setAttribute("aria-label","Day "+d+(done?", earned seal":current?", current":", locked"));track.append(cell);
     }
     return track;
   }
@@ -174,25 +174,26 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
     return panel;
   }
   function closing(c:Campaign,pages:readonly VisibleRecipe[]):HTMLElement{
-    const r=c.reports.at(-1)!,panel=el("section","discovery-leaf generated-setup campaign-leaf");panel.dataset.testid="campaign-closing";
+    const r=c.reports.at(-1)!,panel=el("section","discovery-leaf generated-setup campaign-leaf campaign-closing");panel.dataset.testid="campaign-closing";
     panel.append(el("p","discovery-kicker","CLOSING REPORT · DAY "+r.day+" · ATTEMPT "+r.attempt),
-      el("h3","",r.success?"Daily quota achieved!":"Daily quota not reached"),seasonProgress(c),
-      el("strong","campaign-credit",r.accepted+" / "+r.quota+" accepted"),
+      el("h3","",r.success?"Daily quota achieved!":"Daily quota not reached"),seasonProgress(c));
+    const details=el("div","campaign-summary-details"),actions=el("div","campaign-summary-actions");
+    details.append(el("strong","campaign-credit",r.accepted+" / "+r.quota+" accepted"),
       el("p","",r.incorrect+" incorrect · "+r.passed+" passed · "+r.unserved+" unserved"),
       el("p","",r.tested?"Pip’s daily test used (no order credit).":"Pip’s daily test unused."),
       el("p","",r.discoveries.length?"Observed or mastered on this day: "+r.discoveries.map(id=>recipeName(id,pages)).join(", "):"No new observations today."));
-    if(r.success)panel.append(el("p","campaign-note","Day seal earned. "+earnedDays(c)+" of 12 seals collected."),
+    if(r.success)actions.append(el("p","campaign-note","Day seal earned. "+earnedDays(c)+" of 12 seals collected."),
       btn(r.day===12?"Finish season":"Prepare next day","campaign-advance",()=>seasonConfirm(r.day===12?"Finish season":"Prepare next day",r.day===12?"Record the final season summary.":"Restock the shelf, retain discoveries and prepare a new fixed queue. Pip’s daily test renews.","advance"),!!blocked));
-    else panel.append(el("p","campaign-note","Retry restores this day’s original stock and queue, not the spent daily Pip allowance. Learned effects stay in your journal."),
+    else actions.append(el("p","campaign-note","Replay restores the original shelf and queue. Learned recipes and any used Pip test stay recorded."),
       btn("Replay this day","campaign-retry",()=>seasonConfirm("Replay this day","Restore the original queue and shelf; keep your discoveries and any used Pip test. The failed attempt remains in the ledger.","retry"),!!blocked));
-    return panel;
+    panel.append(details,actions);return panel;
   }
   function seasonOverview(c:Campaign,complete=false):HTMLElement{
     const panel=el("section","discovery-leaf generated-setup campaign-leaf");panel.dataset.testid=complete?"campaign-complete":"campaign-overview";
     panel.append(el("p","discovery-kicker",complete?"SEASON COMPLETE":"SEASON LEDGER"),
       el("h3","",complete?"Twelve days of peculiar potions!":"Your season"),seasonProgress(c),
       el("strong","campaign-credit",earnedDays(c)+" / 12 day seals"),
-      el("p","",c.reports.filter(r=>r.success).reduce((n,r)=>n+r.accepted,0)+" accepted orders on successful days · "+c.reports.filter(r=>!r.success).length+" failed attempts."));
+      el("p","",c.reports.filter(r=>r.success).reduce((n,r)=>n+r.accepted,0)+" accepted orders on successful days · "+c.reports.filter(r=>!r.success).length+" failed attempt(s)."));
     const history=el("ol","generated-order-list");history.dataset.testid="campaign-history";
     for(const r of c.reports){const row=el("li","generated-order-row");row.append(el("strong","","Day "+r.day+" · attempt "+r.attempt),el("span","",r.accepted+" / "+r.quota+" · "+(r.success?"Seal earned":"Retry needed")));history.append(row);}
     panel.append(history);
@@ -334,7 +335,7 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
     const focused=document.activeElement instanceof HTMLElement?document.activeElement.dataset.testid:undefined;
     if(campaignMode&&campaign&&campaign.phase!=="active"){
       const pages=visibleGeneratedRecipes(campaign.trial);
-      badges.replaceChildren(el("strong","","Day "+campaign.trial.config.day+"/12 · "+earnedDays(campaign)+" seals"),el("span","",campaign.trial.testRecord===null?"Pip test available":"Pip test used"));
+      badges.replaceChildren(el("strong","","Day "+campaign.trial.config.day+"/12 · "+earnedDays(campaign)+(earnedDays(campaign)===1?" seal":" seals")),el("span","",campaign.trial.testRecord===null?"Pip test available":"Pip test used"));
       nav.hidden=true;content.replaceChildren(campaign.phase==="briefing"?briefing(campaign,pages):campaign.phase==="closing"?closing(campaign,pages):seasonOverview(campaign,true));
     }else if(state){
       badges.replaceChildren(el("strong","",(campaignMode?"Day "+state.config.day+"/12":"Day profile "+state.config.day)+" · "+acceptedCount(state)+"/"+state.generated.quota+" accepted"),el("span","",state.testRecord===null?"Pip test available":"Pip test used"));
