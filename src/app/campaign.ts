@@ -3,7 +3,7 @@ import { COMPLETE_LIBRARY } from "../data/reserved-recipes.ts";
 import { INITIAL_KNOWN } from "./discovery.ts";
 import type { DiscoveryLevel } from "./discovery.ts";
 import { acceptedCount, advanceGenerated, currentGeneratedTest, prepareGenerated } from "./generated-session.ts";
-import type { GeneratedSession } from "./generated-session.ts";
+import type { GeneratedObservation, GeneratedSession } from "./generated-session.ts";
 import { failure, isRecord, success } from "../domain/exact.ts";
 import type { Result } from "../domain/exact.ts";
 export const CAMPAIGN_VERSION=1;
@@ -14,10 +14,12 @@ export interface DayReport {
   readonly incorrect:number;readonly passed:number;readonly unserved:number;readonly tested:boolean;
   readonly discoveries:readonly string[];readonly success:boolean;
 }
+export interface CampaignObservation {readonly day:number;readonly attempt:number;readonly observation:GeneratedObservation;}
 export interface Campaign {
   readonly seed:number;readonly revision:number;readonly phase:CampaignPhase;
   readonly attempt:number;readonly start:GeneratedSession;readonly trial:GeneratedSession;
   readonly reports:readonly DayReport[];
+  readonly observations:readonly CampaignObservation[];
 }
 const CLUES:Readonly<Record<number,readonly string[]>>=Object.freeze({4:Object.freeze(["night-vision","great-memory","clear-speech"]),7:Object.freeze(["rainmaker"]),10:Object.freeze(["luck","aurora"])});
 export function campaignClues(day:number):readonly string[]{return CLUES[day]??[];}
@@ -35,7 +37,7 @@ export function newCampaign(seed:unknown):Result<Campaign>{
   const levels:Record<string,DiscoveryLevel>={};
   for(const id of INITIAL_KNOWN)levels[id]="clue";
   const trial=fresh(seed,1,levels);if(!trial.ok)return trial;
-  return success(Object.freeze({seed,revision:0,phase:"briefing",attempt:1,start:trial.value,trial:trial.value,reports:Object.freeze([])}));
+  return success(Object.freeze({seed,revision:0,phase:"briefing",attempt:1,start:trial.value,trial:trial.value,reports:Object.freeze([]),observations:Object.freeze([])}));
 }
 export function campaignFingerprint(state:Campaign):string{
   return JSON.stringify(state.start.generated.orders.map(o=>[o.id,o.recipeId,o.requestedTotalTicks,o.patron,o.route]));
@@ -55,7 +57,9 @@ export function advanceCampaign(s:Campaign,raw:unknown):Result<Campaign>{
   if(raw.type==="brew"){
     if(!fields("action")||s.phase!=="active"||!isRecord(raw.action))return blocked("Open the shop before brewing.");
     const next=advanceGenerated(s.trial,raw.action);if(!next.ok)return next;
-    return evolve(s,{trial:next.value});
+    const observation=next.value.records.length>s.trial.records.length?next.value.records.at(-1):undefined;
+    const observations=observation?Object.freeze([...s.observations,Object.freeze({day:s.trial.config.day,attempt:s.attempt,observation})]):s.observations;
+    return evolve(s,{trial:next.value,observations});
   }
   if(!fields("confirmed")||raw.confirmed!==true)return blocked("Confirm this season action.");
   switch(raw.type){
@@ -85,7 +89,7 @@ export function advanceCampaign(s:Campaign,raw:unknown):Result<Campaign>{
   }
 }
 export function restoreCampaign(raw:unknown):Result<Campaign>{
-  if(!isRecord(raw)||Object.keys(raw).length!==3||raw.version!==CAMPAIGN_VERSION||
+  if(!isRecord(raw)||Object.keys(raw).length!==3||!["version","seed","events"].every(k=>Object.hasOwn(raw,k))||raw.version!==CAMPAIGN_VERSION||
     !Array.isArray(raw.events)||raw.events.length>CAMPAIGN_LIMIT)return failure("MALFORMED","Invalid campaign journal.");
   const first=newCampaign(raw.seed);if(!first.ok)return first;
   let s=first.value;

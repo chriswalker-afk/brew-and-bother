@@ -62,11 +62,9 @@
 .campaign-track li.current{background:#fff1c9;box-shadow:inset 0 0 0 2px #98643b}
 .campaign-note{display:grid;gap:4px;padding:7px 9px;border:1px dashed #987144;border-radius:6px;background:#fff0ca;font-size:.9rem}
 .campaign-credit{font-family:Georgia,serif;font-size:1.4rem;color:#493622}
-.campaign-entry::after{content:"Open for Business";white-space:normal;max-width:95%;text-align:center}
 @media(max-width:599px){
   .preview-campaign .topline{justify-content:space-between}
   .preview-campaign .status{flex-basis:100%}
-  .campaign-entry{grid-column:1 / -1}
   .campaign-track{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media(max-height:480px) and (min-width:600px){

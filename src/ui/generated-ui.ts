@@ -169,6 +169,7 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
       for(const id of clues){const page=pages.find(p=>p.id===id);if(page)note.append(el("p","",page.label+" · "+page.parts.map(p=>p.parts).join(" : ")+" · "+page.parts.map(p=>name(p.ingredientId)).join(" : ")));}
       panel.append(note);
     }
+    if(c.attempt>1){const prior=c.reports.at(-1);if(prior)panel.append(el("p","campaign-note","Previous attempt: "+prior.accepted+" / "+prior.quota+" accepted. No seal earned."));}
     panel.append(btn("Open shop","campaign-open",()=>campaignCommand("open"),!!blocked));
     return panel;
   }
@@ -179,7 +180,7 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
       el("strong","campaign-credit",r.accepted+" / "+r.quota+" accepted"),
       el("p","",r.incorrect+" incorrect · "+r.passed+" passed · "+r.unserved+" unserved"),
       el("p","",r.tested?"Pip’s daily test used (no order credit).":"Pip’s daily test unused."),
-      el("p","",r.discoveries.length?"Observed or mastered today: "+r.discoveries.map(id=>recipeName(id,pages)).join(", "):"No new observations today."));
+      el("p","",r.discoveries.length?"Observed or mastered on this day: "+r.discoveries.map(id=>recipeName(id,pages)).join(", "):"No new observations today."));
     if(r.success)panel.append(el("p","campaign-note","Day seal earned. "+earnedDays(c)+" of 12 seals collected."),
       btn(r.day===12?"Finish season":"Prepare next day","campaign-advance",()=>seasonConfirm(r.day===12?"Finish season":"Prepare next day",r.day===12?"Record the final season summary.":"Restock the shelf, retain discoveries and prepare a new fixed queue. Pip’s daily test renews.","advance"),!!blocked));
     else panel.append(el("p","campaign-note","Retry restores this day’s original stock and queue, not the spent daily Pip allowance. Learned effects stay in your journal."),
@@ -321,9 +322,12 @@ export function buildGeneratedTrial(sourceEvents:readonly unknown[],sourceError:
     left.append(parts);
     if(chosen.illustration&&chosen.description)left.append(art(chosen.illustration,"discovery-folio-art",chosen.description),el("p","",chosen.description));
     else left.append(el("p","discovery-sealed","Effect illustration sealed until observed."));
-    right.append(el("h3","","Committed observations"));
-    if(!s.records.length)right.append(el("p","","Nothing recorded yet."));
-    else{const list=el("ol","discovery-records");for(const o of s.records){const row=el("li");row.append(el("strong","",recipeName(o.recipeId,pages)),el("p","",verdict(o)),el("p","",composition(o)));list.append(row);}right.append(list);}
+    right.append(el("h3","",campaignMode?"Season observations":"Committed observations"));
+    const records=campaignMode&&campaign?campaign.observations.map(x=>({observation:x.observation,label:"Day "+x.day+" · attempt "+x.attempt})):s.records.map(observation=>({observation,label:""}));
+    if(!records.length)right.append(el("p","","Nothing recorded yet."));
+    else{const list=el("ol","discovery-records");list.dataset.testid=campaignMode?"campaign-observations":"generated-observations";
+      for(const record of records){const o=record.observation,row=el("li");if(record.label)row.append(el("p","discovery-small",record.label));
+        row.append(el("strong","",recipeName(o.recipeId,pages)),el("p","",verdict(o)),el("p","",composition(o)));list.append(row);}right.append(list);}
     grid.append(left,right);return grid;
   }
   function render():void{

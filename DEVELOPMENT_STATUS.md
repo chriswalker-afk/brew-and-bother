@@ -7,3 +7,5 @@ Verified production main `2b44a0484d301ec3995550becd91d5acfbf80eb8`, tree `208a5
 Branch `pr16-campaign-progression`. [PR16 plan](docs/PR16.md). Build full deterministic 12-day campaign by reusing generated exact transactions; frozen queues, finite stock, trusted briefings, discoveries, one Pip test per day, failure/replay, closing and terminal season. Separate bounded tab journal, not PR17 saves. No additive/premix generation, new recipes, economy, accounts or home redesign. PR17 remains unimplemented.
 
 Acceptance pending; do not merge before exact-head CI, inherited gates and actual new/affected original-resolution visual inspection across all five viewports. Independently verify deployed HTTPS and checksums after merge.
+
+Implementation in progress: shared generated/campaign workbench, explicit shop-bell route, separate write-before-commit session journal, briefings, guaranteed spotlight days, exact transactions, observations/attempt ledger, day seals, retry and season completion. Full-season simulation and five-viewport journeys added; acceptance not yet established. Review exact-head CI and all new/affected actual PNGs.

@@ -160,7 +160,7 @@ export function renderShell(root: HTMLElement): void {
         if(window.location.hash!==hash||!root.contains(panel))return;
         loading.replaceWith(scene==="campaign"?module.buildCampaignScene():scene==="generated"?module.buildGeneratedScene():module.buildDiscoveryScene());
         if(restoreFocus)panel.querySelector<HTMLElement>(prior==="generated"&&scene==="discovery"?'[data-testid="generated-entry"]':".discovery-heading")?.focus({preventScroll:true});
-      }).catch(()=>{loading.textContent="The discovery workshop could not open. Return to the shop and try again.";});
+      }).catch(()=>{loading.textContent=scene==="campaign"?"The campaign could not open. Return to the shop and try again.":"The discovery workshop could not open. Return to the shop and try again.";});
     }else if (scene === "brew") {
       const id=practiceRecipeFromHash(hash)??"hearing";
       const bench = buildBrewScene(() => practiceSession(id), (next) => { practiceSessions.set(id,next); });
