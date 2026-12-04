@@ -159,7 +159,9 @@ test("PR16 failed attempt, actual discovery, replay and next-day allowance prese
   c=await seasonAction(page,c,"retry","retry",touch);expect(campaignFingerprint(c)).toBe(fp);
   await expect(page.getByTestId("campaign-briefing")).toContainText("ATTEMPT 2");await capture(page,info.project.name,"replay",page.getByTestId("campaign-open"));
   c=await openDay(page,c,touch);await press(page,"generated-tab-queue",touch);
-  await expect(page.getByTestId("generated-queue")).toHaveText(queue);
+  // Compare the same rendered text representation, including line boundaries, before and after replay.
+  await expect(page.getByTestId("generated-queue")).toHaveText(queue,{useInnerText:true});
+  expect(await page.getByTestId("generated-queue").innerText()).toBe(queue);
   await press(page,"generated-tab-bench",touch);
   for(const stock of c.trial.workbench.stock)await expect(page.getByTestId("generated-stock-"+stock.ingredientId)).toHaveText("90 mL");
   await expect(page.getByTestId("generated-progress")).toContainText("Pip test used");
